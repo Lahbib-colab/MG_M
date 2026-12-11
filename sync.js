@@ -576,8 +576,20 @@
       modal(`<h3>Connecter l’iPhone</h3><p class="msub">Sur l’iPhone, ouvrez l’appareil photo, visez ce QR code puis touchez le lien. La télécommande s’ouvre et se connecte toute seule : rien à taper.</p><div style="display:grid;place-items:center"><img class="mgs-qr" alt="QR code de connexion" style="width:min(74vw,46vh,340px);min-height:120px;border-radius:18px;background:#fff"></div><p class="msub mgs-qrs">Chargement…</p><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`, m => {
         const im = m.querySelector(".mgs-qr"), tx = m.querySelector(".mgs-qrs");
         const load = () => { if (!im.isConnected) { clearInterval(tm); return; } im.src = b + "/pair-qr.svg?t=" + Date.now(); };
-        im.onload = () => { tx.textContent = "Le QR se met à jour tout seul (nouveau code toutes les 10 minutes ou après un jumelage)."; };
-        im.onerror = () => { tx.textContent = "QR indisponible. À faire depuis la tablette qui héberge le serveur (tablette 1), serveur démarré et dossier mg-remote placé à côté de mg-sync-server."; };
+        const diag = async () => {
+          let msg = "QR indisponible. Mettez à jour le dossier mg-sync-server sur la tablette 1, puis relancez le serveur.";
+          try {
+            const r = await fetch(b + "/healthz", { cache: "no-store" }), j = await r.json();
+            if (!j || !j.mgsync) msg = "Cette adresse ne répond pas comme le serveur MG. Vérifiez l’adresse du serveur dans la synchronisation.";
+            else if (!j.qr) msg = "Le serveur lancé est une ancienne version (sans QR). Copiez le nouveau dossier mg-sync-server dans Termux, arrêtez l’ancien serveur (pkill -f sync-server.js) puis relancez ./start-termux.sh.";
+            else if (!j.self) msg = "Ouvrez cette fenêtre depuis la tablette qui héberge le serveur (tablette 1) : le QR n’est jamais montré aux autres appareils.";
+            else if (!j.remote) msg = "Le serveur ne trouve pas la télécommande. Placez le dossier mg-remote à côté de mg-sync-server dans Termux, puis relancez ./start-termux.sh.";
+            else msg = "Le serveur est prêt mais l’image ne s’est pas chargée. Touchez « Fermer » puis rouvrez cette fenêtre.";
+          } catch { msg = "Serveur injoignable depuis cette fenêtre. Vérifiez qu’il est démarré et que le certificat ca.crt est installé sur la tablette."; }
+          if (im.isConnected) { tx.textContent = msg; im.style.display = "none"; }
+        };
+        im.onerror = () => { diag(); };
+        im.onload = () => { im.style.display = ""; tx.textContent = "Le QR se met à jour tout seul (nouveau code toutes les 10 minutes ou après un jumelage)."; };
         load(); tm = setInterval(load, 8000);
       });
       return;
