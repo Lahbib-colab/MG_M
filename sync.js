@@ -543,7 +543,7 @@
       ${row("", "Indicateur dans le lecteur", "Petite pastille discrète pendant la lecture", sw("ind", C.indicator))}
       <div class="srow"><span class="si">${Ic("cpu")}</span><div class="sl"><b>Serveur</b><small>Adresse affichée au démarrage du serveur</small><input class="mgs-in" id="mgs-url" inputmode="url" autocapitalize="off" placeholder="wss://192.168.43.1:8443/sync" value="${E(C.url)}" aria-label="Adresse du serveur" style="margin-top:6px"></div></div>
       ${S.status === "online" ? "" : srvHTML()}
-      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button><button class="btn ghost" data-sy="srv-iphone">Connecter l’iPhone</button></div>
+      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button><button class="btn ghost" data-sy="srv-iphone">Connecter l’iPhone</button><button class="btn ghost" data-sy="srv-tablette">Connecter la 2e tablette</button></div>
       ${row("", "Bibliothèque commune", S.status === "online" ? D.common + " en commun · " + D.onlyHere.length + " seulement ici · " + D.onlyPeer.length + " seulement sur l’autre" : "Disponible une fois connecté", "")}
       ${miss || mine ? `<div class="mgs-list">${miss}${mine}</div>` : ""}
       ${xfers ? `<div class="mgs-list">${xfers}</div>` : ""}
@@ -554,12 +554,36 @@
   const SRV = { st: "?", t: 0, busy: false };
   /* Une seule commande : démarre le serveur s'il est installé, sinon l'installe depuis GitHub (puis le démarre). */
   const SRV_CMD = "if [ -d ~/mg-sync-server ]; then cd ~/mg-sync-server && ./start-termux.sh; else sh -c \"$(curl -fsSL https://raw.githubusercontent.com/Lahbib-colab/MG_M/main/serveur/installer.sh)\"; fi";
-  /* Cherche seul le serveur sur les adresses habituelles (cette tablette, point d'accès Android) quand aucune adresse n'est saisie. */
+  /* Trouve seul le serveur et appaire cette tablette sans rien taper.
+     1) Tablette non appairée qui héberge le serveur : port sans certificat sur localhost (ws://localhost:8080), code obtenu sur /auto-pair
+        (réservé à cette tablette et à l'application MG).
+     2) Aucune adresse saisie : recherche du serveur sécurisé sur les adresses habituelles (certificat ca.crt requis). */
+  const fetchJ = (u, ms) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms || 1500); return fetch(u, { cache: "no-store", signal: ac.signal }).then(r => r.json()).finally(() => clearTimeout(to)); };
   async function autoFind() {
-    if (C.url || autoFind.busy || typeof Promise.any !== "function") return; autoFind.busy = true;
-    const one = h => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 1500); return fetch("https://" + h + "/healthz", { cache: "no-store", signal: ac.signal }).then(r => r.json()).then(j => { clearTimeout(to); if (j && j.mgsync) return h; throw 0; }, e => { clearTimeout(to); throw e; }); };
-    try { const h = await Promise.any(["localhost:8443", "192.168.43.1:8443", "192.168.49.1:8443", "192.168.137.1:8443", "172.20.10.1:8443"].map(one)); if (!C.url) { C.url = "wss://" + h + "/sync"; saveC(); toast("Serveur trouvé : " + h); render(); srvProbe(true); } } catch { /* aucun serveur */ }
-    autoFind.busy = false;
+    if (autoFind.busy) return; autoFind.busy = true;
+    try {
+      if (!C.token) {
+        const j = await fetchJ("http://localhost:8080/healthz").catch(() => null);
+        if (j && j.mgsync) {
+          const a = await fetchJ("http://localhost:8080/auto-pair").catch(() => null);
+          if (a && a.ok && /^\d{6}$/.test(a.code) && !C.token) { C.url = "ws://localhost:8080/sync"; saveC(); render(); toast("Serveur trouvé : appairage automatique…"); connect(a.code); srvProbe(true); return; }
+        }
+      }
+      if (!C.url && typeof Promise.any === "function") {
+        const one = h => fetchJ("https://" + h + "/healthz").then(j => { if (j && j.mgsync) return h; throw 0; });
+        try { const h = await Promise.any(["localhost:8443", "192.168.43.1:8443", "192.168.49.1:8443", "192.168.137.1:8443", "172.20.10.1:8443"].map(one)); if (!C.url) { C.url = "wss://" + h + "/sync"; saveC(); toast("Serveur trouvé : " + h); render(); srvProbe(true); } } catch { /* aucun serveur */ }
+      }
+    } finally { autoFind.busy = false; }
+  }
+  /* Lien du QR « 2e tablette » : http://adresse:8080/#c=123456 -> cette page vient du serveur, on s'appaire avec le code du lien. */
+  function hashPair() {
+    const m = /[#&]c=(\d{6})(?!\d)/.exec(location.hash || ""); if (!m) return;
+    fetchJ("/healthz", 2500).then(j => {
+      if (!j || !j.mgsync) return;
+      C.url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/sync"; C.token = ""; saveC();
+      try { history.replaceState(null, "", location.pathname + location.search); } catch { /* ignore */ }
+      toast("Appairage de la tablette…"); render(); connect(m[1]);
+    }).catch(() => { });
   }
   function srvBase() { const u = (C.url || "").trim().replace(/^ws(s?):/i, "http$1:"); try { return new URL(u).origin; } catch { return ""; } }
   async function srvProbe(force) {
@@ -578,12 +602,13 @@
       <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn ghost" data-sy="srv-open">Ouvrir Termux</button><button class="btn ghost" data-sy="srv-copy">Copier la commande</button><button class="btn ghost" data-sy="srv-check">Vérifier</button></div>`;
   }
   async function srvAct(k) {
-    if (k === "srv-iphone") {
+    if (k === "srv-iphone" || k === "srv-tablette") {
+      const T = k === "srv-tablette";
       const b = srvBase(); if (!b) return toast("Renseignez d’abord l’adresse du serveur");
       let tm = 0;
-      modal(`<h3>Connecter l’iPhone</h3><p class="msub">Sur l’iPhone, ouvrez l’appareil photo, visez ce QR code puis touchez le lien. La télécommande s’ouvre et se connecte toute seule : rien à taper.</p><div style="display:grid;place-items:center"><img class="mgs-qr" alt="QR code de connexion" style="width:min(74vw,46vh,340px);min-height:120px;border-radius:18px;background:#fff"></div><p class="msub mgs-qrs">Chargement…</p><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`, m => {
+      modal(`<h3>${T ? "Connecter la 2e tablette" : "Connecter l’iPhone"}</h3><p class="msub">${T ? "Sur l’autre tablette, ouvrez l’appareil photo (ou Google Lens), visez ce QR code puis touchez le lien. L’application s’ouvre et se connecte toute seule : rien à taper, aucun certificat." : "Sur l’iPhone, ouvrez l’appareil photo, visez ce QR code puis touchez le lien. La télécommande s’ouvre et se connecte toute seule : rien à taper."}</p><div style="display:grid;place-items:center"><img class="mgs-qr" alt="QR code de connexion" style="width:min(74vw,46vh,340px);min-height:120px;border-radius:18px;background:#fff"></div><p class="msub mgs-qrs">Chargement…</p><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`, m => {
         const im = m.querySelector(".mgs-qr"), tx = m.querySelector(".mgs-qrs");
-        const load = () => { if (!im.isConnected) { clearInterval(tm); return; } im.src = b + "/pair-qr.svg?t=" + Date.now(); };
+        const load = () => { if (!im.isConnected) { clearInterval(tm); return; } im.src = b + "/pair-qr.svg?" + (T ? "pour=tablette&" : "") + "t=" + Date.now(); };
         const diag = async () => {
           let msg = "QR indisponible. Mettez à jour le dossier mg-sync-server sur la tablette 1, puis relancez le serveur.";
           try {
@@ -591,7 +616,7 @@
             if (!j || !j.mgsync) msg = "Cette adresse ne répond pas comme le serveur MG. Vérifiez l’adresse du serveur dans la synchronisation.";
             else if (!j.qr) msg = "Le serveur lancé est une ancienne version (sans QR). Copiez le nouveau dossier mg-sync-server dans Termux, arrêtez l’ancien serveur (pkill -f sync-server.js) puis relancez ./start-termux.sh.";
             else if (!j.self) msg = "Ouvrez cette fenêtre depuis la tablette qui héberge le serveur (tablette 1) : le QR n’est jamais montré aux autres appareils.";
-            else if (!j.remote) msg = "Le serveur ne trouve pas la télécommande. Placez le dossier mg-remote à côté de mg-sync-server dans Termux, puis relancez ./start-termux.sh.";
+            else if (T ? !j.app : !j.remote) msg = T ? "Le serveur ne trouve pas l’application. Placez le dossier mg-multimedia à côté de mg-sync-server dans Termux, puis relancez ./start-termux.sh." : "Le serveur ne trouve pas la télécommande. Placez le dossier mg-remote à côté de mg-sync-server dans Termux, puis relancez ./start-termux.sh.";
             else msg = "Le serveur est prêt mais l’image ne s’est pas chargée. Touchez « Fermer » puis rouvrez cette fenêtre.";
           } catch { msg = "Serveur injoignable depuis cette fenêtre. Vérifiez qu’il est démarré et que le certificat ca.crt est installé sur la tablette."; }
           if (im.isConnected) { tx.textContent = msg; im.style.display = "none"; }
@@ -701,6 +726,7 @@
   window.addEventListener("online", () => { if (S.want && !S.ws) { S.tries = 0; connect(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.want && !S.ws) { S.tries = 0; connect(); } });
   setTimeout(() => { if (C.auto && C.url && C.token) connect(); }, 1500);
+  setTimeout(() => { if (/[#&]c=\d{6}/.test(location.hash || "")) hashPair(); else if (!C.token) autoFind(); }, 2200);
   setInterval(() => { if (S.status === "online") publishLib().catch(() => { }); }, 15000);
 
   /* ---------------------------------------------------------------- interface de test / diagnostic */

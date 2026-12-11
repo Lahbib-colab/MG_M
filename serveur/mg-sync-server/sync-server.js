@@ -24,7 +24,7 @@ const PORT = +arg("port", TLS ? 8443 : 8080);
 const HOST = arg("host", "0.0.0.0");
 const APP = arg("app", null) ? path.resolve(arg("app")) : null;
 const REMOTE = arg("remote", null) ? path.resolve(arg("remote")) : null;   /* télécommande iPhone servie sur /remote/ */
-const PLAIN_PORT = TLS && REMOTE ? (+arg("remote-port", 8080) || 0) : 0;   /* port HTTP simple (sans certificat), réservé à la télécommande iPhone */
+const PLAIN_PORT = TLS && (REMOTE || APP) ? (+arg("remote-port", 8080) || 0) : 0;   /* port HTTP simple (sans certificat) : iPhone et tablettes se connectent par QR, sans installer ca.crt */
 const SIM = (() => { const v = arg("sim-latency", null); if (!v || v === true) return null; const [b, j] = String(v).split(",").map(Number); return { base: b || 0, jit: j || 0 }; })();
 const CFG = { maxDevices: 2, preferredMaster: "", maxTransferMB: 1024, lead: 600, graceMs: 5000, allowedOrigins: [] };
 try { Object.assign(CFG, JSON.parse(fs.readFileSync(path.join(DATA, "config.json"), "utf8"))); } catch { /* valeurs par défaut */ }
@@ -140,12 +140,12 @@ function bestAddr(req) {
   const a = ADDRS.length ? ADDRS : lanAddrs();
   return a.find(x => /^192\.168\.\d+\.1$|^172\.20\.10\.1$/.test(x)) || a[0] || null;     // de préférence l'adresse du point d'accès
 }
-function remoteLink(req) {
-  if (!REMOTE) return null;
+function remoteLink(req, tablette) {
+  if (tablette ? !APP : !REMOTE) return null;
   const ip = bestAddr(req); if (!ip) return null;
   if (!PAIR || Date.now() > PAIR.exp) newPair(true);
   const proto = PLAIN_PORT || !TLS ? "http" : "https";
-  return { url: proto + "://" + ip + ":" + (PLAIN_PORT || PORT) + "/remote/#c=" + PAIR.code, ip, code: PAIR.code, exp: PAIR.exp };
+  return { url: proto + "://" + ip + ":" + (PLAIN_PORT || PORT) + (tablette ? "/" : "/remote/") + "#c=" + PAIR.code, ip, code: PAIR.code, exp: PAIR.exp };
 }
 function cardSvg(L) {
   const q = QR.svg(L.url, 300).replace("<svg ", '<svg x="30" y="24" '), c = L.code.slice(0, 3) + " " + L.code.slice(3);
@@ -157,17 +157,31 @@ const CONNEXION = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><m
 <ol><li>Ouvrez l’appareil photo de l’iPhone.</li><li>Visez le QR code et touchez le lien qui s’affiche.</li><li>La télécommande s’ouvre et se connecte toute seule.</li></ol><div id="s">En attente de l’iPhone…</div></main>
 <script>let last="";async function t(){try{const r=await fetch("/pair-state",{cache:"no-store"}),j=await r.json();if(j.code!==last){last=j.code;document.getElementById("q").src="/pair-qr.svg?t="+Date.now()}
 const s=document.getElementById("s");if(j.remotes.length){s.className="ok";s.textContent="✓ Connecté : "+j.remotes.join(", ")}else{s.className="";s.textContent=j.ok?"En attente de l’iPhone…":"Télécommande non disponible sur ce serveur"}}catch{document.getElementById("s").textContent="Serveur injoignable"}}t();setInterval(t,3000)</script></body></html>`;
+/* Appairage automatique de la tablette qui héberge le serveur : elle obtient le code sans rien taper.
+   Réservé à cette tablette (connexion venant de sa propre adresse) ET à l'application MG (en-tête Origin contrôlé par le navigateur). */
+const AUTO_ORIGINS = ["https://lahbib-colab.github.io"];
+function originOk(o, req) {
+  if (AUTO_ORIGINS.includes(o)) return true;
+  try { const u = new URL(o); const h = u.hostname; if (h === "localhost" || h === "127.0.0.1" || h === "[::1]") return true; const l = norm(req.socket.localAddress); return h === l || h === bestAddr(req); } catch { return false; }
+}
+function autoPair(req, res, hdr) {
+  const o = req.headers.origin || "", h = { ...hdr, "cache-control": "no-store", "content-type": "application/json", vary: "Origin" };
+  if (!selfReq(req) || (o && !originOk(o, req))) { res.writeHead(403, h); return res.end('{"ok":false}'); }
+  if (o) h["access-control-allow-origin"] = o;
+  if (!PAIR || Date.now() > PAIR.exp) newPair(true);
+  res.writeHead(200, h); return res.end(JSON.stringify({ ok: true, code: PAIR.code, tablets: [...DEV.values()].length }));
+}
 function onHttp(req, res, plain) {
   if (!isPrivate(req.socket.remoteAddress)) { res.writeHead(403); return res.end(); }
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
   let p; try { p = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { res.writeHead(400); return res.end(); }
   const hdr = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
-  if (p === "/healthz") { res.writeHead(200, { ...hdr, "access-control-allow-origin": "*", "content-type": "application/json", "cache-control": "no-store" }); return res.end(JSON.stringify({ mgsync: 1, v: 1, tls: TLS, qr: 1, remote: !!REMOTE, self: selfReq(req), time: Date.now() })); }
-  if (plain && p === "/") { res.writeHead(302, { ...hdr, location: "/remote/" }); return res.end(); }
-  if (plain && !(p === "/healthz" || p === "/remote" || p.startsWith("/remote/") || p === "/connexion" || p === "/pair-qr.svg" || p === "/pair-state")) { res.writeHead(404, hdr); return res.end(); }
+  if (p === "/healthz") { res.writeHead(200, { ...hdr, "access-control-allow-origin": "*", "content-type": "application/json", "cache-control": "no-store" }); return res.end(JSON.stringify({ mgsync: 1, v: 1, tls: TLS, qr: 1, remote: !!REMOTE, app: !!APP, self: selfReq(req), time: Date.now() })); }
+  if (plain && p === "/" && !APP) { res.writeHead(302, { ...hdr, location: "/remote/" }); return res.end(); }
+  if (p === "/auto-pair") return autoPair(req, res, hdr);
   if (p === "/pair-qr.svg" || p === "/connexion" || p === "/pair-state") {
     if (!selfReq(req)) { res.writeHead(403, { ...hdr, "content-type": "text/plain; charset=utf-8" }); return res.end("Cette page ne s'ouvre que sur la tablette qui héberge le serveur."); }
-    const L = remoteLink(req), no = { ...hdr, "cache-control": "no-store" };
+    const L = remoteLink(req, new URL(req.url, "http://x").searchParams.get("pour") === "tablette"), no = { ...hdr, "cache-control": "no-store" };
     if (p === "/pair-state") { res.writeHead(200, { ...no, "content-type": "application/json" }); return res.end(JSON.stringify({ ok: !!L, code: PAIR && PAIR.code, exp: PAIR && PAIR.exp, remotes: [...REM.values()].map(r => r.name) })); }
     if (p === "/connexion") { res.writeHead(200, { ...no, "content-type": "text/html; charset=utf-8" }); return res.end(CONNEXION); }
     if (!L) { res.writeHead(404, { ...no, "content-type": "text/plain; charset=utf-8" }); return res.end(REMOTE ? "Adresse du serveur introuvable (point d'accès Wi-Fi activé ?)" : "Le serveur n'a pas été lancé avec la télécommande (dossier mg-remote introuvable)."); }
@@ -175,7 +189,7 @@ function onHttp(req, res, plain) {
   }
   if (p === "/proxy") return proxyReq(req, res, new URL(req.url, "http://x").searchParams, hdr);
   if (p === "/diag") { res.writeHead(200, { ...hdr, "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return res.end(DIAG); }
-  let ROOT = plain ? null : APP;
+  let ROOT = APP;
   if (REMOTE && (p === "/remote" || p.startsWith("/remote/"))) {
     if (p === "/remote") { res.writeHead(302, { ...hdr, location: "/remote/" }); return res.end(); }
     ROOT = REMOTE; p = p.slice(7);
@@ -367,7 +381,6 @@ function onText(c, m) {
   if (!c.dev) {
     if (++c.pre > 12) return c.close(1008);
     if (m.t === "diag") return c.send({ t: "diag", c: m.c, s: now() });
-    if (c.plain && m.role !== "remote") return reject(c, "auth", "Ce port est réservé à la télécommande iPhone");
     if (m.t === "pair") return m.role === "remote" ? doPairRemote(c, m) : doPair(c, m);
     if (m.t === "hello") return m.role === "remote" ? doHelloRemote(c, m) : doHello(c, m);
     return reject(c, "auth", "Authentification requise");
