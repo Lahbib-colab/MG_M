@@ -1,0 +1,10 @@
+{
+  "name": "mg-sync-server",
+  "version": "1.0.0",
+  "description": "Serveur local de synchronisation MG Divertissement (aucune dépendance)",
+  "main": "sync-server.js",
+  "scripts": { "start": "node sync-server.js --app ../mg-multimedia" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

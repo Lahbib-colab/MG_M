@@ -552,7 +552,15 @@
   let renderT = 0;
   /* ---- Serveur local : état (sonde /healthz) + aide au démarrage. Une page web ne peut pas lancer Termux elle-même. ---- */
   const SRV = { st: "?", t: 0, busy: false };
-  const SRV_CMD = "cd ~/mg-sync-server && ./start-termux.sh";
+  /* Une seule commande : démarre le serveur s'il est installé, sinon l'installe depuis GitHub (puis le démarre). */
+  const SRV_CMD = "if [ -d ~/mg-sync-server ]; then cd ~/mg-sync-server && ./start-termux.sh; else sh -c \"$(curl -fsSL https://raw.githubusercontent.com/Lahbib-colab/MG_M/main/serveur/installer.sh)\"; fi";
+  /* Cherche seul le serveur sur les adresses habituelles (cette tablette, point d'accès Android) quand aucune adresse n'est saisie. */
+  async function autoFind() {
+    if (C.url || autoFind.busy || typeof Promise.any !== "function") return; autoFind.busy = true;
+    const one = h => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 1500); return fetch("https://" + h + "/healthz", { cache: "no-store", signal: ac.signal }).then(r => r.json()).then(j => { clearTimeout(to); if (j && j.mgsync) return h; throw 0; }, e => { clearTimeout(to); throw e; }); };
+    try { const h = await Promise.any(["localhost:8443", "192.168.43.1:8443", "192.168.49.1:8443", "192.168.137.1:8443", "172.20.10.1:8443"].map(one)); if (!C.url) { C.url = "wss://" + h + "/sync"; saveC(); toast("Serveur trouvé : " + h); render(); srvProbe(true); } } catch { /* aucun serveur */ }
+    autoFind.busy = false;
+  }
   function srvBase() { const u = (C.url || "").trim().replace(/^ws(s?):/i, "http$1:"); try { return new URL(u).origin; } catch { return ""; } }
   async function srvProbe(force) {
     if (SRV.busy || (!force && Date.now() - SRV.t < 4000)) return;
@@ -565,7 +573,7 @@
   function srvHTML() {
     const up = SRV.st === "up", dn = SRV.st === "down", col = up ? "#34d399" : dn ? "#f87171" : "#9aa3b2";
     const txt = up ? "Serveur local en marche" : dn ? "Serveur injoignable" : (srvBase() ? "Vérification…" : "Adresse du serveur non renseignée");
-    const sub = up ? "Vous pouvez connecter les tablettes." : dn ? "Touchez « Ouvrir Termux » : si le raccourci MG-Serveur est installé, une touche suffit. Sinon, collez la commande copiée. Vérifiez aussi que le point d’accès Wi-Fi est activé et que ca.crt est installé." : "Saisissez l’adresse affichée par le serveur, ou ouvrez cette application depuis lui.";
+    const sub = up ? "Vous pouvez connecter les tablettes." : dn ? "Touchez « Ouvrir Termux » : si le raccourci MG-Serveur est installé, une touche suffit. Sinon, collez la commande copiée. Vérifiez aussi que le point d’accès Wi-Fi est activé et que ca.crt est installé." : "Recherche automatique du serveur… Sinon saisissez l’adresse affichée par le serveur, ou ouvrez cette application depuis lui.";
     return `<div class="srow"><span class="si"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${col}"></i></span><div class="sl"><b id="mgs-srv-t">${txt}</b><small>${sub}</small></div></div>
       <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn ghost" data-sy="srv-open">Ouvrir Termux</button><button class="btn ghost" data-sy="srv-copy">Copier la commande</button><button class="btn ghost" data-sy="srv-check">Vérifier</button></div>`;
   }
@@ -594,7 +602,7 @@
       });
       return;
     }
-    if (k === "srv-check") { toast("Vérification…"); return srvProbe(true); }
+    if (k === "srv-check") { toast("Vérification…"); autoFind(); return srvProbe(true); }
     if (k === "srv-copy") {
       try { await navigator.clipboard.writeText(SRV_CMD); toast("Commande copiée : collez-la dans Termux"); }
       catch { modal(`<h3>Commande à saisir dans Termux</h3><p class="msub"><code>${E(SRV_CMD)}</code></p>`); }
@@ -618,6 +626,7 @@
     if (!C.url && /^https?:/.test(location.protocol)) fetch("/healthz", { cache: "no-store" }).then(r => r.json()).then(j => { if (j && j.mgsync && !C.url) { C.url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/sync"; saveC(); render(); } }).catch(() => { });
     scanLib().then(() => { if (S.status === "online") publishLib(); render(); }).catch(() => { });
     srvProbe(true);
+    autoFind();
   }
   new MutationObserver(() => { const g = document.querySelector("#setBody [data-slot=sync]") || document.querySelector("#setBody .sgrid"); if (g) mount(g); }).observe(document.getElementById("setBody") || document.body, { childList: true, subtree: true });
 

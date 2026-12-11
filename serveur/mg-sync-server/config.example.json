@@ -1,0 +1,8 @@
+{
+  "maxDevices": 2,
+  "preferredMaster": "",
+  "maxTransferMB": 1024,
+  "lead": 600,
+  "graceMs": 5000,
+  "allowedOrigins": []
+}
