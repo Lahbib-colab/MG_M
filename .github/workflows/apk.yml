@@ -13,7 +13,7 @@ jobs:
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - name: Compilation (APK debug, signé automatiquement : installable)
+      - name: "Compilation de l APK debug (signé automatiquement, installable)"
         working-directory: mg-android
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
