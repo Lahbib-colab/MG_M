@@ -174,7 +174,7 @@
       case "paired": C.token = m.token; saveC(); toast("Tablette appairée"); log("info", "Appairage réussi"); return;
       case "err":
         log("err", "Erreur serveur", m);
-        if (m.code === "unauthorized") { C.token = ""; saveC(); S.want = false; S.hint = "Cette tablette n’est plus appairée. Reconnectez-la avec le code affiché par le serveur."; try { S.ws.close(); } catch { /* ignore */ } }
+        if (m.code === "unauthorized") { C.token = ""; saveC(); S.want = false; setTimeout(autoFind, 800); S.hint = "Cette tablette n’est plus appairée. Reconnectez-la avec le code affiché par le serveur."; try { S.ws.close(); } catch { /* ignore */ } }
         else if (m.code === "code" || m.code === "full" || m.code === "rate") { S.want = false; S.hint = m.msg || "Erreur"; toast(S.hint); try { S.ws.close(); } catch { /* ignore */ } }
         render(); return;
       case "welcome": return onWelcome(m);
@@ -562,11 +562,16 @@
   async function autoFind() {
     if (autoFind.busy) return; autoFind.busy = true;
     try {
-      if (!C.token) {
-        const j = await fetchJ("http://localhost:8080/healthz").catch(() => null);
-        if (j && j.mgsync) {
+      const LOCAL = "ws://localhost:8080/sync";
+      const j = (!C.token || C.url !== LOCAL) ? await fetchJ("http://localhost:8080/healthz").catch(() => null) : null;
+      if (j && j.mgsync) {
+        if (!C.token) {
           const a = await fetchJ("http://localhost:8080/auto-pair").catch(() => null);
-          if (a && a.ok && /^\d{6}$/.test(a.code) && !C.token) { C.url = "ws://localhost:8080/sync"; saveC(); render(); toast("Serveur trouvé : appairage automatique…"); connect(a.code); srvProbe(true); return; }
+          if (a && a.ok && /^\d{6}$/.test(a.code) && !C.token) { C.url = LOCAL; saveC(); render(); toast("Serveur trouvé : appairage automatique…"); connect(a.code); srvProbe(true); return; }
+        } else {
+          /* Déjà appairée mais l'adresse enregistrée ne répond plus (autre Wi-Fi, autre adresse) : on bascule sur le serveur de cette tablette. */
+          const ok = await fetchJ(srvBase() + "/healthz").then(x => !!(x && x.mgsync), () => false);
+          if (!ok) { C.url = LOCAL; saveC(); render(); toast("Serveur local trouvé : reconnexion…"); if (S.ws) { try { S.ws.close(); } catch { /* ignore */ } } setTimeout(() => connect(), 300); srvProbe(true); return; }
         }
       }
       if (!C.url && typeof Promise.any === "function") {
@@ -726,7 +731,7 @@
   window.addEventListener("online", () => { if (S.want && !S.ws) { S.tries = 0; connect(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.want && !S.ws) { S.tries = 0; connect(); } });
   setTimeout(() => { if (C.auto && C.url && C.token) connect(); }, 1500);
-  setTimeout(() => { if (/[#&]c=\d{6}/.test(location.hash || "")) hashPair(); else if (!C.token) autoFind(); }, 2200);
+  setTimeout(() => { if (/[#&]c=\d{6}/.test(location.hash || "")) hashPair(); else autoFind(); }, 2200);
   setInterval(() => { if (S.status === "online") publishLib().catch(() => { }); }, 15000);
 
   /* ---------------------------------------------------------------- interface de test / diagnostic */
