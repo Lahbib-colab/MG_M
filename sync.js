@@ -543,7 +543,7 @@
       ${row("", "Indicateur dans le lecteur", "Petite pastille discrète pendant la lecture", sw("ind", C.indicator))}
       <div class="srow"><span class="si">${Ic("cpu")}</span><div class="sl"><b>Serveur</b><small>Adresse affichée au démarrage du serveur</small><input class="mgs-in" id="mgs-url" inputmode="url" autocapitalize="off" placeholder="wss://192.168.43.1:8443/sync" value="${E(C.url)}" aria-label="Adresse du serveur" style="margin-top:6px"></div></div>
       ${S.status === "online" ? "" : srvHTML()}
-      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button></div>
+      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button><button class="btn ghost" data-sy="srv-iphone">Connecter l’iPhone</button></div>
       ${row("", "Bibliothèque commune", S.status === "online" ? D.common + " en commun · " + D.onlyHere.length + " seulement ici · " + D.onlyPeer.length + " seulement sur l’autre" : "Disponible une fois connecté", "")}
       ${miss || mine ? `<div class="mgs-list">${miss}${mine}</div>` : ""}
       ${xfers ? `<div class="mgs-list">${xfers}</div>` : ""}
@@ -570,6 +570,18 @@
       <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn ghost" data-sy="srv-open">Ouvrir Termux</button><button class="btn ghost" data-sy="srv-copy">Copier la commande</button><button class="btn ghost" data-sy="srv-check">Vérifier</button></div>`;
   }
   async function srvAct(k) {
+    if (k === "srv-iphone") {
+      const b = srvBase(); if (!b) return toast("Renseignez d’abord l’adresse du serveur");
+      let tm = 0;
+      modal(`<h3>Connecter l’iPhone</h3><p class="msub">Sur l’iPhone, ouvrez l’appareil photo, visez ce QR code puis touchez le lien. La télécommande s’ouvre et se connecte toute seule : rien à taper.</p><div style="display:grid;place-items:center"><img class="mgs-qr" alt="QR code de connexion" style="width:min(74vw,46vh,340px);min-height:120px;border-radius:18px;background:#fff"></div><p class="msub mgs-qrs">Chargement…</p><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`, m => {
+        const im = m.querySelector(".mgs-qr"), tx = m.querySelector(".mgs-qrs");
+        const load = () => { if (!im.isConnected) { clearInterval(tm); return; } im.src = b + "/pair-qr.svg?t=" + Date.now(); };
+        im.onload = () => { tx.textContent = "Le QR se met à jour tout seul (nouveau code toutes les 10 minutes ou après un jumelage)."; };
+        im.onerror = () => { tx.textContent = "QR indisponible. À faire depuis la tablette qui héberge le serveur (tablette 1), serveur démarré et dossier mg-remote placé à côté de mg-sync-server."; };
+        load(); tm = setInterval(load, 8000);
+      });
+      return;
+    }
     if (k === "srv-check") { toast("Vérification…"); return srvProbe(true); }
     if (k === "srv-copy") {
       try { await navigator.clipboard.writeText(SRV_CMD); toast("Commande copiée : collez-la dans Termux"); }
