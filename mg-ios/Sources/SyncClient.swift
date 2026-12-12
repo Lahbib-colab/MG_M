@@ -145,16 +145,18 @@ final class SyncClient: ObservableObject {
                     if case .string(let s) = message { self.handle(s) }
                     self.receive(t, g)
                 case .failure(let err):
-                    self.lost(err)
+                    self.lost(err, status: (t.response as? HTTPURLResponse)?.statusCode)
                 }
             }
         }
     }
 
     /// Explication lisible d'un échec réseau (code URLError / POSIX).
-    private func explain(_ err: Error) -> String {
+    private func explain(_ err: Error, status: Int?) -> String {
         let e = err as NSError
         switch (e.domain, e.code) {
+        case (NSURLErrorDomain, NSURLErrorBadServerResponse):
+            return "Le serveur à \(host) a répondu sans ouvrir la connexion WebSocket\(status.map { " (HTTP \($0))" } ?? "")."
         case (NSURLErrorDomain, NSURLErrorTimedOut):
             return "La tablette ne répond pas à \(host) (délai dépassé). Même Wi-Fi ? Accès « Réseau local » autorisé pour MG Remote (Réglages iPhone) ?"
         case (NSURLErrorDomain, NSURLErrorCannotConnectToHost):
@@ -170,8 +172,9 @@ final class SyncClient: ObservableObject {
         }
     }
 
-    private func lost(_ err: Error) {
-        let why = explain(err)
+    private func lost(_ err: Error, status: Int?) {
+        let why = explain(err, status: status)
+        let bad = (err as NSError).code == NSURLErrorBadServerResponse
         close()
         devices = []
         guard wanted else { link = .idle; return }
@@ -187,11 +190,33 @@ final class SyncClient: ObservableObject {
         // Jamais connecté : on reste sur l'écran de connexion avec la vraie cause ; sinon bandeau « reconnexion ».
         link = hasSession ? .retrying : .failed(why + " Nouvel essai dans \(Int(delay)) s…")
         note("\(why) (essai \(retry))")
+        if bad && !hasSession { probe() }
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled, let self = self, self.wanted else { return }
             self.open()
         }
+    }
+
+    /// Réponse invalide : demande /healthz en HTTP simple pour savoir QUI répond sur ce port.
+    private func probe() {
+        guard let url = URL(string: "http://\(host)/healthz") else { return }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 3
+        let h = host
+        URLSession.shared.dataTask(with: req) { data, resp, _ in
+            let body = String(data: data ?? Data(), encoding: .utf8) ?? ""
+            let code = (resp as? HTTPURLResponse)?.statusCode
+            Task { @MainActor [weak self] in
+                guard let self = self, self.wanted, !self.hasSession, self.host == h else { return }
+                if body.contains("mgsync") {
+                    self.link = .failed("Un ancien serveur MG (Termux/Node) répond sur \(h) : arrêtez Termux ou redémarrez la tablette, puis « Redémarrer le serveur ».")
+                } else {
+                    self.link = .failed("Le serveur de \(h) n'a pas ouvert la connexion WebSocket (réponse HTTP : \(code.map(String.init) ?? "aucune")). Touchez « Redémarrer le serveur » sur la tablette.")
+                }
+                self.note("Sonde HTTP : \(code.map(String.init) ?? "aucune réponse") \(body.prefix(60))")
+            }
+        }.resume()
     }
 
     private func startPing(_ g: Int) {
