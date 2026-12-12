@@ -530,8 +530,8 @@
     const mine = D.onlyHere.slice(0, 4).map(x => `<div class="mgs-li"><span>${E(x.name.replace(/\.[^.]+$/, ""))}</span><button class="btn ghost" data-sy="offer:${x.fp}" style="padding:.4em .9em;font-size:14px">Envoyer</button></div>`).join("");
     const I = k => (typeof ICON !== "undefined" && ICON[k]) || "";
     return `<h3>Synchronisation des tablettes</h3>
-      ${quickHTML(Ic("cpu"))}
-      ${row(dot(st.col), E(st.txt), E(st.sub), S.mode === "synced" ? `<span class="mgs-chip"><i class="mgs-dot mgs-bl" style="width:9px;height:9px"></i>Mode synchronisé</span>` : "")}
+      ${natInfo(), NI ? nativeHTML(Ic("cpu")) : quickHTML(Ic("cpu"))}
+      ${NI ? "" : row(dot(st.col), E(st.txt), E(st.sub), S.mode === "synced" ? `<span class="mgs-chip"><i class="mgs-dot mgs-bl" style="width:9px;height:9px"></i>Mode synchronisé</span>` : "")}
       <div class="mgs-act" style="border-top:0;padding:4px 0 0"><button class="btn ghost" data-sy="srv-adv" aria-expanded="${!!Q.adv}">${Q.adv ? "Masquer les options avancées" : "Options avancées"}</button></div>
       ${Q.adv ? `<div class="mgs-adv">
       <div class="srow"><span class="si">${SIc("screen")}</span><div class="sl"><b>Cette tablette</b><small>${m ? roleTxt(C.id) : "—"}</small><input class="mgs-in" id="mgs-name" maxlength="30" value="${E(myName())}" aria-label="Nom de cette tablette" style="margin-top:6px"></div></div>
@@ -605,6 +605,28 @@
   /* ---- Connexion rapide : un seul bouton. Démarre le serveur (APK : en arrière-plan via Termux, sans l'afficher), appaire cette tablette, affiche le QR de l'iPhone. ---- */
   const NATIVE = () => (window.MGNative && typeof window.MGNative.startServer === "function") ? window.MGNative : null;
   const Q = { msg: "", busy: false, adv: false };
+  /* ---- Serveur intégré à l'APK (pont MGNative v3) : adresse + code pour MG Remote (iPhone) ---- */
+  let NI = null, NIs = "";
+  const natInfo = () => {   // true si l'état a changé
+    try {
+      const N = window.MGNative;
+      if (!N || typeof N.serverInfo !== "function") { const had = !!NI; NI = null; NIs = ""; return had; }
+      const s = String(N.serverInfo()); if (s === NIs) return false;
+      NIs = s; NI = JSON.parse(s); return true;
+    } catch { return false; }
+  };
+  function nativeHTML(ico) {
+    const n = NI, up = !!n.running, addr = n.ip ? n.ip + ":" + n.port : "";
+    const sub = up ? (addr ? "Dans MG Remote, saisissez l’adresse et le code ci-dessous." : "Aucun réseau détecté : activez le Wi-Fi ou le point d’accès de la tablette.")
+      : n.error ? "Port " + n.port + " indisponible (" + n.error + "). Si Termux tourne encore, arrêtez-le : pkill -f sync-server.js" : "Démarrage du serveur…";
+    const col = up && addr ? "#34d399" : up ? "#fbbf24" : "#f87171";
+    const who = (n.clients || []).filter(c => !c.local || c.role !== "tablet1").map(c => c.role === "remote" ? "iPhone « " + E(c.name || "") + " »" : c.role === "tablet2" ? "Tablette 2" : E(c.name || c.role));
+    const big = "font:600 26px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.06em";
+    return `<div class="srow"><span class="si">${ico}</span><div class="sl"><b><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col};margin-right:8px"></i>Télécommande iPhone</b><small>${E(sub)}</small></div></div>
+      ${up ? `<div style="display:flex;gap:28px;flex-wrap:wrap;padding:4px 0 10px"><div><small style="opacity:.7">Adresse</small><div style="${big}">${E(addr || "—")}</div></div><div><small style="opacity:.7">Code</small><div style="${big}">${E(n.code || "")}</div></div></div>` : ""}
+      <div class="mgs-li"><span>Appareils connectés</span><span>${who.length ? who.join(", ") : "aucun"}</span></div>
+      <div class="mgs-act" style="border-top:0;padding-top:8px"><button class="btn ghost" data-sy="srv-ncopy"${addr ? "" : " disabled"}>Copier l’adresse</button><button class="btn ghost" data-sy="srv-ncode">Nouveau code</button><button class="btn ghost" data-sy="srv-nrestart">Redémarrer le serveur</button></div>`;
+  }
   function quickHTML(ico) {
     const up = SRV.st === "up", on = S.status === "online";
     const line = Q.msg || (on ? "Touchez le bouton, puis scannez le QR avec l’appareil photo de l’iPhone." : up ? "Serveur prêt. Touchez le bouton pour afficher le QR." : "Touchez le bouton : le serveur, l’appairage et le QR se préparent tout seuls.");
@@ -651,6 +673,15 @@
   }
   async function srvAct(k) {
     if (k === "srv-adv") { Q.adv = !Q.adv; return render(); }
+    if (k === "srv-ncode" || k === "srv-nrestart") {
+      try { const N = window.MGNative; if (k === "srv-ncode") N.regenerateCode(); else N.restartServer(); } catch { }
+      natInfo(); return render();
+    }
+    if (k === "srv-ncopy") {
+      const t = NI && NI.ip ? NI.ip + ":" + NI.port : ""; if (!t) return;
+      try { await navigator.clipboard.writeText(t); if (typeof toast === "function") toast("Adresse copiée"); } catch { if (typeof toast === "function") toast(t); }
+      return;
+    }
     if (k === "srv-quick2") return quick("tablette");
     if (k === "srv-quick") return quick();
     if (k === "srv-iphone" || k === "srv-tablette") {
@@ -789,5 +820,6 @@
     gameSend: g => send({ t: "game", g }),
     sendTel: o => S.status === "online" && send({ t: "tel", ...o }), rlog: (level, msg) => S.status === "online" && send({ t: "rlog", level, msg }), remoteOn: () => !!S.remoteOn, online: () => S.status === "online", peerOnline: () => { const p = peer(); return S.status === "online" && !!(p && p.online); }
   };
+  setInterval(() => { try { if (natInfo() && document.querySelector("#sync-card")) render(); } catch { } }, 3000);   // état du serveur intégré (APK)
   log("info", "Module chargé", { v: VER, id: C.id.slice(0, 8) });
 })();
