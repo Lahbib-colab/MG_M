@@ -1518,6 +1518,7 @@ async function imgLooksEmpty(blob){try{const bm=await createImageBitmap(blob),w=
 async function pickCover(x,used){if(x.forced&&x.image){try{const r=await MGP.fetchBlob(x.image,{timeout:9000});return{url:x.image,blob:r.data}}catch{return{url:x.image,blob:null}}}
   const cands=[x.image,...(x.alts||[])].filter((u,i,a)=>u&&a.indexOf(u)===i&&!(used.get(u)>0));let remote="";
   for(const u of cands){try{const r=await MGP.fetchBlob(u,{timeout:9000});if(await imgLooksEmpty(r.data))continue;return{url:u,blob:r.data}}catch{if(!remote)remote=u}}
+  if(!remote&&x.base&&x.wiki!==false){try{const pu=await MGP.poster(x.base,x.year,x.season||x.episode?"serie":"film");if(pu&&!(used.get(pu)>0)){try{const r=await MGP.fetchBlob(pu,{timeout:9000});return{url:pu,blob:r.data}}catch{return{url:pu,blob:null}}}}catch{/* affiche introuvable */}}
   return{url:remote,blob:null}}
 async function addStreams(sel,page,withImg,st){const have=await dbAll("films"),seen=new Set(have.filter(f=>f.url).map(f=>f.url)),added=[];let n=0,dup=0,img=0;
   const used=new Map();have.forEach(f=>{if(f.jaq)used.set(f.jaq,(used.get(f.jaq)||0)+1)});const cnt=new Map();sel.forEach(x=>{if(x.image)cnt.set(x.image,(cnt.get(x.image)||0)+1)});cnt.forEach((c,u)=>{if(c>1)used.set(u,9)});  // même image pour plusieurs films = image générique
@@ -1568,7 +1569,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
       <input class="ptxt" id="liR" type="url" inputmode="url" autocapitalize="off" placeholder="Page du film (facultatif) : https://…" value="" style="width:100%;margin-bottom:8px">
       <input class="ptxt" id="liP" placeholder="Relais personnalisé (facultatif) : https://relais.exemple/?u={url}" value="${esc(cfg("proxyTpl")||"")}" style="width:100%">
       <p class="msub" style="margin-top:8px">${window.MGSYNC_PROXY&&window.MGSYNC_PROXY()?"Le serveur MG de cette tablette est utilisé automatiquement si l\u2019accès direct échoue.":"Astuce : une fois la tablette appairée au serveur MG (Réglages > Synchronisation), celui-ci récupère les pages que le navigateur refuse."}</p></details>
-    ${tv?"":'<label class="liimg"><input type="checkbox" id="liImg" checked> Enregistrer les jaquettes sur la tablette (visibles hors connexion)</label><p class="msub" style="margin:0 0 6px">Titre et jaquette sont repris de la page du lien. Un lien m3u8 seul n\u2019en contient pas : une image de la vidéo est alors utilisée si le site l\u2019autorise.</p>'}
+    ${tv?"":'<label class="liimg"><input type="checkbox" id="liImg" checked> Enregistrer les jaquettes sur la tablette (visibles hors connexion)</label><label class="liimg"><input type="checkbox" id="liWiki" checked> Chercher une affiche (Wikipédia) pour les films sans jaquette</label><p class="msub" style="margin:0 0 6px">Titre et jaquette sont repris de la page du lien. Un lien m3u8 seul n\u2019en contient pas : une image de la vidéo est alors utilisée si le site l\u2019autorise.</p>'}
     <div class="msub" id="liSt" style="min-height:1.4em"></div><div class="lires" id="liRes"></div>
     <div class="mact stick"><button class="btn" data-go>Analyser</button><button class="btn ghost" data-diag style="display:none">Diagnostic</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const st=m.querySelector("#liSt"),res=m.querySelector("#liRes"),go=m.querySelector("[data-go]"),sq=tv?" sq":"";let stage="in";
@@ -1586,6 +1587,8 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
       st.textContent="Analyse…";let r=MGP.extract(data,{url:fin,contentType:ct});
       if(!r.items.length&&r.frames&&r.frames.length&&!txt){for(const f of r.frames){st.textContent="Analyse d\u2019une page liée…";try{const g=await MGP.fetchText(f),x=MGP.extract(g.data,{url:g.finalUrl||f,contentType:g.ct});r.items.push(...x.items)}catch{/* page liée inaccessible */}}r.items=MGP.finalize(r.items)}
       MGP.applyMeta(r.items,r.meta);
+      if(!tv&&r.kind==="list"&&r.items.some(x=>MGP.looksLikeList(x.url))){st.textContent="Lecture des listes liées…";try{const ex=await MGP.expand(r.items,{root:fin,progress:n=>{st.textContent="Lecture des listes liées : "+n+"…"}});r.items=MGP.finalize(ex.items);if(ex.followed)toast(plural(ex.followed,"liste liée lue","listes liées lues"))}catch{/* garde la liste d'origine */}}
+      if(!tv&&(r.kind==="list"||r.kind==="json"))MGP.nameItems(r.items);
       const ref=m.querySelector("#liR").value.trim();
       if(ref&&/^https?:\/\//i.test(ref)&&r.items.length===1){st.textContent="Lecture de la page du film…";try{const g=await MGP.fetchText(ref),x=MGP.extract(g.data,{url:g.finalUrl||ref,contentType:g.ct});r.items[0].auto=true;r.items[0].title="";const pick=x.items.length===1?x.items:null;if(pick&&pick[0].title&&!pick[0].auto){r.items[0].title=pick[0].title;r.items[0].auto=false}if(x.meta)MGP.applyMeta(r.items,x.meta);if(r.items[0].auto&&!r.items[0].title)r.items[0].title=MGP.titleFromUrl(r.items[0].url);page=g.finalUrl||ref}catch(e2){toast("Page du film inaccessible : "+(e2.message||"").slice(0,80))}}
       const ic=new Map();r.items.forEach(x=>{if(x.image)ic.set(x.image,(ic.get(x.image)||0)+1)});r.items.forEach(x=>{if(x.image&&ic.get(x.image)>1&&r.items.length>1){x.alts=(x.alts||[]).filter(u=>u!==x.image);x.image=""}});   // même image pour tous : ce n'est pas une jaquette
@@ -1595,7 +1598,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
     }catch(e){err(e);lastDiag="MG Divertissement · diagnostic d'extraction\nPage : "+url+"\nÉchec : "+(e.message||"")+"\n"+(e.reasons||[]).join("\n");m.querySelector("[data-diag]").style.display=""}finally{busy=false;go.disabled=stage==="res"&&!sel().length}};
   go.onclick=async()=>{if(stage==="in")return analyze();const s=sel();if(!s.length||busy)return;busy=true;go.disabled=true;
     try{if(tv){const x=importTv(s);closeModal();toast(plural(x.n,"chaîne ajoutée","chaînes ajoutées")+(x.d?" · "+plural(x.d,"déjà présente","déjà présentes"):""));renderLib()}
-      else{const wi=m.querySelector("#liImg").checked,x=await addStreams(s,page,wi,st);closeModal();toast(plural(x.n,"vidéo ajoutée","vidéos ajoutées")+(x.img?" · "+plural(x.img,"jaquette","jaquettes"):"")+(x.dup?" · "+plural(x.dup,"déjà présente","déjà présentes"):""));renderLib();
+      else{const wi=m.querySelector("#liImg").checked;if(!m.querySelector("#liWiki").checked)s.forEach(y=>{y.wiki=false});const x=await addStreams(s,page,wi,st);closeModal();toast(plural(x.n,"vidéo ajoutée","vidéos ajoutées")+(x.img?" · "+plural(x.img,"jaquette","jaquettes"):"")+(x.dup?" · "+plural(x.dup,"déjà présente","déjà présentes"):""));renderLib();
         const nj=wi?x.added.filter(([,y])=>!y.cover):[];if(nj.length)fillStreamCovers(nj).then(n=>{if(n){toast(plural(n,"jaquette créée à partir de la vidéo","jaquettes créées à partir des vidéos"));if(cat==="films")renderLib()}})}
     }catch(e){err(e);busy=false;go.disabled=false}};
   m.addEventListener("change",e=>{if(e.target.id==="liAll"){m.querySelectorAll("[data-k]").forEach(c=>c.checked=e.target.checked);cnt()}else if(e.target.matches("[data-k]"))cnt()});
@@ -2270,7 +2273,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=60;
+const APP_VER="4.0",APP_BUILD=61;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

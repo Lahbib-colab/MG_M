@@ -40,3 +40,12 @@ Le serveur n'est accessible que sur le Wi-Fi local, protégé par le code. Ne ja
 Pas encore de bouton de connexion dédié sur la tablette 2 (le serveur l'accepte, mais l'interface reste à écrire).
 
 *Testé en simulation seulement ; à valider sur les vraies tablettes et l'iPhone.*
+
+## Importer une liste M3U / M3U8 depuis une adresse http
+
+Films → **Ajouter** → **Depuis un lien**, puis collez l'adresse de la liste.
+
+- **Noms propres** : « |FR| Avatar.2009.1080p.BluRay.x264-GRP » devient « Avatar (2009) » ; « Breaking_Bad_S02E03_MULTI_720p » devient « Breaking Bad – S02E03 ». Vous pouvez toujours corriger un titre avant d'enregistrer.
+- **Listes liées** : si la liste renvoie vers d'autres listes (.m3u, get.php), elles sont lues aussi (2 niveaux, 25 listes au plus).
+- **Jaquettes** : l'image de la liste est utilisée en premier. Pour les films sans image, l'application cherche une affiche sur Wikipédia (case à décocher dans la fenêtre). Le résultat n'est gardé que si le titre de l'article correspond.
+- **Adresses qui refusent la page** (erreur « CORS ») : avec l'APK 1.7 ou plus récent, la tablette télécharge elle-même la liste (redirections http/https suivies, 24 Mo maximum). Avec Chrome seul, l'ancien comportement reste (relais ou serveur MG).

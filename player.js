@@ -58,6 +58,78 @@
   }
   MGP.titleFromUrl = titleFromUrl;
 
+  /* ============================================================ noms de films propres
+   * « |FR| Avatar.2009.1080p.BluRay.x264-GROUPE », « [VF] AVATAR (2009) HD », « Breaking_Bad_S02E03_MULTI_720p »
+   * -> { title: "Avatar (2009)", base: "Avatar", year: 2009, quality: "1080p", lang: "VF" } / « Breaking Bad – S02E03 ». */
+  const STRONG = new Set(("2160p 1440p 1080p 1080i 720p 576p 480p 4k uhd fhd hdr hdr10 hdr10+ dolby hevc x264 x265 h264 h265 h.264 h.265 avc av1 10bit 8bit bluray blu-ray bdrip brrip bdremux remux web-dl webdl webrip web-rip hdtv hdrip dvdrip dvdscr hdcam hdts tvrip ac3 eac3 dts dts-hd truehd aac aac2.0 ddp5.1 dd5.1 dd+ atmos truefrench subfrench vostfr vff vfq vfi vof mkv mp4 avi m3u8").split(" "));
+  const SOFT = new Set(("french multi multi-vf2 vf vf2 vo fr en eng english hd sd web dvd cam ts extended unrated imax proper repack internal limited remastered integrale intégrale complet complete film movie vod").split(" "));
+  const isYearTok = t => { const m = /^[(\[]?((?:19|20)\d\d)[)\]]?$/.exec(t); return m && +m[1] <= new Date().getFullYear() + 1 ? +m[1] : 0; };
+  const SMALL = new Set("de du des et the of and in on at to for au aux en sur dans par pour d l".split(" "));
+  function titleCase(s) {
+    return s.split(" ").map((w, i) => { const lw = w.toLowerCase(); if (i > 0 && SMALL.has(lw)) return lw; return lw.replace(/(^|[-'’(\[:])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }).join(" ");
+  }
+  function cleanName(raw) {
+    const out = { raw: String(raw || ""), title: "", base: "", year: 0, season: 0, episode: 0, quality: "", lang: "" };
+    let s = decodeEnt(String(raw || "")).replace(/\.(mkv|mp4|avi|m4v|ts|mov|m3u8?)$/i, "").normalize("NFC").trim();
+    if (!s) return out;
+    // 1. séparateurs de nom de fichier (points, soulignés, tirets) -> espaces
+    const sp = (s.match(/ /g) || []).length, dots = (s.match(/[._]/g) || []).length;
+    if (dots >= 2 && dots >= sp) s = s.replace(/[._]+/g, " ");
+    else if (sp === 0 && (s.match(/-/g) || []).length >= 2) s = s.replace(/-+/g, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    // 2. étiquettes de tête : « |FR| », « [VF] », « FR - », « FILMS : »
+    const before = s; let prev;
+    do { prev = s;
+      s = s.replace(/^\s*[\[(|{]\s*([A-Za-z0-9+\/ -]{1,14})\s*[\])|}]\s*/, (m, a) => /^[A-Z0-9+\/ -]{1,14}$/.test(a) || STRONG.has(a.toLowerCase()) || SOFT.has(a.toLowerCase()) ? "" : m);
+      s = s.replace(/^\s*(?:FR|VF|VFF|VFQ|VOSTFR|VO|EN|MULTI|VOD|FILMS?|SERIES?|SÉRIES?|MOVIES?|4K|UHD|FHD|HD|NEW|TOP)\s*[-:|»>–—]+\s*/i, "");
+    } while (s !== prev);
+    if (!s) s = before;
+    // 3. saison / épisode
+    let m;
+    if ((m = /\bS(\d{1,2})\s?[ ._-]?E(\d{1,3})(?:\s?-?\s?E?(\d{1,3}))?\b/i.exec(s)) || (m = /\b(\d{1,2})x(\d{2,3})\b/i.exec(s)) || (m = /\bsaison\s*(\d{1,2})\s*[-,]?\s*[ée]pisode\s*(\d{1,3})/i.exec(s))) {
+      out.season = +m[1]; out.episode = +m[2]; s = s.slice(0, m.index) + " " + s.slice(m.index + m[0].length);
+    } else if ((m = /\bS(\d{1,2})\b/.exec(s)) && m.index > 0) { out.season = +m[1]; s = s.slice(0, m.index) + " " + s.slice(m.index + m[0].length); }
+    // 4. groupes entre ( ) [ ] qui ne contiennent que des mentions techniques / une année : retirés (l'année est gardée)
+    s = s.replace(/[(\[]([^()\[\]]{1,40})[)\]]/g, (all, inner) => {
+      const toks = inner.toLowerCase().split(/[\s,._+-]+/).filter(Boolean);
+      if (!toks.length) return " ";
+      if (toks.every(t => STRONG.has(t) || SOFT.has(t) || isYearTok(t))) { toks.forEach(t => { const y = isYearTok(t); if (y) out.year = y; }); return " "; }
+      return all;
+    });
+    // 5. coupure au premier terme technique (hors 1er mot) ; l'année borne le titre
+    let toks = s.split(" ").filter(Boolean), cut = toks.length;
+    for (let i = 1; i < toks.length; i++) {
+      const t = toks[i].toLowerCase().replace(/[()\[\],]/g, ""), y = isYearTok(t);
+      if (STRONG.has(t)) { cut = i; break; }
+      if (y) {
+        const rest = toks.slice(i + 1).map(x => x.toLowerCase().replace(/[()\[\],]/g, "")).filter(x => !/^[-–—|:·]+$/.test(x)), nx = rest[0];
+        const paren = /^[(\[]/.test(toks[i]);
+        if (paren || !nx || STRONG.has(nx) || SOFT.has(nx) || isYearTok(nx) || /^\d{3,4}[pi]$/.test(nx) || /^(x|h)\.?26\d/.test(nx)) { out.year = out.year || y; cut = i; break; }
+      }
+    }
+    const junk = toks.slice(cut).map(x => x.toLowerCase().replace(/[()\[\],]/g, ""));
+    const q = junk.find(x => /^(2160p|1440p|1080p|1080i|720p|576p|480p|4k|uhd)$/.test(x)); if (q) out.quality = q === "uhd" ? "4K" : q.toUpperCase() === q ? q : q.replace(/p$/, "p").replace(/^4k$/, "4K");
+    const lg = junk.find(x => /^(truefrench|vff|vfq|vfi|vf|vostfr|subfrench|multi|vo)$/.test(x)); if (lg) out.lang = lg === "truefrench" || lg === "vff" || lg === "vfq" || lg === "vfi" ? "VF" : lg === "subfrench" ? "VOSTFR" : lg.toUpperCase();
+    toks = toks.slice(0, cut);
+    // 6. mentions faibles en fin de titre (« Avatar FR HD »)
+    while (toks.length > 1) { const t = toks[toks.length - 1].toLowerCase().replace(/[()\[\],]/g, ""); if (SOFT.has(t) || /^[-–—|:]+$/.test(t)) { if (!out.lang && /^(vf|vo|multi|fr|french)$/.test(t)) out.lang = t === "french" || t === "fr" ? "VF" : t.toUpperCase(); toks.pop(); } else break; }
+    let base = toks.join(" ").replace(/\s*[-–—|:·]+\s*$/, "").replace(/^[-–—|:·\s]+/, "").replace(/\s+/g, " ").trim();
+    const letters = base.replace(/[^\p{L}]/gu, "");
+    if (letters.length >= 3 && (base === base.toUpperCase() || base === base.toLowerCase()) && (base.includes(" ") || letters.length > 5)) base = titleCase(base);
+    if (!base) { out.title = clean(raw); out.base = out.title; return out; }
+    out.base = base;
+    out.title = out.season || out.episode ? base + " – S" + String(out.season).padStart(2, "0") + (out.episode ? "E" + String(out.episode).padStart(2, "0") : "") : (out.year ? base + " (" + out.year + ")" : base);
+    return out;
+  }
+  MGP.cleanName = cleanName;
+  /* Applique cleanName à une liste (films) : titre propre, année, saison/épisode, qualité. Deux entrées de même titre qui ne diffèrent que par la qualité sont distinguées. */
+  MGP.nameItems = items => {
+    items.forEach(it => { if (it.nameDone) return; const raw = it.raw || it.title || ""; if (it.auto || weakTitle(raw)) { it.nameDone = true; return; } const c = cleanName(raw); it.raw = raw; it.title = c.title || raw; it.base = c.base; it.year = c.year; it.season = c.season; it.episode = c.episode; it.quality = c.quality; it.lang = c.lang; it.nameDone = true; });
+    const by = new Map(); items.forEach(it => { const k = it.title; if (!by.has(k)) by.set(k, []); by.get(k).push(it); });
+    by.forEach(l => { if (l.length > 1) { const qs = new Set(l.map(x => x.quality + "|" + x.lang)); if (qs.size > 1) l.forEach(x => { const t = [x.quality, x.lang].filter(Boolean).join(" "); if (t) x.title += " · " + t; }); } });
+    return items;
+  };
+
   /* ============================================================ analyse M3U / HLS */
   function parseAttrs(s) { const o = {}, re = /([A-Za-z0-9_-]+)=("([^"]*)"|[^,\s]*)/g; let m; while ((m = re.exec(s))) o[m[1].toLowerCase()] = m[3] !== undefined ? m[3] : m[2]; return o; }
   function parseExtinf(line) {
@@ -333,14 +405,35 @@
       return { data, ct, finalUrl: r.headers.get("x-final-url") || r.url || u };
     } finally { clearTimeout(t); }
   }
-  /* as: "text" | "blob". Essaie dans l'ordre : direct, serveur Termux, relais personnalisé. */
+  /* Accès réseau de l'application Android (APK) : pas de restriction CORS, redirections suivies, gros fichiers par morceaux. */
+  const hasNative = () => typeof window !== "undefined" && window.MGNative && typeof window.MGNative.fetchStart === "function";
+  const nfPend = new Map(); let nfSeq = 0;
+  if (typeof window !== "undefined") window.onMGFetch = (id, json) => { const p = nfPend.get(id); if (!p) return; let m; try { m = JSON.parse(json); } catch { return; } p(m); };
+  function nativeFetch(url, as, ms) {
+    return new Promise((resolve, reject) => {
+      const id = "f" + (++nfSeq), parts = []; let st = 0, ct = "", fin = url;
+      const timer = setTimeout(() => { nfPend.delete(id); const e = new Error("délai dépassé"); e.name = "AbortError"; reject(e); }, (ms || 15000) + 5000);
+      nfPend.set(id, m => {
+        if (m.kind === "head") { st = m.status; ct = m.ct || ""; fin = m.finalUrl || url; }
+        else if (m.kind === "chunk") parts.push(m.data);
+        else { clearTimeout(timer); nfPend.delete(id);
+          if (m.kind === "error") return reject(new Error(m.error || "erreur réseau"));
+          if (st >= 400) { const e = new Error("HTTP " + st); e.status = st; return reject(e); }
+          try { const data = as === "blob" ? new Blob(parts.map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0))), { type: ct.split(";")[0].trim() || "application/octet-stream" }) : parts.join(""); resolve({ data, ct, finalUrl: fin }); }
+          catch (e) { reject(e); } }
+      });
+      try { window.MGNative.fetchStart(id, url, JSON.stringify({ as: as === "blob" ? "blob" : "text", timeout: ms || 15000 })); } catch (e) { clearTimeout(timer); nfPend.delete(id); reject(e); }
+    });
+  }
+  /* as: "text" | "blob". Essaie dans l'ordre : direct, accès Android (APK), serveur MG, relais personnalisé. */
   async function get(url, as, o) {
     o = o || {}; const reasons = [];
     try { return Object.assign(await one(url, as, o.timeout), { via: "direct" }); } catch (e) { reasons.push("accès direct : " + why(e)); }
     if (o.direct) { const e = new Error(reasons.join(" ; ")); e.reasons = reasons; throw e; }
+    if (hasNative()) { try { return Object.assign(await nativeFetch(url, as, o.timeout || 18000), { via: "tablette" }); } catch (e) { reasons.push("accès Android : " + (e && e.status ? "réponse " + e.status : (e && e.message) || "échec")); } }
     const px = MGP.net.proxy && MGP.net.proxy();
     if (px) { try { return Object.assign(await one(px.base + "?u=" + encodeURIComponent(url) + "&id=" + encodeURIComponent(px.id) + "&k=" + encodeURIComponent(px.token), as, o.timeout || 18000), { via: "serveur" }); } catch (e) { reasons.push("serveur MG : " + why(e)); } }
-    else reasons.push("serveur MG : tablette non appairée");
+    else if (!hasNative()) reasons.push("serveur MG : tablette non appairée");
     const tpl = MGP.net.tpl && MGP.net.tpl();
     if (tpl) { try { const u = /\{url\}/.test(tpl) ? tpl.replace("{url}", encodeURIComponent(url)) : tpl + encodeURIComponent(url); return Object.assign(await one(u, as, o.timeout || 18000), { via: "relais" }); } catch (e) { reasons.push("relais personnalisé : " + why(e)); } }
     const err = new Error("Impossible de récupérer cette adresse (" + reasons.join(" ; ") + ")"); err.reasons = reasons; throw err;
@@ -351,6 +444,67 @@
     if (!b || b.size < 120) throw new Error("image vide");
     if (!/^image\//i.test(b.type || "")) { const h = new Uint8Array(await b.slice(0, 12).arrayBuffer()), s = String.fromCharCode(...h); if (!(/^(\x89PNG|\xFF\xD8\xFF|GIF8|RIFF)/.test(s) || /<svg/i.test(await b.slice(0, 300).text()))) throw new Error("ce n'est pas une image"); }
     return r;
+  };
+
+  /* ============================================================ listes imbriquées
+   * Une liste M3U peut pointer vers d'autres listes (.m3u, get.php, playlist.php) : on les suit (2 niveaux, 25 listes au plus)
+   * pour récupérer tout le contenu. Les flux .m3u8 restent des vidéos. */
+  const looksLikeList = u => /\.m3u(?:[?#]|$)/i.test(u) || /(?:get|playlist|list)\.php(?:\?|$)/i.test(u);
+  MGP.looksLikeList = looksLikeList;
+  MGP.expand = async function (items, o) {
+    o = o || {}; const maxFetch = o.max || 25, maxDepth = o.depth || 2; let fetched = 0, followed = 0; const seenList = new Set(o.root ? [o.root] : []);
+    async function step(list, depth) {
+      const out = [];
+      for (const it of list) {
+        if (looksLikeList(it.url) && seenList.has(it.url)) continue;   // liste déjà lue (boucle) : on ne la garde pas comme vidéo
+        if (depth < maxDepth && fetched < maxFetch && looksLikeList(it.url)) {
+          seenList.add(it.url); fetched++;
+          try {
+            if (o.progress) o.progress(fetched, it);
+            const r = await get(it.url, "text", { timeout: 20000 }), p = parseM3U(r.data, r.finalUrl || it.url);
+            if (p.kind === "list" && p.entries.length) {
+              followed++;
+              const sub = p.entries.map(e => ({ url: e.url, title: e.name, image: e.logo, group: e.group || it.title || it.group || "" }));
+              out.push(...await step(sub, depth + 1)); continue;
+            }
+          } catch { /* liste imbriquée inaccessible : l'entrée reste telle quelle */ }
+        }
+        out.push(it);
+      }
+      return out;
+    }
+    const res = await step(items, 0);
+    return { items: res, followed };
+  };
+
+  /* ============================================================ jaquettes manquantes (Wikipédia, sans clé)
+   * Cherche l'article du film ou de la série et prend son image principale (en général l'affiche). Prudent : le titre de l'article
+   * doit correspondre au titre cherché (et à l'année si elle est connue), sinon aucune image n'est proposée. */
+  const normT = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " et ").replace(/[^a-z0-9]+/g, " ").trim();
+  const posterCache = new Map();
+  MGP.poster = async function (base, year, kind, o) {
+    base = String(base || "").trim(); if (base.length < 2) return "";
+    const key = normT(base) + "|" + (year || "") + "|" + (kind || ""); if (posterCache.has(key)) return posterCache.get(key);
+    const want = normT(base); let found = "";
+    const langs = o && o.langs || ["fr", "en"];
+    outer: for (const lang of langs) {
+      const qs = kind === "serie" ? [base + (lang === "fr" ? " série télévisée" : " TV series"), base] : [base + (year ? " " + year : "") + " film", base + " film"];
+      for (const q of qs) {
+        const u = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=500&gsrsearch=" + encodeURIComponent(q);
+        let j; try { const r = await get(u, "text", { timeout: 9000 }); j = JSON.parse(r.data); } catch { continue; }
+        const pages = Object.values((j && j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+        for (const p of pages) {
+          if (!p.thumbnail || !p.thumbnail.source) continue;
+          const par = (/\(([^)]*)\)\s*$/.exec(p.title) || [])[1] || "", tt = normT(p.title.replace(/\s*\([^)]*\)\s*$/, ""));
+          if (tt !== want && !(want.length >= 5 && (tt.startsWith(want + " ") || want.startsWith(tt + " ")) && Math.abs(tt.length - want.length) <= 12)) continue;
+          const py = (/(?:19|20)\d\d/.exec(par) || [])[0];
+          if (year && py && +py !== +year) continue;
+          if (kind === "serie" ? /\b(film|movie)\b/i.test(par) && !/s[ée]rie|series|tv/i.test(par) : /s[ée]rie|tv series|television|album|jeu vid|video game/i.test(par)) continue;
+          found = p.thumbnail.source; break outer;
+        }
+      }
+    }
+    posterCache.set(key, found); return found;
   };
 
   /* ============================================================ Xtream Codes (serveur + identifiant + mot de passe) */

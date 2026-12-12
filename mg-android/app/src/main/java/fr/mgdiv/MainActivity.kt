@@ -35,6 +35,9 @@ import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 import java.util.Locale
 
 /**
@@ -100,8 +103,12 @@ class MainActivity : AppCompatActivity() {
         initTts()
 
         val startHost = Uri.parse(BuildConfig.START_URL).host
+        pageHost = startHost
 
         web.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                currentHost = try { Uri.parse(url).host } catch (_: Exception) { null }
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
                 val url = uri.toString()
@@ -162,6 +169,81 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) immersive()
     }
 
+    // ───────────── Accès réseau pour l'importation de listes M3U / jaquettes ─────────────
+    // Une page https ne peut pas lire la plupart des serveurs IPTV (pas d'en-tête CORS). L'application Android, elle, le peut.
+    // Réservé à la page de l'application (hôte de START_URL) ; http et https uniquement ; 24 Mo maximum ; résultat envoyé par morceaux.
+    private val netPool = Executors.newFixedThreadPool(4)
+    private val netUa = "Mozilla/5.0 (Linux; Android 11; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+    @Volatile private var pageHost: String? = null
+    @Volatile private var currentHost: String? = null
+
+    private fun jsFetch(id: String, o: JSONObject) {
+        val js = "window.onMGFetch&&window.onMGFetch(" + JSONObject.quote(id) + "," + JSONObject.quote(o.toString()) + ")"
+        runOnUiThread { if (::web.isInitialized) web.evaluateJavascript(js, null) }
+    }
+
+    private fun doFetch(id: String, first: String, optsJson: String) {
+        try {
+            val opts = try { JSONObject(optsJson) } catch (_: Exception) { JSONObject() }
+            val binary = opts.optString("as") == "blob"
+            val timeout = opts.optInt("timeout", 15000).coerceIn(3000, 60000)
+            var url = first
+            var hops = 0
+            var conn: HttpURLConnection
+            while (true) {
+                if (!(url.startsWith("http://") || url.startsWith("https://"))) throw java.io.IOException("adresse non autorisée")
+                conn = URL(url).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = false      // redirections http <-> https suivies à la main
+                conn.connectTimeout = timeout
+                conn.readTimeout = timeout
+                conn.setRequestProperty("User-Agent", netUa)
+                conn.setRequestProperty("Accept", "*/*")
+                conn.setRequestProperty("Accept-Language", "fr-FR,fr;q=0.9,en;q=0.5")
+                val code = conn.responseCode
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    val loc = conn.getHeaderField("Location") ?: break
+                    url = URL(URL(url), loc).toString()
+                    conn.disconnect()
+                    if (++hops > 6) throw java.io.IOException("trop de redirections")
+                    continue
+                }
+                break
+            }
+            val status = conn.responseCode
+            val ct = conn.contentType ?: ""
+            jsFetch(id, JSONObject().put("kind", "head").put("status", status).put("ct", ct).put("finalUrl", url))
+            val stream = (if (status >= 400) conn.errorStream else conn.inputStream) ?: throw java.io.IOException("réponse vide")
+            val max = 24 * 1024 * 1024
+            val bos = ByteArrayOutputStream()
+            val buf = ByteArray(32 * 1024)
+            stream.use { s -> while (true) { val n = s.read(buf); if (n < 0) break; bos.write(buf, 0, n); if (bos.size() > max) throw java.io.IOException("fichier trop volumineux (24 Mo maximum)") } }
+            conn.disconnect()
+            val bytes = bos.toByteArray()
+            if (binary) {
+                val step = 300_000                          // multiple de 3 : chaque morceau base64 se décode seul
+                var i = 0
+                while (i < bytes.size) {
+                    val e = minOf(i + step, bytes.size)
+                    jsFetch(id, JSONObject().put("kind", "chunk").put("data", Base64.encodeToString(bytes, i, e - i, Base64.NO_WRAP)))
+                    i = e
+                }
+            } else {
+                val cs = Regex("charset=([\\w-]+)", RegexOption.IGNORE_CASE).find(ct)?.groupValues?.get(1)
+                val text = try { String(bytes, charset(cs ?: "UTF-8")) } catch (_: Exception) { String(bytes, Charsets.UTF_8) }
+                var i = 0
+                while (i < text.length) {
+                    var e = minOf(i + 200_000, text.length)
+                    if (e < text.length && Character.isHighSurrogate(text[e - 1])) e--   // ne coupe pas une paire de substitution
+                    jsFetch(id, JSONObject().put("kind", "chunk").put("data", text.substring(i, e)))
+                    i = e
+                }
+            }
+            jsFetch(id, JSONObject().put("kind", "end"))
+        } catch (e: Exception) {
+            jsFetch(id, JSONObject().put("kind", "error").put("error", e.message ?: e.javaClass.simpleName))
+        }
+    }
+
     // ───────────── Synthèse vocale Android (annonces de la télécommande) ─────────────
     // La voix du navigateur (speechSynthesis) exige un geste de l'utilisateur sur la tablette : impossible pour une
     // commande reçue de l'iPhone. Le moteur Android TextToSpeech n'a pas cette contrainte.
@@ -217,7 +299,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "6"
+        fun version(): String = "7"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
@@ -279,6 +361,13 @@ class MainActivity : AppCompatActivity() {
             if (ttsFailed) return "no-engine"
             if (!ttsReady) { pending = t to lang; return "ok" }   // moteur en cours d'initialisation : dit dès qu'il est prêt
             return speakNow(t, lang)
+        }
+
+        /** Récupère une adresse http(s) sans restriction CORS. Résultat : window.onMGFetch(id, json) (head, chunk…, end | error). */
+        @JavascriptInterface
+        fun fetchStart(id: String, url: String, opts: String) {
+            if (currentHost != pageHost) { jsFetch(id, JSONObject().put("kind", "error").put("error", "page non autorisée")); return }
+            netPool.execute { doFetch(id, url, opts) }
         }
 
         /** Batterie de la tablette : {"level":0-100,"charging":true|false} */
