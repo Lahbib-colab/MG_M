@@ -45,6 +45,8 @@ final class SyncClient: ObservableObject {
     /// Retour de la dernière commande (vide si tout va bien).
     @Published private(set) var feedback = ""
     @Published private(set) var journal: [String] = []
+    /// true une fois la tablette réellement jointe (welcome reçu) : évite d'afficher l'écran de contrôle sans connexion.
+    @Published private(set) var hasSession = false
 
     private var task: URLSessionWebSocketTask?
     private let session: URLSession = {
@@ -81,7 +83,9 @@ final class SyncClient: ObservableObject {
         self.name = name.isEmpty ? "iPhone" : name
         wanted = true
         retry = 0
+        hasSession = false
         retryTask?.cancel()
+        link = .connecting
         open()
     }
 
@@ -90,6 +94,7 @@ final class SyncClient: ObservableObject {
         retryTask?.cancel()
         close()
         devices = []
+        hasSession = false
         link = .idle
     }
 
@@ -111,7 +116,9 @@ final class SyncClient: ObservableObject {
         generation += 1
         let g = generation
         lastServerError = nil
-        link = (link == .connected || link == .retrying) ? .retrying : .connecting
+        if hasSession { link = .retrying }
+        else if case .failed = link { /* garde la cause de l'échec précédent à l'écran pendant le nouvel essai */ }
+        else { link = .connecting }
         let t = session.webSocketTask(with: url)
         task = t
         t.resume()
@@ -137,27 +144,49 @@ final class SyncClient: ObservableObject {
                 case .success(let message):
                     if case .string(let s) = message { self.handle(s) }
                     self.receive(t, g)
-                case .failure:
-                    self.lost()
+                case .failure(let err):
+                    self.lost(err)
                 }
             }
         }
     }
 
-    private func lost() {
+    /// Explication lisible d'un échec réseau (code URLError / POSIX).
+    private func explain(_ err: Error) -> String {
+        let e = err as NSError
+        switch (e.domain, e.code) {
+        case (NSURLErrorDomain, NSURLErrorTimedOut):
+            return "La tablette ne répond pas à \(host) (délai dépassé). Même Wi-Fi ? Accès « Réseau local » autorisé pour MG Remote (Réglages iPhone) ?"
+        case (NSURLErrorDomain, NSURLErrorCannotConnectToHost):
+            return "Connexion refusée par \(host) : le serveur de la tablette n'écoute pas sur ce port."
+        case (NSURLErrorDomain, NSURLErrorNotConnectedToInternet):
+            return "Réseau local bloqué : autorisez « Réseau local » pour MG Remote (Réglages iPhone) et vérifiez le Wi-Fi."
+        case (NSURLErrorDomain, NSURLErrorCannotFindHost), (NSURLErrorDomain, NSURLErrorDNSLookupFailed):
+            return "Adresse introuvable : \(host)"
+        case (NSURLErrorDomain, NSURLErrorAppTransportSecurityRequiresSecureConnection):
+            return "iOS refuse la connexion non chiffrée vers cette adresse."
+        default:
+            return "Échec de connexion (\(e.domain) \(e.code))."
+        }
+    }
+
+    private func lost(_ err: Error) {
+        let why = explain(err)
         close()
         devices = []
         guard wanted else { link = .idle; return }
         if let e = lastServerError {      // refus explicite du serveur : inutile de réessayer
             link = .failed(e)
+            hasSession = false
             wanted = false
             note("Refusé : \(e)")
             return
         }
         retry += 1
         let delay = min(Double(1 << min(retry, 4)), 15)
-        link = (retry <= 1 && link == .connecting) ? .failed("Tablette injoignable, nouvel essai…") : .retrying
-        note("Connexion perdue, nouvel essai dans \(Int(delay)) s")
+        // Jamais connecté : on reste sur l'écran de connexion avec la vraie cause ; sinon bandeau « reconnexion ».
+        link = hasSession ? .retrying : .failed(why + " Nouvel essai dans \(Int(delay)) s…")
+        note("\(why) (essai \(retry))")
         retryTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             guard !Task.isCancelled, let self = self, self.wanted else { return }
@@ -184,6 +213,7 @@ final class SyncClient: ObservableObject {
         switch type {
         case "welcome":
             link = .connected
+            hasSession = true
             retry = 0
             applyRoster(o["clients"])
             if let st = o["state"] as? [String: Any] { applyState(st) }

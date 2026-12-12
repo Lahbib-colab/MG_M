@@ -23,7 +23,7 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             bg.ignoresSafeArea()
-            if client.link == .connected || client.link == .retrying {
+            if client.link == .connected || (client.link == .retrying && client.hasSession) {
                 ControlView(client: client)
             } else {
                 ConnectView(client: client, host: $host, code: $code, name: $name)
