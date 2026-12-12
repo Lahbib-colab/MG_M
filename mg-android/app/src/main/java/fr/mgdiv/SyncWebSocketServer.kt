@@ -3,9 +3,11 @@ package fr.mgdiv
 import org.java_websocket.WebSocket
 import org.java_websocket.drafts.Draft
 import org.java_websocket.drafts.Draft_6455
+import org.java_websocket.extensions.DefaultExtension
 import org.java_websocket.extensions.IExtension
 import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.protocols.IProtocol
+import org.java_websocket.protocols.Protocol
 import org.java_websocket.server.WebSocketServer
 import org.json.JSONArray
 import org.json.JSONObject
@@ -57,7 +59,9 @@ class SyncWebSocketServer(
 ) : WebSocketServer(
     InetSocketAddress(port), // adresse joker = 0.0.0.0
     // Trames limitées à 64 Ko : un client malveillant ne peut pas saturer la mémoire de la tablette.
-    listOf<Draft>(Draft_6455(emptyList<IExtension>(), emptyList<IProtocol>(), MAX_FRAME))
+    // IMPORTANT : DefaultExtension et Protocol("") doivent être listés explicitement. Avec des listes vides, le serveur
+    // rejette (404 « WebSocket Upgrade Failure ») tout client qui envoie Sec-WebSocket-Extensions, dont iOS (URLSession).
+    listOf<Draft>(Draft_6455(listOf<IExtension>(DefaultExtension()), listOf<IProtocol>(Protocol("")), MAX_FRAME))
 ) {
     companion object {
         const val MAX_FRAME = 64 * 1024
