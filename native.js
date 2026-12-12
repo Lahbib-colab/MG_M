@@ -7,9 +7,12 @@
  * Le JSON reçu a la forme  {"type":"playback","action":"seek","positionMs":93000,"from":"remote","ts":1734000000000}
  *
  * Messages gérés
- *   playback   {"action":"play"|"pause"|"next"|"prev"|"seek", "positionMs": 93000}
+ *   playback   {"action":"play"|"pause"|"stop"|"next"|"prev"|"seek", "positionMs": 93000}
  *   alert      {"kind":"announce"|"seatbelt"|"chime", "text":"…", "lang":"fr-FR"}
  *   volume     {"value":0..100}   (volume système de la tablette)
+ *   library    {"action":"list","cat":"films|musique|tv"}  →  messages library {cat,total,offset,items[{id,title,sub}]}
+ *              {"action":"play","cat","id"}               →  message library {action:"played",ok,error}
+ *   nav        {"to":"home|films|musique|livres|photos|jeux|tv|apps"}
  *   permission {"grant": true|false}          true = autoriser le contenu, false = le bloquer
  *   presence   (informatif) liste des appareils connectés
  */
@@ -36,7 +39,67 @@
     return els.find((e) => e.tagName === "VIDEO" && !e.paused) || els.find((e) => !e.paused) || els[0] || null;
   }
 
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reply = (o) => { try { N.broadcast(JSON.stringify(Object.assign({ to: "remote" }, o))); } catch (_) {} };
+
+  /* ── bibliothèque : liste des films / musiques / chaînes TV de la tablette, lecture sur ordre de l'iPhone ── */
+  const LIB_CATS = ["films", "musique", "tv"];
+  async function libItems(cat) {
+    if (cat === "tv") {
+      const a = typeof tvAll === "function" ? tvAll() : [];
+      return a.map((c) => ({ id: String(c.id), title: c.name || "Chaîne", sub: c.group || "" }));
+    }
+    let l = await dbAll(cat);
+    l.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
+    l = l.filter((x) => (typeof vis === "function" ? vis(x) : true));   // profil enfant : seulement les contenus autorisés
+    try { if (typeof thumbMap === "function") await thumbMap(); } catch (_) {}   // titres / artistes déjà connus
+    return l.map((it) => {
+      const meta = (typeof META_CACHE !== "undefined" && META_CACHE.get(it.id)) || {};
+      return { id: it.id, title: String(typeof titleOf === "function" ? titleOf(it) : it.name).slice(0, 120), sub: String(meta.artist || "").slice(0, 80) };
+    });
+  }
+  async function libList(m) {
+    if (!LIB_CATS.includes(m.cat) || typeof dbAll !== "function") return reply({ type: "library", action: "list", cat: m.cat, reqId: m.reqId, ok: false, error: "catégorie indisponible" });
+    const items = (await libItems(m.cat)).slice(0, 2000), total = items.length, CH = 50;
+    if (!total) return reply({ type: "library", cat: m.cat, reqId: m.reqId, total: 0, offset: 0, items: [] });
+    for (let off = 0; off < total; off += CH) {     // morceaux de 50 : chaque message reste très en dessous de 64 Ko
+      reply({ type: "library", cat: m.cat, reqId: m.reqId, total, offset: off, items: items.slice(off, off + CH) });
+      await sleep(30);
+    }
+  }
+  async function libPlay(m) {
+    const out = { type: "library", action: "played", cat: m.cat, id: m.id, reqId: m.reqId, ok: false, error: "" };
+    try {
+      if (typeof REMLOCK !== "undefined" && REMLOCK) throw new Error("contenu bloqué : touchez « Autoriser »");
+      if (m.cat === "tv") {
+        const c = (typeof tvAll === "function" ? tvAll() : []).find((x) => String(x.id) === String(m.id));
+        if (!c) throw new Error("chaîne introuvable");
+        window.open("tv"); await sleep(500); tvPlay(c);
+      } else {
+        if (!LIB_CATS.includes(m.cat)) throw new Error("catégorie inconnue");
+        const it = (await dbAll(m.cat)).find((x) => String(x.id) === String(m.id));
+        if (!it || (typeof vis === "function" && !vis(it))) throw new Error("fichier introuvable");
+        openItem(it);
+      }
+      await sleep(900);
+      const el = activeMedia();
+      out.ok = true;
+      if (!el || el.paused) out.error = "lecture non démarrée : touchez une fois l'écran de la tablette";
+    } catch (e) { out.error = String((e && e.message) || e); }
+    reply(out);
+  }
+
   const handlers = {
+    /* ── bibliothèque ── */
+    async library(m) { if (m.action === "play") return libPlay(m); return libList(m); },
+
+    /* ── navigation dans les menus de la tablette ── */
+    async nav(m) {
+      const to = String(m.to || "");
+      if (to === "home") { const b = document.getElementById("btnHome"); if (b) b.click(); return; }
+      if (["films", "musique", "livres", "photos", "jeux", "tv", "apps"].includes(to) && typeof window.open === "function") window.open(to);
+    },
+
     /* ── lecture ── */
     async playback(m) {
       switch (m.action) {
@@ -45,6 +108,13 @@
           // MGRemoteHost gère le blocage de contenu et les erreurs (« rien à lire », « contenu bloqué »).
           const r = await exec({ cmd: "sync", action: m.action });
           if (!r.ok) log("playback", m.action, "refusé :", r.error);
+          return;
+        }
+        case "stop": {
+          // Arrête la lecture et ferme le lecteur vidéo.
+          document.querySelectorAll("video,audio").forEach((e) => { try { e.pause(); } catch (_) {} });
+          const ov = document.getElementById("ovV");
+          if (ov && ov.classList.contains("on")) { const x = ov.querySelector("[data-ovx]"); if (x) x.click(); }
           return;
         }
         case "next":
@@ -111,6 +181,10 @@
     try { if (h && h.state) { const st = h.state(); base = st.snap || {}; locked = !!st.locked; } } catch (_) {}
     const st = { type: "state", to: "all", playing: !!el && !el.paused && !el.ended, positionMs: 0, durationMs: null, media: base.media || "", locked };
     if (el) { st.positionMs = Math.round(el.currentTime * 1000); if (isFinite(el.duration)) st.durationMs = Math.round(el.duration * 1000); }
+    try {   // élément en cours de lecture (pour le surligner dans la liste de l'iPhone)
+      const it = el && el.tagName === "VIDEO" ? (typeof curFilm !== "undefined" ? curFilm : null) : (typeof cur !== "undefined" ? cur : null);
+      if (it && it.id != null) st.mediaId = String(it.id);
+    } catch (_) {}
     // batterie : Android natif (fiable), sinon API du navigateur
     let bat = null;
     try { if (typeof N.battery === "function") bat = JSON.parse(N.battery()); } catch (_) {}

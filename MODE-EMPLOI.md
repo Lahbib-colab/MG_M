@@ -19,6 +19,7 @@ Une fois connecté, la tablette 1 affiche « iPhone » dans la liste des apparei
 * **Volume** : le curseur règle le volume système de la tablette (celui des haut-parleurs ou de la sortie audio). Le bouton haut-parleur coupe et rétablit le son.
 * **Batterie, contenu bloqué ou autorisé, morceau en cours** s'affichent dans la carte « La tablette » (mise à jour toutes les 2 s). Pastille rouge sous 15 % hors charge.
 * **Annonces prêtes à l'emploi** : ceinture, interdit de manger, pas de boissons, interdit de fumer, pieds sur les sièges, portes et vitres, moins de bruit, arrêt bientôt, bientôt arrivés. Un message personnalisé peut être enregistré comme raccourci (8 maximum, appui long pour supprimer). Le bouton Carillon joue un son sans voix.
+* **Menu de la tablette** : le bouton « Films, musique et chaînes » ouvre la liste de ce qui est sur la tablette (recherche, catégories Films, Musique, Chaînes TV). Toucher un titre le lance sur la tablette ; le titre en cours est repéré. Des raccourcis ouvrent Accueil, Films, Musique, Chaînes TV, Jeux, Photos, et « Arrêter la lecture » ferme le lecteur. Si le contenu est bloqué, la lecture est refusée avec un message.
 * **Piste suivante / précédente** : fonctionne pour la musique (barre du bas de la tablette).
 * Les annonces sont prononcées par la voix Android : il faut un moteur de synthèse vocale installé sur la tablette.
 

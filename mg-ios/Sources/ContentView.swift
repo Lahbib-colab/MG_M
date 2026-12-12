@@ -136,6 +136,7 @@ struct ControlView: View {
     @State private var mutedFrom: Int? = nil
     @State private var message = ""
     @State private var sent = ""
+    @State private var showLibrary = false
 
     private var customs: [String] { customRaw.split(separator: "\n").map(String.init) }
 
@@ -148,6 +149,7 @@ struct ControlView: View {
                         .foregroundColor(.orange).font(.callout)
                 }
                 tabletCard
+                menuCard
                 player
                 volumeCard
                 announces
@@ -161,6 +163,7 @@ struct ControlView: View {
             }
             .padding(20)
         }
+        .sheet(isPresented: $showLibrary) { LibraryView(client: client) }
     }
 
     // MARK: En-tête : tablettes joignables
@@ -218,6 +221,42 @@ struct ControlView: View {
     private func batterySymbol(_ level: Int?) -> String {
         guard let l = level else { return "battery.0" }
         return l > 75 ? "battery.100" : l > 25 ? "battery.50" : l > 10 ? "battery.25" : "battery.0"
+    }
+
+    // MARK: Menu de la tablette
+    private var menuCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Menu de la tablette").font(.headline)
+            Button { tap(); showLibrary = true } label: {
+                Label("Films, musique et chaînes : choisir et lancer", systemImage: "list.and.film")
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(accent).foregroundColor(.white).cornerRadius(12).font(.callout.bold())
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                navButton("Accueil", "house.fill", "home")
+                navButton("Films", "film.fill", "films")
+                navButton("Musique", "music.note", "musique")
+                navButton("Chaînes TV", "tv.fill", "tv")
+                navButton("Jeux", "gamecontroller.fill", "jeux")
+                navButton("Photos", "photo.fill", "photos")
+            }
+            Button { tap(); client.stopPlayback() } label: {
+                Label("Arrêter la lecture", systemImage: "stop.fill").frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .background(Color(white: 1, opacity: 0.1)).foregroundColor(.white).cornerRadius(10)
+            }
+        }
+        .padding(16).background(card).cornerRadius(16)
+    }
+
+    private func navButton(_ title: String, _ symbol: String, _ to: String) -> some View {
+        Button { tap(); client.navigate(to) } label: {
+            VStack(spacing: 6) {
+                Image(systemName: symbol).font(.title3)
+                Text(title).font(.caption2.weight(.medium)).lineLimit(1)
+            }
+            .foregroundColor(.white).frame(maxWidth: .infinity, minHeight: 58)
+            .background(Color(white: 1, opacity: 0.08)).cornerRadius(10)
+        }
     }
 
     // MARK: Lecture
@@ -396,6 +435,90 @@ struct ControlView: View {
                 .background(filled ? accent : Color(white: 1, opacity: 0.1))
                 .foregroundColor(.white)
                 .clipShape(Circle())
+        }
+    }
+}
+
+
+// MARK: - Bibliothèque de la tablette : liste, recherche, lecture
+
+struct LibraryView: View {
+    @ObservedObject var client: SyncClient
+    @Environment(\.dismiss) private var dismiss
+    @State private var cat = "films"
+    @State private var query = ""
+
+    private let cats = [("films", "Films"), ("musique", "Musique"), ("tv", "Chaînes TV")]
+
+    private var items: [LibItem] {
+        let all = client.library[cat] ?? []
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        return q.isEmpty ? all : all.filter { ($0.title + " " + $0.sub).lowercased().contains(q) }
+    }
+    private var loading: Bool {
+        guard let t = client.libTotal[cat] else { return true }
+        return (client.library[cat]?.count ?? 0) < t
+    }
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 0) {
+                Picker("Catégorie", selection: $cat) {
+                    ForEach(cats, id: \.0) { Text($0.1).tag($0.0) }
+                }
+                .pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 10)
+
+                if !client.libMessage.isEmpty {
+                    Label(client.libMessage, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundColor(.orange).padding(.horizontal, 16).padding(.bottom, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if items.isEmpty {
+                    Spacer()
+                    if loading { ProgressView("Chargement depuis la tablette…") }
+                    else { Text(query.isEmpty ? "Rien dans cette catégorie sur la tablette." : "Aucun résultat.").foregroundColor(.secondary) }
+                    Spacer()
+                } else {
+                    List(items) { it in
+                        Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); client.playItem(cat: cat, item: it) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: icon(for: it))
+                                    .foregroundColor(it.id == client.tablet.mediaId ? accent : .secondary).frame(width: 24)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(it.title).foregroundColor(.primary).lineLimit(2)
+                                    if !it.sub.isEmpty { Text(it.sub).font(.caption).foregroundColor(.secondary).lineLimit(1) }
+                                }
+                                Spacer()
+                                if client.libPlaying == it.id { ProgressView() }
+                            }
+                        }
+                    }
+                    .listStyle(.plain)
+                    if loading { ProgressView().padding(8) }
+                }
+            }
+            .navigationTitle("Bibliothèque")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) { Button("Fermer") { dismiss() } }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { client.requestLibrary(cat) } label: { Image(systemName: "arrow.clockwise") }
+                }
+            }
+            .searchable(text: $query, prompt: "Rechercher")
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { if client.library[cat] == nil { client.requestLibrary(cat) } }
+        .onChange(of: cat) { c in if client.library[c] == nil { client.requestLibrary(c) } }
+    }
+
+    private func icon(for it: LibItem) -> String {
+        if it.id == client.tablet.mediaId { return client.player.playing ? "play.circle.fill" : "pause.circle.fill" }
+        switch cat {
+        case "musique": return "music.note"
+        case "tv": return "tv"
+        default: return "film"
         }
     }
 }

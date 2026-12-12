@@ -25,6 +25,13 @@ struct PlayerState: Equatable {
     var known = false
 }
 
+/// Un film, un morceau ou une chaîne de la tablette.
+struct LibItem: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let sub: String
+}
+
 /// Informations publiées par la tablette (message "state").
 struct TabletInfo: Equatable {
     var battery: Int? = nil
@@ -32,6 +39,7 @@ struct TabletInfo: Equatable {
     var volume: Int? = nil
     var media = ""
     var locked: Bool? = nil
+    var mediaId: String? = nil
 }
 
 enum LinkState: Equatable {
@@ -52,6 +60,13 @@ final class SyncClient: ObservableObject {
     @Published private(set) var devices: [Device] = []
     @Published private(set) var player = PlayerState()
     @Published private(set) var tablet = TabletInfo()
+    /// Bibliothèque de la tablette par catégorie ("films", "musique", "tv").
+    @Published private(set) var library: [String: [LibItem]] = [:]
+    @Published private(set) var libTotal: [String: Int] = [:]
+    /// Retour de la dernière demande de lecture ("" = rien à signaler).
+    @Published private(set) var libMessage = ""
+    @Published private(set) var libPlaying = ""
+    private var libReq: [String: String] = [:]
     /// Retour de la dernière commande (vide si tout va bien).
     @Published private(set) var feedback = ""
     @Published private(set) var journal: [String] = []
@@ -259,6 +274,8 @@ final class SyncClient: ObservableObject {
             applyRoster(o["clients"])
         case "state":
             applyState(o)
+        case "library":
+            handleLibrary(o)
         case "ack":
             let n = (o["delivered"] as? Int) ?? 0
             feedback = n == 0 ? "Aucune tablette n'a reçu la commande." : ""
@@ -267,6 +284,31 @@ final class SyncClient: ObservableObject {
         default:
             break
         }
+    }
+
+    private func handleLibrary(_ o: [String: Any]) {
+        if (o["action"] as? String) == "played" {
+            libPlaying = ""
+            let ok = (o["ok"] as? Bool) ?? false
+            let err = (o["error"] as? String) ?? ""
+            libMessage = ok ? err : (err.isEmpty ? "Lecture impossible." : err)
+            return
+        }
+        guard let cat = o["cat"] as? String else { return }
+        if (o["ok"] as? Bool) == false { libMessage = (o["error"] as? String) ?? "Liste indisponible."; return }
+        // On ignore les morceaux d'une ancienne demande.
+        if let r = o["reqId"] as? String, let cur = libReq[cat], r != cur { return }
+        let total = (o["total"] as? Int) ?? 0
+        let offset = (o["offset"] as? Int) ?? 0
+        let arr = (o["items"] as? [[String: Any]]) ?? []
+        let items = arr.compactMap { d -> LibItem? in
+            guard let idv = d["id"] else { return nil }
+            return LibItem(id: "\(idv)", title: (d["title"] as? String) ?? "Sans titre", sub: (d["sub"] as? String) ?? "")
+        }
+        var cur = offset == 0 ? [] : (library[cat] ?? [])
+        if cur.count == offset { cur.append(contentsOf: items) }
+        library[cat] = cur
+        libTotal[cat] = total
     }
 
     private func applyRoster(_ any: Any?) {
@@ -289,7 +331,8 @@ final class SyncClient: ObservableObject {
             charging: o["charging"] as? Bool,
             volume: o["volume"] as? Int,
             media: (o["media"] as? String) ?? "",
-            locked: o["locked"] as? Bool
+            locked: o["locked"] as? Bool,
+            mediaId: o["mediaId"] as? String
         )
     }
 
@@ -306,6 +349,36 @@ final class SyncClient: ObservableObject {
         send(["type": "playback", "action": "seek", "positionMs": v])
     }
     func skip(seconds: Int) { seek(ms: player.positionMs + seconds * 1000) }
+
+    /// Demande la liste d'une catégorie à la tablette ("films", "musique" ou "tv").
+    func requestLibrary(_ cat: String) {
+        guard link == .connected else { return }
+        seq += 1
+        let r = "l\(seq)"
+        libReq[cat] = r
+        library[cat] = []
+        libTotal[cat] = nil
+        libMessage = ""
+        sendRaw(["type": "library", "action": "list", "cat": cat, "reqId": r, "to": "tablet1"])
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            guard let self = self, self.libReq[cat] == r, self.libTotal[cat] == nil, self.libMessage.isEmpty else { return }
+            self.libMessage = "La tablette ne répond pas. Mettez l'application de la tablette à jour (page en build 60 ou plus) puis réessayez."
+        }
+    }
+
+    /// Lance l'élément sur la tablette.
+    func playItem(cat: String, item: LibItem) {
+        guard link == .connected else { libMessage = "Non connecté à la tablette."; return }
+        seq += 1
+        libPlaying = item.id
+        libMessage = ""
+        sendRaw(["type": "library", "action": "play", "cat": cat, "id": item.id, "reqId": "p\(seq)", "to": "tablet1"])
+    }
+
+    /// Ouvre un menu de la tablette : home, films, musique, livres, photos, jeux, tv, apps.
+    func navigate(_ to: String) { send(["type": "nav", "to": to]) }
+    func stopPlayback() { send(["type": "playback", "action": "stop"]) }
 
     func next() { send(["type": "playback", "action": "next"]) }
     func previous() { send(["type": "playback", "action": "prev"]) }
