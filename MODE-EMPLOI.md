@@ -16,7 +16,11 @@ Une fois connecté, la tablette 1 affiche « iPhone » dans la liste des apparei
 ## Pour que les commandes agissent
 * Sur la tablette, **charger un film ou un morceau** (sinon « rien à lire »).
 * « Autoriser » / « Bloquer » commande l'accès au contenu.
-* Le volume de la tablette n'est pas encore commandé par MG Remote.
+* **Volume** : le curseur règle le volume système de la tablette (celui des haut-parleurs ou de la sortie audio). Le bouton haut-parleur coupe et rétablit le son.
+* **Batterie, contenu bloqué ou autorisé, morceau en cours** s'affichent dans la carte « La tablette » (mise à jour toutes les 2 s). Pastille rouge sous 15 % hors charge.
+* **Annonces prêtes à l'emploi** : ceinture, interdit de manger, pas de boissons, interdit de fumer, pieds sur les sièges, portes et vitres, moins de bruit, arrêt bientôt, bientôt arrivés. Un message personnalisé peut être enregistré comme raccourci (8 maximum, appui long pour supprimer). Le bouton Carillon joue un son sans voix.
+* **Piste suivante / précédente** : fonctionne pour la musique (barre du bas de la tablette).
+* Les annonces sont prononcées par la voix Android : il faut un moteur de synthèse vocale installé sur la tablette.
 
 ## En cas de problème
 | Symptôme | Solution |
