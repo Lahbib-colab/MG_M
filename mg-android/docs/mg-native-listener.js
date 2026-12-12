@@ -1,9 +1,7 @@
 /*
  * MG Divertissement — écouteur des commandes du serveur natif (APK Android)
  * ------------------------------------------------------------------------
- * EXEMPLE À INTÉGRER dans l'application web (https://lahbib-colab.github.io/MG_M/), par exemple
- * dans un <script src="native-listener.js"></script> placé APRÈS le script principal de index.html.
- * Il ne fait rien hors de l'APK (MGNative absent) : la version Chrome n'est pas modifiée.
+ * Chargé par index.html après sync.js. Ne fait rien hors de l'APK (MGNative absent) : la version Chrome n'est pas modifiée.
  *
  * L'APK appelle :  window.onMGCommand("<json>")
  * Le JSON reçu a la forme  {"type":"playback","action":"seek","positionMs":93000,"from":"remote","ts":1734000000000}
@@ -16,7 +14,9 @@
  */
 (function () {
   "use strict";
-  if (!window.MGNative) return; // hors APK : rien à faire
+  // Hors APK, ou APK ancien (pont v2 sans serveur intégré) : rien à faire, l'application reste inchangée.
+  const N = window.MGNative;
+  if (!N || typeof N.broadcast !== "function" || typeof N.serverInfo !== "function") return;
 
   const log = (...a) => { try { console.log("[MGNative]", ...a); } catch (_) {} };
 
@@ -93,12 +93,12 @@
     const st = el
       ? { type: "state", to: "all", playing: !el.paused && !el.ended, positionMs: Math.round(el.currentTime * 1000), durationMs: isFinite(el.duration) ? Math.round(el.duration * 1000) : null }
       : { type: "state", to: "all", playing: false, positionMs: 0, durationMs: null };
-    try { window.MGNative.broadcast(JSON.stringify(st)); } catch (_) {}
+    try { N.broadcast(JSON.stringify(st)); } catch (_) {}
   }
   setInterval(pushState, 2000);
 
   /* ── affichage de l'adresse à saisir sur l'iPhone ── */
-  window.mgServerInfo = () => { try { return JSON.parse(window.MGNative.serverInfo()); } catch (_) { return null; } };
+  window.mgServerInfo = () => { try { return JSON.parse(N.serverInfo()); } catch (_) { return null; } };
   log("écouteur actif", window.mgServerInfo());
 })();
 
