@@ -476,6 +476,35 @@
     const it = x.items[0]; if (meta) { it.auto = it.auto !== false; MGP.applyMeta([it], meta); }
     return it;
   };
+  /* Pages suivantes d'un catalogue : rel=next, « Suivant / Next / » », /page/N. */
+  MGP.nextPages = function (html, pageUrl) {
+    let doc; try { doc = new DOMParser().parseFromString(html, "text/html"); } catch { return []; }
+    const out = [], add = h => { const u = absUrl(h, pageUrl); if (isHttp(u) && u.split("#")[0] !== pageUrl.split("#")[0] && !out.includes(u)) out.push(u); };
+    const rn = doc.querySelector('link[rel="next"],a[rel="next"]'); if (rn) add(rn.getAttribute("href"));
+    for (const a of doc.querySelectorAll("a[href]")) { const t = (a.textContent || "").trim(), h = a.getAttribute("href") || ""; if (/^(suivant|suivante|next|page suivante|»|›|>>?)$/i.test(t) || /(?:\/page\/\d+|[?&]page=\d+|[?&]p=\d+)/i.test(h) && /^\d+$/.test(t)) add(h); }
+    const cur = (pageUrl.match(/(?:\/page\/|[?&]page=|[?&]p=)(\d+)/i) || [])[1]; const n = cur ? +cur : 1;
+    return out.filter(u => { const m = u.match(/(?:\/page\/|[?&]page=|[?&]p=)(\d+)/i); return !m || +m[1] === n + 1; }).slice(0, 1);
+  };
+  /* Analyse complète d'un site : fiches de la page (et des pages suivantes), puis lecture de chaque fiche pour en tirer le flux m3u8.
+   * Le titre et l'affiche de la fiche (ce que l'on voit sur le site) priment sur ceux déduits de la page vidéo. */
+  MGP.crawl = async function (html, pageUrl, o) {
+    o = o || {}; const maxCards = o.maxCards || 120, maxPages = o.maxPages || 4, cards = [], seen = new Set(); let pages = 1, cur = html, curUrl = pageUrl;
+    for (;;) {
+      for (const c of MGP.catalog(cur, curUrl)) if (!seen.has(c.pageUrl) && cards.length < maxCards) { seen.add(c.pageUrl); cards.push(c); }
+      if (cards.length >= maxCards || pages >= maxPages) break;
+      const nx = MGP.nextPages(cur, curUrl)[0]; if (!nx) break;
+      try { if (o.progress) o.progress({ phase: "pages", pages, cards: cards.length }); const r = await get(nx, "text", { timeout: 20000 }); cur = r.data; curUrl = r.finalUrl || nx; pages++; } catch { break; }
+    }
+    const out = []; let k = 0, done = 0, fail = 0;
+    const work = async () => { while (k < cards.length) { const c = cards[k++]; let it = null;
+      try { it = await MGP.resolvePage(c.pageUrl); } catch { /* fiche inaccessible */ }
+      done++; if (o.progress) o.progress({ phase: "fiches", done, total: cards.length, found: out.length });
+      if (!it || !it.url) { fail++; continue; }
+      out.push({ url: it.url, title: c.title, image: c.image || it.image || "", alts: [...(it.alts || []), ...(it.image && it.image !== c.image ? [it.image] : [])], group: c.group || "", pageUrl: c.pageUrl, auto: false }); } };
+    await Promise.all([work(), work(), work(), work()]);
+    const order = new Map(cards.map((c, i) => [c.pageUrl, i])); out.sort((a, b) => order.get(a.pageUrl) - order.get(b.pageUrl));
+    return { items: out, cards: cards.length, pages, fail };
+  };
   /* Une seule vidéo, titre encore déduit de l'adresse (« ofbax ») : on prend le meilleur titre trouvé dans la page. */
   MGP.applyCand = r => {
     if (!r || !r.items || r.items.length !== 1) return;
