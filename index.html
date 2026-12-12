@@ -2270,7 +2270,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=57;
+const APP_VER="4.0",APP_BUILD=58;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3121,6 +3121,19 @@ function setVolume(v){vol=Math.max(0,Math.min(100,Math.round(+v)));muted=false;L
 let duckN=0;const duck=on=>{if(on){duckN++;$$("audio,video").forEach(m=>{m.volume=Math.max(0,m.volume*.25)})}else{duckN=Math.max(0,duckN-1);if(!duckN)applyVol()}};
 addEventListener("pointerdown",()=>{try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch{}},{once:true,capture:true});   // une touche suffit pour autoriser la voix
 function speak(text,lang,ack){
+  const chime=()=>{try{if(typeof sfx!=="undefined"&&CFG.sound)sfx.chime2()}catch{}};   // carillon avant l'annonce (réglage « sons »)
+  /* APK : voix Android native (la voix du navigateur exige un geste sur la tablette, impossible pour une commande distante) */
+  const NT=window.MGNative;
+  if(NT&&typeof NT.speak==="function"){
+    chime();
+    const q=window.__mgSpQ=window.__mgSpQ||[];
+    if(!window.onMGSpeakEnd)window.onMGSpeakEnd=()=>{const f=q.shift();if(f)f()};
+    let r="";setTimeout(()=>{try{r=String(NT.speak(String(text),lang||"fr-FR"))}catch(e){r="error:"+e.message}
+      if(r!=="ok"){rlog("err","voix Android : "+r);end()}},CFG.sound?900:0);
+    let ended=false;const end=()=>{if(ended)return;ended=true;duck(false);banner(text,1800)};
+    duck(true);banner(text,60000);q.push(end);setTimeout(end,45000);
+    return ack(true)}
+  chime();
   if(!("speechSynthesis"in window))return ack(false,"synthèse vocale indisponible sur cette tablette");
   let started=false,over=false,replied=false;const reply=(ok,e)=>{if(!replied){replied=true;ack(ok,e)}};
   const u=mkUtt(text);if(lang&&!u.voice)u.lang=lang;

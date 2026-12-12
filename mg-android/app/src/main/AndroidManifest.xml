@@ -10,6 +10,8 @@
 
     <!-- Android 11+ : autorise à voir et lancer les applications qui ont une icône de lanceur -->
     <queries>
+        <!-- Android 11+ : nécessaire pour trouver le moteur de synthèse vocale -->
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

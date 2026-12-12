@@ -6,9 +6,13 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -27,6 +31,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.util.Locale
 
 /**
  * Enveloppe Android de l'application MG Divertissement.
@@ -88,6 +93,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { if (::web.isInitialized) web.evaluateJavascript(js, null) }
         }
         SyncService.start(this)
+        initTts()
 
         val startHost = Uri.parse(BuildConfig.START_URL).host
 
@@ -152,9 +158,46 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) immersive()
     }
 
+    // ───────────── Synthèse vocale Android (annonces de la télécommande) ─────────────
+    // La voix du navigateur (speechSynthesis) exige un geste de l'utilisateur sur la tablette : impossible pour une
+    // commande reçue de l'iPhone. Le moteur Android TextToSpeech n'a pas cette contrainte.
+    private var tts: TextToSpeech? = null
+    @Volatile private var ttsReady = false
+    @Volatile private var ttsFailed = false
+    private var pending: Pair<String, String>? = null
+
+    private fun initTts() {
+        tts = TextToSpeech(applicationContext) { status ->
+            if (status != TextToSpeech.SUCCESS) { ttsFailed = true; Log.w("MGTts", "moteur vocal indisponible ($status)"); return@TextToSpeech }
+            val t = tts ?: return@TextToSpeech
+            t.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) { speakEnded() }
+                @Deprecated("API 21") override fun onError(id: String?) { speakEnded() }
+            })
+            ttsReady = true
+            pending?.let { pending = null; speakNow(it.first, it.second) }
+        }
+    }
+
+    private fun speakEnded() {
+        runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onMGSpeakEnd&&window.onMGSpeakEnd()", null) }
+    }
+
+    private fun speakNow(text: String, lang: String): String {
+        val t = tts ?: return "no-engine"
+        t.setLanguage(Locale.forLanguageTag(lang.ifEmpty { "fr-FR" }))   // si la langue manque, la voix par défaut est utilisée
+        val r = t.speak(text, TextToSpeech.QUEUE_ADD, null, "mg" + System.nanoTime())
+        return if (r == TextToSpeech.SUCCESS) "ok" else "error:$r"
+    }
+
     override fun onDestroy() {
         // Le service (et le serveur) continue de tourner ; on coupe seulement le lien vers cette WebView.
         SyncService.commandListener = null
+        tts?.shutdown()
         super.onDestroy()
     }
 
@@ -170,7 +213,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "4"
+        fun version(): String = "5"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
@@ -224,6 +267,19 @@ class MainActivity : AppCompatActivity() {
         /** 200 dernières lignes du journal du serveur. */
         @JavascriptInterface
         fun syncLog(): String = SyncService.logLines()
+
+        /** Annonce vocale par le moteur Android : "ok", "no-engine" ou "error:…". Fin signalée par window.onMGSpeakEnd(). */
+        @JavascriptInterface
+        fun speak(text: String, lang: String): String {
+            val t = text.take(300)
+            if (ttsFailed) return "no-engine"
+            if (!ttsReady) { pending = t to lang; return "ok" }   // moteur en cours d'initialisation : dit dès qu'il est prêt
+            return speakNow(t, lang)
+        }
+
+        /** Interrompt les annonces en cours. */
+        @JavascriptInterface
+        fun stopSpeak() { tts?.stop() }
 
         /** Ouvre les réglages Android (Wi-Fi, Bluetooth, etc.). */
         @JavascriptInterface
