@@ -2056,6 +2056,8 @@ function openHub(){const kids=isKids(),M=window.MGSync,online=!!(M&&M.state.stat
 const NAT=()=>typeof window.MGNative==="object"&&window.MGNative&&typeof window.MGNative.launch==="function"?window.MGNative:null;
 let natCache=null;
 function natApps(){const n=NAT();if(!n)return[];if(natCache)return natCache;try{natCache=JSON.parse(n.apps()||"[]").sort((x,y)=>x.name.localeCompare(y.name,"fr"))}catch{natCache=[]}return natCache}
+/* Icône réelle de l'application installée (mode direct) quand le raccourci n'a pas d'image propre. */
+const natIc=a=>{if(a.img||!NAT())return a;const r=natApps().find(x=>x.pkg===a.pkg);return r&&r.icon?{...a,img:"data:image/png;base64,"+r.icon}:a};
 const APP_CATS=["Vidéo","Musique","Navigation","Radio et podcasts","Autres"];
 const APP_CATALOG=[
  {name:"YouTube",cat:"Vidéo",pkg:"com.google.android.youtube",url:"https://www.youtube.com/",alt:["vnd.youtube://"],color:"#e53935"},
@@ -2124,17 +2126,22 @@ const appIcon=a=>`<span class="api" style="background:${a.img?"#000":a.color||"#
 let APPS_EDIT=false,APPS_Q="",APPS_CAT="Tout";
 function openApps(edit){if(isKids())return;APPS_EDIT=!!edit;APPS_Q="";APPS_CAT="Tout";open("apps")}
 async function guardPin(){if(!cfg("pin"))return true;const v=await askPin("Code adulte");if(v===null)return false;if(v!==cfg("pin")){bad();return false}return true}
-function renderApps(){const body=$("#appsBody"),n=NAT();$("#appsEdit").textContent=APPS_EDIT?"Terminer":"Modifier";
-  const q=APPS_Q.trim().toLowerCase(),list=APPS.filter(a=>(APPS_CAT==="Tout"||a.cat===APPS_CAT)&&(!q||a.name.toLowerCase().includes(q)));
+function renderApps(){const body=$("#appsBody"),n=NAT(),inst=n?new Set(natApps().map(x=>x.pkg)):null;$("#appsEdit").textContent=APPS_EDIT?"Terminer":"Modifier";
+  const q=APPS_Q.trim().toLowerCase(),list=APPS.filter(a=>(APPS_CAT==="Tout"||a.cat===APPS_CAT)&&(!q||a.name.toLowerCase().includes(q))&&(!inst||!a.pkg||inst.has(a.pkg)));
+  /* Mode direct : toutes les applications réellement installées qui ne sont pas déjà un raccourci. */
+  const extra=n&&!APPS_EDIT&&APPS_CAT==="Tout"?natApps().filter(x=>!APPS.some(a=>a.pkg===x.pkg)&&(!q||x.name.toLowerCase().includes(q))):[];
+  const etile=x=>`<div class="apt"><button class="apt" data-nlaunch="${esc(x.pkg)}" style="padding:0">${appIcon({name:x.name,img:x.icon?"data:image/png;base64,"+x.icon:""})}<b>${esc(x.name)}</b></button></div>`;
   const cats=["Tout",...APP_CATS.filter(c=>APPS.some(a=>a.cat===c))];
-  const tile=a=>{const i=APPS.indexOf(a);return`<div class="apt" data-i="${i}"><button class="apt" data-launch="${i}" style="padding:0">${appIcon(a)}<b>${esc(a.name)}</b></button>${APPS_EDIT?`<div class="aps"><i data-mv="${i}:-1">${ICON.chl}</i><i data-ed="${i}">${ICON.pencil}</i><i data-mv="${i}:1">${ICON.chr}</i></div>`:""}</div>`};
+  const tile=a=>{const i=APPS.indexOf(a);return`<div class="apt" data-i="${i}"><button class="apt" data-launch="${i}" style="padding:0">${appIcon(natIc(a))}<b>${esc(a.name)}</b></button>${APPS_EDIT?`<div class="aps"><i data-mv="${i}:-1">${ICON.chl}</i><i data-ed="${i}">${ICON.pencil}</i><i data-mv="${i}:1">${ICON.chr}</i></div>`:""}</div>`};
   const rc=!APPS_EDIT&&!q&&APPS_CAT==="Tout"?recents().map(id=>APPS.find(a=>a.id===id)).filter(Boolean):[];
   body.innerHTML=`<div class="apinfo ${n?"ok":""}">${n?`${ICON.apps}<span>Mode direct : ${natApps().length} applications installées détectées. Chaque raccourci ouvre l’application elle-même.</span>`:`<span>Les raccourcis ouvrent l’application par son lien Android. Pastille verte : ouverture réussie ; rouge : échec. Pour ouvrir toute application installée, utilisez l’enveloppe Android (Réglages > Applications).</span>`}</div>
-    ${APPS.length>8?`<input class="ptxt" id="appQ" placeholder="Rechercher une application" value="${esc(APPS_Q)}">`:""}
+    ${APPS.length>8||(n&&natApps().length>8)?`<input class="ptxt" id="appQ" placeholder="Rechercher une application" value="${esc(APPS_Q)}">`:""}
     ${cats.length>2?`<div class="chs">${cats.map(c=>`<button class="ch ${c===APPS_CAT?"on":""}" data-ch="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
     ${rc.length?`<h3 class="rowt">Récentes</h3><div class="apg">${rc.map(tile).join("")}</div><h3 class="rowt">Toutes</h3>`:""}
-    <div class="apg">${list.map(tile).join("")||'<p class="mempty">Aucune application. Touchez « Ajouter ».</p>'}</div>`}
+    ${list.length||!extra.length?`<div class="apg">${list.map(tile).join("")||'<p class="mempty">Aucune application. Touchez « Ajouter ».</p>'}</div>`:""}
+    ${extra.length?`<h3 class="rowt">${list.length?"Toutes les applications installées":"Applications installées"}</h3><div class="apg">${extra.map(etile).join("")}</div>`:""}`}
 $("#appsBody").addEventListener("click",async e=>{
+  const nl=e.target.closest("[data-nlaunch]");if(nl){haptic("ok");let ok=false;try{ok=!!NAT().launch(nl.dataset.nlaunch)}catch{}toast(ok?"Ouverture…":"Application introuvable");return}
   const l=e.target.closest("[data-launch]");if(l){const a=APPS[+l.dataset.launch];return APPS_EDIT?openAppEditor(+l.dataset.launch):launchApp(a)}
   const c=e.target.closest("[data-ch]");if(c){APPS_CAT=c.dataset.ch;renderApps();return}
   const mv=e.target.closest("[data-mv]");if(mv){const[i,d]=mv.dataset.mv.split(":").map(Number),j=i+d;if(j>=0&&j<APPS.length){[APPS[i],APPS[j]]=[APPS[j],APPS[i]];saveApps()}renderApps();return}
@@ -2263,7 +2270,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=52;
+const APP_VER="4.0",APP_BUILD=53;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
