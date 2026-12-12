@@ -1,0 +1,32 @@
+name: IPA MG Remote (iPhone, non signé)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["mg-ios/**", ".github/workflows/ipa.yml"]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+      - name: Générer le projet Xcode
+        working-directory: mg-ios
+        run: xcodegen generate
+      - name: Compiler pour iPhone sans signature
+        working-directory: mg-ios
+        run: |
+          xcodebuild -project MGRemote.xcodeproj -scheme MGRemote -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Créer l IPA
+        working-directory: mg-ios
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/MGRemote.app Payload/
+          zip -qr MG-Remote.ipa Payload
+          ls -lh MG-Remote.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MG-Remote-ipa
+          path: mg-ios/MG-Remote.ipa

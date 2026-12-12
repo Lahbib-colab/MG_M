@@ -76,11 +76,22 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
             allowContentAccess = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            // La page est en https (GitHub Pages) mais la tablette 2 doit joindre ws://<IP tablette 1>:8080 (non chiffré,
+            // réseau local) : sans cette autorisation Chromium bloque la connexion (contenu mixte).
+            // Les liens externes s'ouvrent hors de la WebView (voir shouldOverrideUrlLoading).
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             cacheMode = WebSettings.LOAD_DEFAULT
         }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         web.addJavascriptInterface(Bridge(), "MGNative")
+
+        // Serveur de synchronisation intégré : démarre avec l'application, sans Termux.
+        // Les messages destinés à cette tablette arrivent dans la page via window.onMGCommand(jsonString).
+        SyncService.commandListener = { json ->
+            val js = "window.onMGCommand&&window.onMGCommand(" + JSONObject.quote(json) + ")"
+            runOnUiThread { if (::web.isInitialized) web.evaluateJavascript(js, null) }
+        }
+        if (BuildConfig.NATIVE_SYNC) SyncService.start(this)
 
         val startHost = Uri.parse(BuildConfig.START_URL).host
 
@@ -133,8 +144,9 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) web.loadUrl(BuildConfig.START_URL) else web.restoreState(savedInstanceState)
 
-        // Démarre le serveur de synchronisation en arrière-plan (Termux invisible) si l'accès a déjà été accordé.
-        Handler(Looper.getMainLooper()).postDelayed({ if (termuxPerm()) startTermuxServer() }, 600)
+        // Ancienne méthode (serveur Node.js dans Termux) : seulement si le serveur intégré est désactivé,
+        // sinon les deux se disputeraient le port 8080.
+        if (!BuildConfig.NATIVE_SYNC) Handler(Looper.getMainLooper()).postDelayed({ if (termuxPerm()) startTermuxServer() }, 600)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -173,6 +185,12 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { "error:" + (e.message ?: e.javaClass.simpleName) }
     }
 
+    override fun onDestroy() {
+        // Le service (et le serveur) continue de tourner ; on coupe seulement le lien vers cette WebView.
+        SyncService.commandListener = null
+        super.onDestroy()
+    }
+
     override fun onPause() { super.onPause(); web.onPause() }
     override fun onResume() { super.onResume(); web.onResume() }
 
@@ -185,7 +203,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "2"
+        fun version(): String = "3"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
@@ -213,6 +231,32 @@ class MainActivity : AppCompatActivity() {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return try { startActivity(i); true } catch (_: Exception) { false }
         }
+
+        // ── Serveur de synchronisation intégré (remplace Termux) ──
+
+        /** {running, port, ip, ips[], url:"ws://IP:8080", code, requireCode, clients[], error} */
+        @JavascriptInterface
+        fun serverInfo(): String = SyncService.info(this@MainActivity)
+
+        /** Redémarre le serveur (libère puis rouvre le port) et renvoie l'état. */
+        @JavascriptInterface
+        fun restartServer(): String { SyncService.restart(this@MainActivity); return SyncService.info(this@MainActivity) }
+
+        /** Envoie un message JSON {"type":…,"to":…} de cette tablette vers les clients connectés. */
+        @JavascriptInterface
+        fun broadcast(json: String): Boolean = SyncService.instance?.hostSend(json) ?: false
+
+        /** Nouveau code d'appairage à 6 chiffres (les clients déjà connectés restent connectés). */
+        @JavascriptInterface
+        fun regenerateCode(): String = SyncService.regenerateCode(this@MainActivity)
+
+        /** true = le code est exigé des appareils du réseau (recommandé). */
+        @JavascriptInterface
+        fun setRequireCode(on: Boolean) = SyncService.setRequireCode(this@MainActivity, on)
+
+        /** 200 dernières lignes du journal du serveur. */
+        @JavascriptInterface
+        fun syncLog(): String = SyncService.logLines()
 
         @JavascriptInterface
         fun termuxInstalled(): Boolean = this@MainActivity.termuxInstalled()

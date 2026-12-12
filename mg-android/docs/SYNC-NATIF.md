@@ -1,0 +1,76 @@
+# Serveur de synchronisation intégré à l'APK (sans Termux)
+
+Le serveur WebSocket est dans l'APK (`SyncWebSocketServer.kt`, hébergé par `SyncService.kt`, port **8080**, toutes interfaces).
+Il démarre avec l'application (`BuildConfig.NATIVE_SYNC = true`). Une notification discrète indique `Serveur actif : IP:8080`.
+
+> **État de validation** : écrit sans pouvoir compiler ni exécuter sur Android (pas de SDK ni d'accès à Maven dans l'environnement de rédaction).
+> La compilation est vérifiée par GitHub Actions (`apk.yml`). Le comportement réseau doit être testé sur les vraies tablettes.
+
+## Branchement
+
+| Appareil | Connexion |
+|---|---|
+| Tablette 1 (héberge le serveur) | pas de WebSocket : pont natif `window.onMGCommand(json)` (reçoit) et `MGNative.broadcast(json)` (envoie) |
+| Tablette 2 | `ws://IP_TABLETTE_1:8080`, rôle `tablet2` |
+| iPhone | `ws://IP_TABLETTE_1:8080`, rôle `remote` |
+
+IP et code : `JSON.parse(MGNative.serverInfo())` → `{running, port, ip, ips, url, code, requireCode, clients, error}`.
+
+## Protocole (JSON texte)
+
+```
+→ {"type":"hello","role":"remote|tablet1|tablet2","name":"iPhone","code":"123456"}      premier message, 5 s max
+← {"type":"welcome","id":"c3","role":"remote","clients":[…],"state":{…}|null,"playback":{…}|null,"serverTime":…}
+← {"type":"presence","clients":[{"id","role","name","addr","local"}]}                  à chaque arrivée/départ
+→ {"type":"playback","action":"play|pause|seek","positionMs":93000,"to":"all","id":"m1"}
+← {"type":"ack","ref":"m1","delivered":2}                                              si le message a un "id"
+→ {"type":"alert","kind":"seatbelt"}   {"type":"alert","kind":"announce","text":"Pause dans 10 min"}
+→ {"type":"permission","grant":true}
+→ {"type":"state", …}                  mémorisé, renvoyé dans "welcome" aux nouveaux arrivants
+→ {"type":"ping"}  ← {"type":"pong"}
+```
+
+Les messages relayés reçoivent `"from"` (rôle de l'expéditeur) et `"ts"` (ms, horloge de la tablette 1).
+`"to"` (facultatif) : `all` (défaut), `tablet1`, `tablet2`, `tablets`, `remote`, `host`. `host` et `tablet1` atteignent la WebView de la tablette 1.
+
+Codes de fermeture : `4001` pas de hello, `4002` rôle inconnu, `4003` code faux, `4004` 4 télécommandes max, `4029` trop d'essais, `4000` remplacé par une nouvelle connexion du même rôle, `1009` message > 64 Ko.
+
+## Sécurité (à ne pas retirer sans y penser)
+
+* Le port 8080 est **en clair** (`ws://`) : n'utilisez que le Wi-Fi de la voiture / le point d'accès de la tablette. Ne jamais l'ouvrir vers Internet.
+* Un **code à 6 chiffres** est exigé de tout appareil du réseau (sans lui, une page web ouverte sur n'importe quel téléphone du même Wi-Fi pourrait piloter la tablette). La WebView de la tablette 1 en est dispensée (boucle locale). 5 erreurs = blocage 1 minute. `MGNative.regenerateCode()` en génère un nouveau, `MGNative.setRequireCode(false)` supprime l'exigence (déconseillé).
+* Trames limitées à 64 Ko, une connexion sans `hello` est fermée après 5 s.
+* Pour autoriser `ws://` depuis la page https, la WebView est passée en `MIXED_CONTENT_ALWAYS_ALLOW` (les liens externes restent ouverts hors de l'application).
+
+## iPhone (Swift) — connexion minimale
+
+Info.plist : `NSLocalNetworkUsageDescription` (texte au choix) et `NSAppTransportSecurity → NSAllowsLocalNetworking = YES` (autorise `ws://` vers une IP locale).
+
+```swift
+let task = URLSession.shared.webSocketTask(with: URL(string: "ws://192.168.43.1:8080")!)
+task.resume()
+func send(_ obj: [String: Any]) {
+    let data = try! JSONSerialization.data(withJSONObject: obj)
+    task.send(.string(String(data: data, encoding: .utf8)!)) { _ in }
+}
+func listen() { task.receive { r in if case .success(.string(let s)) = r { print(s) }; listen() } }
+send(["type": "hello", "role": "remote", "name": "iPhone", "code": "123456"])
+listen()
+send(["type": "playback", "action": "seek", "positionMs": 93000, "id": "m1"])
+```
+
+Test rapide depuis un ordinateur du même réseau : `npx wscat -c ws://IP:8080` puis coller le `hello`.
+
+## Cohabitation avec le serveur Node/Termux
+
+* Les deux ne peuvent pas écouter sur 8080. Si le port est pris, le journal indique « Impossible d'ouvrir le port 8080 », le service réessaie 6 fois (toutes les 10 s) et `serverInfo().error` le signale. Arrêtez l'ancien serveur : `pkill -f sync-server.js` dans Termux, et désactivez Termux:Boot.
+* **Protocole différent** : l'application web actuelle (`sync.js`, appairage QR, télécommande PWA) parle le protocole du serveur Node. Elle ne se connecte pas à ce serveur natif. Pour la garder, mettre `NATIVE_SYNC` à `false` dans `app/build.gradle.kts`.
+* `MGNative.startServer()` et les méthodes Termux sont conservées telles quelles.
+
+## Points à vérifier sur les tablettes
+
+1. Notification « Serveur actif » après lancement ; `MGNative.serverInfo().running === true`.
+2. Connexion d'un client avec le bon code, puis avec un faux code (refus 4003).
+3. Tablette 2 : `new WebSocket("ws://IP:8080")` depuis la WebView https accepté (sinon : voir `MIXED_CONTENT_ALWAYS_ALLOW`).
+4. Écran éteint 10 minutes puis commande : le service est-il toujours joignable ? (économie d'énergie : désactiver l'optimisation de batterie pour MG).
+5. Retour de l'application depuis les applications récentes, puis `playback/pause`.
