@@ -511,7 +511,7 @@
     if (S.status === "connecting") return { txt: "Connexion en cours…", col: "or", sub: S.hint || C.url };
     const p = peer();
     if (S.mode === "synced" && C.follow && (S.syncing || S.pendingOpen)) return { txt: "Synchronisation en cours…", col: "or", sub: "Alignement des lectures" };
-    if (!p || !p.online) return { txt: "Connecté, l’autre tablette est absente", col: "or", sub: "En attente de l’autre tablette" };
+    if (!p || !p.online) return { txt: "Connectée au serveur", col: "gn", sub: "Prête pour la télécommande iPhone. Une 2e tablette est facultative." };
     return { txt: "Connecté et synchronisé", col: "gn", sub: S.mode === "synced" ? "Les deux tablettes partagent la même lecture" : "Chaque tablette est libre" };
   }
   const msTxt = v => (v == null || !isFinite(v) ? "—" : "± " + Math.round(Math.abs(v)) + " ms");
@@ -532,6 +532,8 @@
     return `<h3>Synchronisation des tablettes</h3>
       ${quickHTML(Ic("cpu"))}
       ${row(dot(st.col), E(st.txt), E(st.sub), S.mode === "synced" ? `<span class="mgs-chip"><i class="mgs-dot mgs-bl" style="width:9px;height:9px"></i>Mode synchronisé</span>` : "")}
+      <div class="mgs-act" style="border-top:0;padding:4px 0 0"><button class="btn ghost" data-sy="srv-adv" aria-expanded="${!!Q.adv}">${Q.adv ? "Masquer les options avancées" : "Options avancées"}</button></div>
+      ${Q.adv ? `<div class="mgs-adv">
       <div class="srow"><span class="si">${SIc("screen")}</span><div class="sl"><b>Cette tablette</b><small>${m ? roleTxt(C.id) : "—"}</small><input class="mgs-in" id="mgs-name" maxlength="30" value="${E(myName())}" aria-label="Nom de cette tablette" style="margin-top:6px"></div></div>
       ${row("", "Autre tablette", p ? (p.online ? roleTxt(p.id) + " · " + (p.follow ? "suit la session" : "détachée") : "Hors ligne") : "Pas encore appairée", `<b>${p ? E(p.name) : "—"}</b>`)}
       ${row("", "Qualité de connexion", S.status === "online" ? Math.round(S.rtt) + " ms · gigue " + Math.round(S.jitter) + " ms" : "", `<span class="mgs-bars">${bars}</span><span>${q.txt}</span>`)}
@@ -544,11 +546,11 @@
       ${row("", "Indicateur dans le lecteur", "Petite pastille discrète pendant la lecture", sw("ind", C.indicator))}
       <div class="srow"><span class="si">${Ic("cpu")}</span><div class="sl"><b>Serveur</b><small>Adresse affichée au démarrage du serveur</small><input class="mgs-in" id="mgs-url" inputmode="url" autocapitalize="off" placeholder="wss://192.168.43.1:8443/sync" value="${E(C.url)}" aria-label="Adresse du serveur" style="margin-top:6px"></div></div>
       ${S.status === "online" ? "" : srvHTML()}
-      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button><button class="btn ghost" data-sy="srv-iphone">Connecter l’iPhone</button><button class="btn ghost" data-sy="srv-tablette">Connecter la 2e tablette</button></div>
+      <div class="mgs-act"><button class="btn" data-sy="connect">${S.want ? "Reconnecter" : "Connecter"}</button><button class="btn ghost" data-sy="disconnect">Déconnecter</button><button class="btn ghost" data-sy="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-sy="swap">Échanger les rôles</button></div>
       ${row("", "Bibliothèque commune", S.status === "online" ? D.common + " en commun · " + D.onlyHere.length + " seulement ici · " + D.onlyPeer.length + " seulement sur l’autre" : "Disponible une fois connecté", "")}
       ${miss || mine ? `<div class="mgs-list">${miss}${mine}</div>` : ""}
       ${xfers ? `<div class="mgs-list">${xfers}</div>` : ""}
-      <div class="mgs-act"><button class="btn ghost" data-sy="log">Journal</button><button class="btn ghost" data-sy="resume">Reprendre un transfert</button></div>`;
+      <div class="mgs-act"><button class="btn ghost" data-sy="log">Journal</button><button class="btn ghost" data-sy="resume">Reprendre un transfert</button></div></div>` : ""}`;
   }
   let renderT = 0;
   /* ---- Serveur local : état (sonde /healthz) + aide au démarrage. Une page web ne peut pas lancer Termux elle-même. ---- */
@@ -602,19 +604,19 @@
   }
   /* ---- Connexion rapide : un seul bouton. Démarre le serveur (APK : en arrière-plan via Termux, sans l'afficher), appaire cette tablette, affiche le QR de l'iPhone. ---- */
   const NATIVE = () => (window.MGNative && typeof window.MGNative.startServer === "function") ? window.MGNative : null;
-  const Q = { msg: "", busy: false };
+  const Q = { msg: "", busy: false, adv: false };
   function quickHTML(ico) {
     const up = SRV.st === "up", on = S.status === "online";
-    const line = Q.msg || (on ? (isMaster() ? "Cette tablette est la tablette maître. Prête pour la télécommande iPhone." : "Connectée au serveur.") : up ? "Serveur prêt." : "Touchez le bouton : le serveur, l’appairage et le QR se préparent tout seuls.");
+    const line = Q.msg || (on ? "Touchez le bouton, puis scannez le QR avec l’appareil photo de l’iPhone." : up ? "Serveur prêt. Touchez le bouton pour afficher le QR." : "Touchez le bouton : le serveur, l’appairage et le QR se préparent tout seuls.");
     return `<div class="srow"><span class="si">${ico}</span><div class="sl"><b>Contrôler avec l’iPhone</b><small id="mgs-q-s">${E(line)}</small></div></div>
-      <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn" data-sy="srv-quick"${Q.busy ? " disabled" : ""}>${Q.busy ? "Préparation…" : "Connecter l’iPhone (QR)"}</button></div>`;
+      <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn" data-sy="srv-quick"${Q.busy ? " disabled" : ""}>${Q.busy ? "Préparation…" : "Connecter l’iPhone (QR)"}</button><button class="btn ghost" data-sy="srv-quick2"${Q.busy ? " disabled" : ""}>Ajouter une 2e tablette (facultatif)</button></div>`;
   }
   async function localUp() {
     const j = await fetchJ("http://localhost:8080/healthz", 1200).catch(() => null); if (j && j.mgsync) return "http://localhost:8080";
     const b = srvBase(); if (b) { const k = await fetchJ(b + "/healthz", 1500).catch(() => null); if (k && k.mgsync) return b; }
     return null;
   }
-  async function quick() {
+  async function quick(kind) {
     if (Q.busy) return; Q.busy = true; render();
     const say = t => { Q.msg = t; const e = document.getElementById("mgs-q-s"); if (e) e.textContent = t; };
     try {
@@ -637,7 +639,7 @@
       }
       if (S.status !== "online") return say("Cette tablette n’a pas pu se connecter au serveur. Mettez le serveur à jour (bouton « Copier la commande ») puis réessayez.");
       say(isMaster() ? "Prêt : cette tablette est la tablette maître." : "Prêt.");
-      srvAct("srv-iphone");
+      srvAct(kind === "tablette" ? "srv-tablette" : "srv-iphone");
     } finally { Q.busy = false; render(); }
   }
   function srvHTML() {
@@ -648,6 +650,8 @@
       <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn ghost" data-sy="srv-open">Ouvrir Termux</button><button class="btn ghost" data-sy="srv-copy">Copier la commande</button><button class="btn ghost" data-sy="srv-check">Vérifier</button></div>`;
   }
   async function srvAct(k) {
+    if (k === "srv-adv") { Q.adv = !Q.adv; return render(); }
+    if (k === "srv-quick2") return quick("tablette");
     if (k === "srv-quick") return quick();
     if (k === "srv-iphone" || k === "srv-tablette") {
       const T = k === "srv-tablette";
