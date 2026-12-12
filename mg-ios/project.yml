@@ -1,0 +1,32 @@
+# Projet généré par XcodeGen (voir .github/workflows/ipa.yml) : pas de fichier .xcodeproj à maintenir.
+name: MGRemote
+options:
+  bundleIdPrefix: fr.mgdiv
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  MGRemote:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: MG Remote
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        # Réseau local : message affiché par iOS à la première connexion à la tablette.
+        NSLocalNetworkUsageDescription: "MG Remote se connecte à la tablette de la voiture sur le réseau Wi-Fi local pour la contrôler."
+        # Autorise ws:// (non chiffré) uniquement vers une adresse du réseau local.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.mgdiv.remote
+        PRODUCT_NAME: MGRemote
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"
