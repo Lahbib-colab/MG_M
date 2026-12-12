@@ -7,8 +7,9 @@
  * Le JSON reçu a la forme  {"type":"playback","action":"seek","positionMs":93000,"from":"remote","ts":1734000000000}
  *
  * Messages gérés
- *   playback   {"action":"play"|"pause"|"seek", "positionMs": 93000}
- *   alert      {"kind":"announce"|"seatbelt", "text":"…", "lang":"fr-FR"}
+ *   playback   {"action":"play"|"pause"|"next"|"prev"|"seek", "positionMs": 93000}
+ *   alert      {"kind":"announce"|"seatbelt"|"chime", "text":"…", "lang":"fr-FR"}
+ *   volume     {"value":0..100}   (volume système de la tablette)
  *   permission {"grant": true|false}          true = autoriser le contenu, false = le bloquer
  *   presence   (informatif) liste des appareils connectés
  */
@@ -46,6 +47,13 @@
           if (!r.ok) log("playback", m.action, "refusé :", r.error);
           return;
         }
+        case "next":
+        case "prev": {
+          // Piste suivante / précédente : les boutons de la barre du bas (musique). Sans média, rien n'est fait.
+          const b = document.getElementById(m.action === "next" ? "tNext" : "tPrev");
+          if (b && !b.disabled) b.click(); else log(m.action, "indisponible (aucune piste chargée)");
+          return;
+        }
         case "seek": {
           const el = activeMedia();
           const ms = Number(m.positionMs);
@@ -60,11 +68,20 @@
 
     /* ── annonces / sécurité ── */
     async alert(m) {
+      if (m.kind === "chime") { try { if (typeof sfx !== "undefined") sfx.chime2(); } catch (_) {} return; }  // simple carillon, sans voix
       const texts = { seatbelt: "Veuillez attacher votre ceinture de sécurité." };
       const text = String(m.text || texts[m.kind] || "").slice(0, 300);
       if (!text) return;
       const r = await exec({ cmd: "tts", text, lang: m.lang || "fr-FR" }); // voix + bandeau + baisse du volume du média
       if (!r.ok) log("annonce refusée :", r.error);
+    },
+
+    /* ── volume : {"type":"volume","value":0..100}. Volume SYSTÈME de la tablette (celui des haut-parleurs / de la sortie audio) si le pont le permet. ── */
+    async volume(m) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(m.value))));
+      if (!isFinite(v)) return;
+      if (typeof N.setSystemVolume === "function") { try { N.setSystemVolume(v); } catch (e) { log("volume système refusé", e); } }
+      else await exec({ cmd: "volume", value: v });   // repli : volume de l'application
     },
 
     /* ── permission de contenu (contrôle parental / verrouillage) ── */
@@ -84,18 +101,28 @@
     if (!m || typeof m.type !== "string") return;
     const h = handlers[m.type];
     if (!h) return log("type inconnu :", m.type);
-    Promise.resolve().then(() => h(m)).catch((e) => log("échec", m.type, e));
+    Promise.resolve().then(() => h(m)).catch((e) => log("échec", m.type, e)).then(() => { if (m.type !== "presence") setTimeout(pushState, 350); });
   };
 
-  /* ── envoi vers les autres appareils (iPhone, tablette 2) : état du lecteur toutes les 2 s ── */
-  function pushState() {
-    const el = activeMedia();
-    const st = el
-      ? { type: "state", to: "all", playing: !el.paused && !el.ended, positionMs: Math.round(el.currentTime * 1000), durationMs: isFinite(el.duration) ? Math.round(el.duration * 1000) : null }
-      : { type: "state", to: "all", playing: false, positionMs: 0, durationMs: null };
-    try { N.broadcast(JSON.stringify(st)); } catch (_) {}
+  /* ── état de la tablette publié toutes les 2 s (et juste après une commande) : lecteur, batterie, volume, verrou ── */
+  function snapshot() {
+    const el = activeMedia(), h = host();
+    let base = {}, locked = false;
+    try { if (h && h.state) { const st = h.state(); base = st.snap || {}; locked = !!st.locked; } } catch (_) {}
+    const st = { type: "state", to: "all", playing: !!el && !el.paused && !el.ended, positionMs: 0, durationMs: null, media: base.media || "", locked };
+    if (el) { st.positionMs = Math.round(el.currentTime * 1000); if (isFinite(el.duration)) st.durationMs = Math.round(el.duration * 1000); }
+    // batterie : Android natif (fiable), sinon API du navigateur
+    let bat = null;
+    try { if (typeof N.battery === "function") bat = JSON.parse(N.battery()); } catch (_) {}
+    if (bat && typeof bat.level === "number") { st.battery = bat.level; st.charging = !!bat.charging; }
+    else { if (base.battery != null) st.battery = base.battery; if (base.charging != null) st.charging = base.charging; }
+    // volume : système si disponible, sinon celui de l'application
+    try { if (typeof N.systemVolume === "function") st.volume = N.systemVolume(); else if (base.volume != null) st.volume = base.volume; } catch (_) {}
+    return st;
   }
+  function pushState() { try { N.broadcast(JSON.stringify(snapshot())); } catch (_) {} }
   setInterval(pushState, 2000);
+  window.mgPushState = pushState;
 
   /* ── affichage de l'adresse à saisir sur l'iPhone ── */
   window.mgServerInfo = () => { try { return JSON.parse(N.serverInfo()); } catch (_) { return null; } };

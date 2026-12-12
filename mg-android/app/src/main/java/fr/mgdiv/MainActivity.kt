@@ -3,11 +3,15 @@ package fr.mgdiv
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
@@ -213,7 +217,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "5"
+        fun version(): String = "6"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
@@ -276,6 +280,36 @@ class MainActivity : AppCompatActivity() {
             if (!ttsReady) { pending = t to lang; return "ok" }   // moteur en cours d'initialisation : dit dès qu'il est prêt
             return speakNow(t, lang)
         }
+
+        /** Batterie de la tablette : {"level":0-100,"charging":true|false} */
+        @JavascriptInterface
+        fun battery(): String {
+            val i = this@MainActivity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return "{}"
+            val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+            val st = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            val o = JSONObject()
+            o.put("level", if (level >= 0 && scale > 0) level * 100 / scale else JSONObject.NULL)
+            o.put("charging", st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL)
+            return o.toString()
+        }
+
+        /** Volume système (flux média) en pourcentage, 0-100. */
+        @JavascriptInterface
+        fun systemVolume(): Int {
+            val am = this@MainActivity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            return if (max > 0) am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max else 0
+        }
+
+        /** Règle le volume système (flux média) : pct entre 0 et 100. */
+        @JavascriptInterface
+        fun setSystemVolume(pct: Int): Boolean = try {
+            val am = this@MainActivity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(pct.coerceIn(0, 100) * max / 100f), 0)
+            true
+        } catch (_: Exception) { false }
 
         /** Interrompt les annonces en cours. */
         @JavascriptInterface

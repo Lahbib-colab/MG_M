@@ -106,11 +106,38 @@ struct ConnectView: View {
 
 // MARK: - Écran de contrôle
 
+/// Annonces prêtes à l'emploi (texte prononcé par la tablette).
+private struct Preset: Identifiable {
+    let id: String
+    let title: String
+    let symbol: String
+    let text: String
+}
+
+private let presets: [Preset] = [
+    Preset(id: "food", title: "Interdit de manger", symbol: "nosign", text: "Merci de ne pas manger à bord du véhicule."),
+    Preset(id: "drink", title: "Pas de boissons", symbol: "nosign", text: "Merci de ne pas boire à bord, pour ne pas salir le véhicule."),
+    Preset(id: "smoke", title: "Interdit de fumer", symbol: "flame.fill", text: "Il est interdit de fumer ou de vapoter à bord."),
+    Preset(id: "feet", title: "Pieds sur les sièges", symbol: "exclamationmark.bubble.fill", text: "Merci de ne pas mettre les pieds sur les sièges."),
+    Preset(id: "doors", title: "Portes et vitres", symbol: "exclamationmark.bubble.fill", text: "Merci de ne pas toucher aux portes ni aux vitres pendant le trajet."),
+    Preset(id: "noise", title: "Moins de bruit", symbol: "speaker.slash.fill", text: "Merci de parler moins fort, le conducteur doit rester concentré."),
+    Preset(id: "stop", title: "Arrêt bientôt", symbol: "pause.circle.fill", text: "Nous allons bientôt nous arrêter. Préparez vos affaires."),
+    Preset(id: "arrive", title: "Bientôt arrivés", symbol: "flag.checkered", text: "Nous arrivons bientôt à destination. Pensez à ranger la tablette et à ne rien oublier."),
+]
+
 struct ControlView: View {
     @ObservedObject var client: SyncClient
+    @AppStorage("customPresets") private var customRaw = ""
     @State private var dragging = false
     @State private var dragValue = 0.0
+    @State private var volDragging = false
+    @State private var volValue = 0.0
+    @State private var lastVolSend = Date.distantPast
+    @State private var mutedFrom: Int? = nil
     @State private var message = ""
+    @State private var sent = ""
+
+    private var customs: [String] { customRaw.split(separator: "\n").map(String.init) }
 
     var body: some View {
         ScrollView {
@@ -120,7 +147,9 @@ struct ControlView: View {
                     Label("Connexion perdue, reconnexion…", systemImage: "wifi.exclamationmark")
                         .foregroundColor(.orange).font(.callout)
                 }
+                tabletCard
                 player
+                volumeCard
                 announces
                 access
                 if !client.feedback.isEmpty {
@@ -134,7 +163,7 @@ struct ControlView: View {
         }
     }
 
-    // État des appareils
+    // MARK: En-tête : tablettes joignables
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("MG Remote").font(.title2.bold())
@@ -154,15 +183,54 @@ struct ControlView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // Lecture
+    // MARK: État de la tablette : batterie, contenu, morceau en cours
+    private var tabletCard: some View {
+        let t = client.tablet
+        let low = (t.battery ?? 100) <= 15 && t.charging != true
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("La tablette").font(.headline)
+                Spacer()
+                if let l = t.locked {
+                    Label(l ? "Contenu bloqué" : "Contenu autorisé", systemImage: l ? "lock.fill" : "lock.open.fill")
+                        .font(.footnote).foregroundColor(l ? .red : .green)
+                }
+            }
+            HStack(spacing: 10) {
+                Image(systemName: batterySymbol(t.battery)).foregroundColor(low ? .red : .primary)
+                if let b = t.battery {
+                    Text("\(b) %").font(.title3.monospacedDigit().bold()).foregroundColor(low ? .red : .primary)
+                    if t.charging == true { Label("en charge", systemImage: "bolt.fill").font(.footnote).foregroundColor(.green) }
+                    else if low { Text("batterie faible").font(.footnote).foregroundColor(.red) }
+                } else {
+                    Text("Batterie inconnue").foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            if !t.media.isEmpty {
+                Label(t.media, systemImage: client.player.playing ? "play.fill" : "pause.fill")
+                    .font(.footnote).foregroundColor(.secondary).lineLimit(2)
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(card).cornerRadius(16)
+    }
+
+    private func batterySymbol(_ level: Int?) -> String {
+        guard let l = level else { return "battery.0" }
+        return l > 75 ? "battery.100" : l > 25 ? "battery.50" : l > 10 ? "battery.25" : "battery.0"
+    }
+
+    // MARK: Lecture
     private var player: some View {
         let dur = Double(client.player.durationMs ?? 0)
         let pos = dragging ? dragValue : Double(client.player.positionMs)
         return VStack(spacing: 14) {
-            HStack(spacing: 36) {
+            HStack(spacing: 22) {
+                round("backward.end.fill", 44) { client.previous() }
                 round("gobackward.10", 52) { client.skip(seconds: -10) }
                 round(client.player.playing ? "pause.fill" : "play.fill", 78, filled: true) { client.togglePlay() }
                 round("goforward.10", 52) { client.skip(seconds: 10) }
+                round("forward.end.fill", 44) { client.next() }
             }
             VStack(spacing: 4) {
                 Slider(
@@ -188,30 +256,120 @@ struct ControlView: View {
         .padding(16).frame(maxWidth: .infinity).background(card).cornerRadius(16)
     }
 
-    // Annonces et sécurité
-    private var announces: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Annonces").font(.headline)
+    // MARK: Volume (volume système de la tablette)
+    private var volumeCard: some View {
+        let cur = client.tablet.volume ?? 0
+        let shown = volDragging ? volValue : Double(cur)
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                TextField("Message à annoncer", text: $message)
-                    .padding(12).background(Color(white: 1, opacity: 0.08)).cornerRadius(10)
-                Button {
-                    tap(); client.announce(message); message = ""
-                } label: { Image(systemName: "megaphone.fill").padding(12).background(accent).foregroundColor(.white).cornerRadius(10) }
-                .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty)
+                Text("Volume").font(.headline)
+                Spacer()
+                Text(client.tablet.volume == nil ? "--" : "\(Int(shown)) %").font(.callout.monospacedDigit()).foregroundColor(.secondary)
             }
-            Button {
-                tap(); client.seatbelt()
-            } label: {
-                Label("Rappel ceinture de sécurité", systemImage: "exclamationmark.triangle.fill")
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .background(Color.orange.opacity(0.25)).foregroundColor(.orange).cornerRadius(10)
+            HStack(spacing: 12) {
+                Button { tap(); toggleMute() } label: {
+                    Image(systemName: (client.tablet.volume ?? 1) == 0 ? "speaker.slash.fill" : "speaker.fill")
+                        .frame(width: 40, height: 40).background(Color(white: 1, opacity: 0.1)).clipShape(Circle())
+                }
+                Slider(
+                    value: Binding(get: { shown }, set: { v in
+                        volValue = v
+                        if Date().timeIntervalSince(lastVolSend) > 0.15 { lastVolSend = Date(); client.setVolume(Int(v)) }
+                    }),
+                    in: 0...100,
+                    onEditingChanged: { editing in
+                        if editing { volDragging = true; volValue = Double(cur) }
+                        else { client.setVolume(Int(volValue)); volDragging = false; mutedFrom = nil }
+                    }
+                )
+                .accentColor(accent)
+                Image(systemName: "speaker.wave.3.fill").foregroundColor(.secondary)
+            }
+            HStack(spacing: 10) {
+                stepButton("−10") { client.setVolume(cur - 10) }
+                stepButton("+10") { client.setVolume(cur + 10) }
+                Spacer()
             }
         }
         .padding(16).background(card).cornerRadius(16)
     }
 
-    // Accès au contenu
+    private func stepButton(_ t: String, action: @escaping () -> Void) -> some View {
+        Button { tap(); action() } label: {
+            Text(t).font(.callout.bold()).frame(width: 64, height: 36)
+                .background(Color(white: 1, opacity: 0.1)).cornerRadius(10)
+        }
+    }
+
+    private func toggleMute() {
+        let cur = client.tablet.volume ?? 0
+        if cur > 0 { mutedFrom = cur; client.setVolume(0) }
+        else { client.setVolume(mutedFrom ?? 40); mutedFrom = nil }
+    }
+
+    // MARK: Annonces et sécurité
+    private var announces: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Annonces").font(.headline)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                presetButton("Ceinture de sécurité", "exclamationmark.triangle.fill", .orange) { client.seatbelt(); flash("Ceinture") }
+                ForEach(presets) { p in
+                    presetButton(p.title, p.symbol, .white) { client.announce(p.text); flash(p.title) }
+                }
+                ForEach(customs, id: \.self) { t in
+                    presetButton(t, "star.fill", .yellow) { client.announce(t); flash(t) }
+                        .contextMenu {
+                            Button(role: .destructive) { removeCustom(t) } label: { Label("Supprimer ce raccourci", systemImage: "trash") }
+                        }
+                }
+            }
+            HStack {
+                TextField("Message personnalisé", text: $message)
+                    .padding(12).background(Color(white: 1, opacity: 0.08)).cornerRadius(10)
+                Button {
+                    tap(); client.announce(message); flash(message); message = ""
+                } label: { Image(systemName: "megaphone.fill").padding(12).background(accent).foregroundColor(.white).cornerRadius(10) }
+                .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    tap(); addCustom(message)
+                } label: { Label("Enregistrer comme raccourci", systemImage: "star") .font(.footnote) }
+                .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty || customs.count >= 8)
+                Spacer()
+                Button { tap(); client.chime(); flash("Carillon") } label: { Label("Carillon", systemImage: "bell.fill").font(.footnote) }
+            }
+            if !sent.isEmpty {
+                Label("Envoyé : \(sent)", systemImage: "checkmark.circle.fill").font(.footnote).foregroundColor(.green).lineLimit(1)
+            }
+        }
+        .padding(16).background(card).cornerRadius(16)
+    }
+
+    private func presetButton(_ title: String, _ symbol: String, _ color: Color, action: @escaping () -> Void) -> some View {
+        Button { tap(); action() } label: {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundColor(color)
+                Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading).lineLimit(2).foregroundColor(.white)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 12).frame(maxWidth: .infinity, minHeight: 48)
+            .background(Color(white: 1, opacity: 0.08)).cornerRadius(10)
+        }
+    }
+
+    private func flash(_ s: String) {
+        sent = s
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if sent == s { sent = "" } }
+    }
+    private func addCustom(_ t: String) {
+        let v = t.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
+        guard !v.isEmpty, !customs.contains(v), customs.count < 8 else { return }
+        customRaw = (customs + [v]).joined(separator: "\n")
+    }
+    private func removeCustom(_ t: String) { customRaw = customs.filter { $0 != t }.joined(separator: "\n") }
+
+    // MARK: Accès au contenu
     private var access: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Contenu de la tablette").font(.headline)
@@ -225,6 +383,7 @@ struct ControlView: View {
                         .background(Color.red.opacity(0.25)).foregroundColor(.red).cornerRadius(10)
                 }
             }
+            Text("Bloquer met la lecture en pause et masque le contenu de la tablette.").font(.caption).foregroundColor(.secondary)
         }
         .padding(16).background(card).cornerRadius(16)
     }

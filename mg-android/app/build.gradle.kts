@@ -11,8 +11,8 @@ android {
         applicationId = "fr.mgdiv.divertissement"
         minSdk = 24
         targetSdk = 30   // Android 11
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
 
         // >>> ADRESSE DE L'APPLICATION WEB <<<
         // Par défaut : l'application hébergée sur GitHub Pages (mise à jour automatique).

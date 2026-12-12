@@ -25,6 +25,15 @@ struct PlayerState: Equatable {
     var known = false
 }
 
+/// Informations publiées par la tablette (message "state").
+struct TabletInfo: Equatable {
+    var battery: Int? = nil
+    var charging: Bool? = nil
+    var volume: Int? = nil
+    var media = ""
+    var locked: Bool? = nil
+}
+
 enum LinkState: Equatable {
     case idle
     case connecting
@@ -42,6 +51,7 @@ final class SyncClient: ObservableObject {
     @Published private(set) var link: LinkState = .idle
     @Published private(set) var devices: [Device] = []
     @Published private(set) var player = PlayerState()
+    @Published private(set) var tablet = TabletInfo()
     /// Retour de la dernière commande (vide si tout va bien).
     @Published private(set) var feedback = ""
     @Published private(set) var journal: [String] = []
@@ -95,6 +105,8 @@ final class SyncClient: ObservableObject {
         close()
         devices = []
         hasSession = false
+        tablet = TabletInfo()
+        player = PlayerState()
         link = .idle
     }
 
@@ -272,6 +284,13 @@ final class SyncClient: ObservableObject {
             durationMs: o["durationMs"] as? Int,
             known: true
         )
+        tablet = TabletInfo(
+            battery: o["battery"] as? Int,
+            charging: o["charging"] as? Bool,
+            volume: o["volume"] as? Int,
+            media: (o["media"] as? String) ?? "",
+            locked: o["locked"] as? Bool
+        )
     }
 
     // MARK: Commandes
@@ -287,6 +306,17 @@ final class SyncClient: ObservableObject {
         send(["type": "playback", "action": "seek", "positionMs": v])
     }
     func skip(seconds: Int) { seek(ms: player.positionMs + seconds * 1000) }
+
+    func next() { send(["type": "playback", "action": "next"]) }
+    func previous() { send(["type": "playback", "action": "prev"]) }
+    func chime() { send(["type": "alert", "kind": "chime"]) }
+
+    /// Volume système de la tablette, 0 à 100.
+    func setVolume(_ v: Int) {
+        let c = max(0, min(100, v))
+        tablet.volume = c
+        send(["type": "volume", "value": c])
+    }
 
     func announce(_ text: String) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
