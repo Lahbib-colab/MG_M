@@ -4,6 +4,10 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -72,7 +76,7 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
             allowContentAccess = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             cacheMode = WebSettings.LOAD_DEFAULT
         }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -128,6 +132,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         if (savedInstanceState == null) web.loadUrl(BuildConfig.START_URL) else web.restoreState(savedInstanceState)
+
+        // Démarre le serveur de synchronisation en arrière-plan (Termux invisible) si l'accès a déjà été accordé.
+        Handler(Looper.getMainLooper()).postDelayed({ if (termuxPerm()) startTermuxServer() }, 600)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -138,6 +145,32 @@ class MainActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) immersive()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 77 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) startTermuxServer()
+    }
+
+    private val termuxPermission = "com.termux.permission.RUN_COMMAND"
+    private fun termuxInstalled(): Boolean = try { packageManager.getPackageInfo("com.termux", 0); true } catch (_: Exception) { false }
+    private fun termuxPerm(): Boolean = checkSelfPermission(termuxPermission) == PackageManager.PERMISSION_GRANTED
+
+    /** Lance ~/mg-sync-server/start-termux.sh dans Termux, en arrière-plan (sans ouvrir Termux). Sans danger si le serveur tourne déjà. */
+    private fun startTermuxServer(): String {
+        if (!termuxInstalled()) return "no-termux"
+        if (!termuxPerm()) return "no-permission"
+        return try {
+            val i = Intent()
+            i.setClassName("com.termux", "com.termux.app.RunCommandService")
+            i.action = "com.termux.RUN_COMMAND"
+            i.putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/sh")
+            i.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; cd \"\$HOME/mg-sync-server\" && mkdir -p data && (nohup ./start-termux.sh >> data/serveur.log 2>&1 &)"))
+            i.putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+            i.putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+            "ok"
+        } catch (e: Exception) { "error:" + (e.message ?: e.javaClass.simpleName) }
     }
 
     override fun onPause() { super.onPause(); web.onPause() }
@@ -152,7 +185,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "1"
+        fun version(): String = "2"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
@@ -180,6 +213,20 @@ class MainActivity : AppCompatActivity() {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return try { startActivity(i); true } catch (_: Exception) { false }
         }
+
+        @JavascriptInterface
+        fun termuxInstalled(): Boolean = this@MainActivity.termuxInstalled()
+
+        @JavascriptInterface
+        fun termuxPermission(): Boolean = this@MainActivity.termuxPerm()
+
+        /** Demande l'autorisation Android de piloter Termux (fenêtre système). */
+        @JavascriptInterface
+        fun askTermuxPermission() { runOnUiThread { requestPermissions(arrayOf(termuxPermission), 77) } }
+
+        /** Démarre le serveur en arrière-plan : "ok", "no-termux", "no-permission" ou "error:...". */
+        @JavascriptInterface
+        fun startServer(): String = startTermuxServer()
 
         /** Ouvre les réglages Android (Wi-Fi, Bluetooth, etc.). */
         @JavascriptInterface

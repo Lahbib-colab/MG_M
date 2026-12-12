@@ -530,6 +530,7 @@
     const mine = D.onlyHere.slice(0, 4).map(x => `<div class="mgs-li"><span>${E(x.name.replace(/\.[^.]+$/, ""))}</span><button class="btn ghost" data-sy="offer:${x.fp}" style="padding:.4em .9em;font-size:14px">Envoyer</button></div>`).join("");
     const I = k => (typeof ICON !== "undefined" && ICON[k]) || "";
     return `<h3>Synchronisation des tablettes</h3>
+      ${quickHTML(Ic("cpu"))}
       ${row(dot(st.col), E(st.txt), E(st.sub), S.mode === "synced" ? `<span class="mgs-chip"><i class="mgs-dot mgs-bl" style="width:9px;height:9px"></i>Mode synchronisé</span>` : "")}
       <div class="srow"><span class="si">${SIc("screen")}</span><div class="sl"><b>Cette tablette</b><small>${m ? roleTxt(C.id) : "—"}</small><input class="mgs-in" id="mgs-name" maxlength="30" value="${E(myName())}" aria-label="Nom de cette tablette" style="margin-top:6px"></div></div>
       ${row("", "Autre tablette", p ? (p.online ? roleTxt(p.id) + " · " + (p.follow ? "suit la session" : "détachée") : "Hors ligne") : "Pas encore appairée", `<b>${p ? E(p.name) : "—"}</b>`)}
@@ -599,6 +600,46 @@
     catch { SRV.st = "down"; }
     clearTimeout(to); SRV.busy = false; SRV.t = Date.now(); render();
   }
+  /* ---- Connexion rapide : un seul bouton. Démarre le serveur (APK : en arrière-plan via Termux, sans l'afficher), appaire cette tablette, affiche le QR de l'iPhone. ---- */
+  const NATIVE = () => (window.MGNative && typeof window.MGNative.startServer === "function") ? window.MGNative : null;
+  const Q = { msg: "", busy: false };
+  function quickHTML(ico) {
+    const up = SRV.st === "up", on = S.status === "online";
+    const line = Q.msg || (on ? (isMaster() ? "Cette tablette est la tablette maître. Prête pour la télécommande iPhone." : "Connectée au serveur.") : up ? "Serveur prêt." : "Touchez le bouton : le serveur, l’appairage et le QR se préparent tout seuls.");
+    return `<div class="srow"><span class="si">${ico}</span><div class="sl"><b>Contrôler avec l’iPhone</b><small id="mgs-q-s">${E(line)}</small></div></div>
+      <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn" data-sy="srv-quick"${Q.busy ? " disabled" : ""}>${Q.busy ? "Préparation…" : "Connecter l’iPhone (QR)"}</button></div>`;
+  }
+  async function localUp() {
+    const j = await fetchJ("http://localhost:8080/healthz", 1200).catch(() => null); if (j && j.mgsync) return "http://localhost:8080";
+    const b = srvBase(); if (b) { const k = await fetchJ(b + "/healthz", 1500).catch(() => null); if (k && k.mgsync) return b; }
+    return null;
+  }
+  async function quick() {
+    if (Q.busy) return; Q.busy = true; render();
+    const say = t => { Q.msg = t; const e = document.getElementById("mgs-q-s"); if (e) e.textContent = t; };
+    try {
+      let base = await localUp();
+      if (!base) {
+        const N = NATIVE();
+        if (!N) return say("Le serveur n’est pas démarré. Il démarre tout seul avec la tablette (Termux:Boot) ou depuis l’application Android MG.");
+        if (!N.termuxInstalled()) return say("Termux n’est pas installé. Installez-le puis lancez une seule fois la commande d’installation (bouton « Copier la commande »).");
+        if (!N.termuxPermission()) { say("Autorisez l’accès à Termux dans la fenêtre Android, puis retouchez le bouton."); N.askTermuxPermission(); return; }
+        say("Démarrage du serveur…"); const r = String(N.startServer());
+        if (r !== "ok") return say("Démarrage impossible (" + r + "). Lancez une fois la commande d’installation dans Termux (bouton « Copier la commande »).");
+        for (let i = 1; i <= 30 && !base; i++) { say("Démarrage du serveur… " + i + " s"); await sleep(1000); base = await localUp(); }
+        if (!base) return say("Le serveur ne répond pas. Ouvrez Termux une fois et lancez la commande d’installation (bouton « Copier la commande »).");
+      }
+      say("Serveur prêt. Appairage de cette tablette…");
+      if (S.status !== "online") {
+        await autoFind();
+        for (let i = 0; i < 12 && S.status !== "online"; i++) await sleep(1000);
+        if (S.status !== "online" && C.url && C.token) { connect(); for (let i = 0; i < 8 && S.status !== "online"; i++) await sleep(1000); }
+      }
+      if (S.status !== "online") return say("Cette tablette n’a pas pu se connecter au serveur. Mettez le serveur à jour (bouton « Copier la commande ») puis réessayez.");
+      say(isMaster() ? "Prêt : cette tablette est la tablette maître." : "Prêt.");
+      srvAct("srv-iphone");
+    } finally { Q.busy = false; render(); }
+  }
   function srvHTML() {
     const up = SRV.st === "up", dn = SRV.st === "down", col = up ? "#34d399" : dn ? "#f87171" : "#9aa3b2";
     const txt = up ? "Serveur local en marche" : dn ? "Serveur injoignable" : (srvBase() ? "Vérification…" : "Adresse du serveur non renseignée");
@@ -607,6 +648,7 @@
       <div class="mgs-act" style="border-top:0;padding-top:0"><button class="btn ghost" data-sy="srv-open">Ouvrir Termux</button><button class="btn ghost" data-sy="srv-copy">Copier la commande</button><button class="btn ghost" data-sy="srv-check">Vérifier</button></div>`;
   }
   async function srvAct(k) {
+    if (k === "srv-quick") return quick();
     if (k === "srv-iphone" || k === "srv-tablette") {
       const T = k === "srv-tablette";
       const b = srvBase(); if (!b) return toast("Renseignez d’abord l’adresse du serveur");
@@ -731,7 +773,7 @@
   window.addEventListener("online", () => { if (S.want && !S.ws) { S.tries = 0; connect(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S.want && !S.ws) { S.tries = 0; connect(); } });
   setTimeout(() => { if (C.auto && C.url && C.token) connect(); }, 1500);
-  setTimeout(() => { if (/[#&]c=\d{6}/.test(location.hash || "")) hashPair(); else autoFind(); }, 2200);
+  setTimeout(() => { if (/[#&]c=\d{6}/.test(location.hash || "")) hashPair(); else autoFind(); setTimeout(autoFind, 9000); }, 2200);
   setInterval(() => { if (S.status === "online") publishLib().catch(() => { }); }, 15000);
 
   /* ---------------------------------------------------------------- interface de test / diagnostic */

@@ -9,6 +9,10 @@ if [ "$1" = "--retirer" ]; then
   rm -f "$SC/MG-Serveur" "$BOOT/mg-serveur.sh"; echo "Raccourci et démarrage automatique retirés."; exit 0
 fi
 mkdir -p "$SC" "$BOOT" || exit 1
+# Autorise l'application Android MG à démarrer le serveur en arrière-plan (sans ouvrir Termux).
+mkdir -p "$HOME/.termux"; touch "$HOME/.termux/termux.properties"
+grep -q '^ *allow-external-apps *= *true' "$HOME/.termux/termux.properties" || { sed -i '/^ *#\? *allow-external-apps/d' "$HOME/.termux/termux.properties" 2>/dev/null; echo "allow-external-apps = true" >> "$HOME/.termux/termux.properties"; }
+command -v termux-reload-settings >/dev/null 2>&1 && termux-reload-settings
 cat > "$SC/MG-Serveur" <<EOT
 #!/bin/sh
 exec "$DIR/start-termux.sh"
@@ -25,6 +29,7 @@ chmod +x "$SC/MG-Serveur" "$BOOT/mg-serveur.sh" "$DIR"/*.sh
 cat <<EOT
 
 Installé.
+ • L'application Android MG peut maintenant démarrer le serveur seule (autorisation Termux demandée une fois dans l'application).
  • Widget : ajoutez le widget « Termux:Widget » à l'écran d'accueil, puis touchez « MG-Serveur » -> le serveur démarre (1 touche).
  • Démarrage automatique : installez « Termux:Boot » et OUVREZ-LE une fois ; le serveur démarrera seul 20 s après l'allumage.
    (Désactivez l'optimisation de batterie pour Termux dans les réglages Android.)
