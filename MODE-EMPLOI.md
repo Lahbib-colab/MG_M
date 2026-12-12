@@ -49,3 +49,5 @@ Films → **Ajouter** → **Depuis un lien**, puis collez l'adresse de la liste.
 - **Listes liées** : si la liste renvoie vers d'autres listes (.m3u, get.php), elles sont lues aussi (2 niveaux, 25 listes au plus).
 - **Jaquettes** : l'image de la liste est utilisée en premier. Pour les films sans image, l'application cherche une affiche sur Wikipédia (case à décocher dans la fenêtre). Le résultat n'est gardé que si le titre de l'article correspond.
 - **Adresses qui refusent la page** (erreur « CORS ») : avec l'APK 1.7 ou plus récent, la tablette télécharge elle-même la liste (redirections http/https suivies, 24 Mo maximum). Avec Chrome seul, l'ancien comportement reste (relais ou serveur MG).
+
+**Page d'accueil d'un site (catalogue)** : si vous collez l'adresse d'une page d'accueil (sans flux vidéo mais avec des fiches affiche + titre), l'application liste les fiches. À l'ajout, la page de chaque fiche est lue pour trouver sa vidéo (lecteur intégré compris) ; les fiches sans vidéo sont ignorées. Si le titre n'est pas trouvé, saisissez-le : l'affiche est alors cherchée d'après ce titre.

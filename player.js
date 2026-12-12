@@ -303,7 +303,8 @@
     const mc = n => { const e = doc.querySelector(n); return e ? e.getAttribute("content") || e.getAttribute("href") || "" : ""; };
     const site = mc('meta[property="og:site_name"]') || mc('meta[name="application-name"]'), host = hostOf(pageUrl);
     const titles = [], imgs = [];
-    const addT = v => { const c = pageTitle(v, site, host); if (c && !weakTitle(c) && !(site && c.toLowerCase() === String(site).toLowerCase()) && !titles.includes(c)) titles.push(c); };
+    const hostWords = host.toLowerCase().split(".").filter(w => w.length > 2);
+    const addT = v => { const c = pageTitle(v, site, host); if (c && !weakTitle(c) && !hostWords.includes(c.toLowerCase()) && !(site && c.toLowerCase() === String(site).toLowerCase()) && !titles.includes(c)) titles.push(c); };
     const addI = v => { v = v && !/^data:/i.test(v) ? absUrl(v, base) : ""; if (v && !genericImg(v) && !imgs.includes(v)) imgs.push(v); };
     addT(mc('meta[property="og:title"]')); addI(mc('meta[property="og:image"]')); addI(mc('meta[property="og:image:url"]'));
     for (const sc of doc.querySelectorAll('script[type="application/ld+json"]')) {
@@ -367,7 +368,7 @@
     items = finalize(items, url);
     const note = items.length ? "" : "Aucun lien .m3u8 dans le code de cette page.";
     const mi = t.search(/m3u8/i), snip = mi < 0 ? "" : t.slice(Math.max(0, mi - 350), mi + 250).replace(/\s+/g, " ");
-    return { kind: "html", items, frames, pageTitle, note, meta, cand, snip, size: t.length };
+    return { kind: "html", items, frames, pageTitle, note, meta, cand, snip, size: t.length, pageUrl: url };
   }
   MGP.extract = extract;
   MGP.finalize = items => finalize(items, "");
@@ -444,6 +445,48 @@
     if (!b || b.size < 120) throw new Error("image vide");
     if (!/^image\//i.test(b.type || "")) { const h = new Uint8Array(await b.slice(0, 12).arrayBuffer()), s = String.fromCharCode(...h); if (!(/^(\x89PNG|\xFF\xD8\xFF|GIF8|RIFF)/.test(s) || /<svg/i.test(await b.slice(0, 300).text()))) throw new Error("ce n'est pas une image"); }
     return r;
+  };
+
+  /* ============================================================ page d'accueil / catalogue d'un site
+   * Une page d'accueil ne contient pas de flux : elle contient des fiches (lien + affiche + titre). On les liste ; la page de chaque
+   * fiche n'est lue qu'au moment de l'ajout (MGP.resolvePage). */
+  const NAVLINK = /(login|connexion|inscription|register|signup|contact|dmca|privacy|cgu|cgv|mentions|faq|tag\/|category|categorie|genre\/|page\/\d|\/#|facebook|twitter|telegram|discord|whatsapp|mailto:|javascript:)/i;
+  MGP.catalog = function (html, pageUrl) {
+    let doc; try { doc = new DOMParser().parseFromString(html, "text/html"); } catch { return []; }
+    const bh = doc.querySelector("base[href]"), base = bh ? (absUrl(bh.getAttribute("href"), pageUrl) || pageUrl) : pageUrl;
+    const out = [], seen = new Set(), self = String(pageUrl).split("#")[0];
+    for (const a of doc.querySelectorAll("a[href]")) {
+      const u = absUrl(a.getAttribute("href"), base); if (!isHttp(u) || u.split("#")[0] === self || seen.has(u) || NAVLINK.test(u) || /\.(jpe?g|png|gif|webp|css|js|zip|rar)(\?|$)/i.test(u)) continue;
+      const img = a.querySelector("img,[data-src],[style*=background]"); if (!img) continue;
+      let src = imgOfEl(img) || img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || img.getAttribute("src") || ""; src = absUrl(src, base);
+      if (!src || /^data:/i.test(src) || genericImg(src)) src = "";
+      const t = [a.getAttribute("title"), img.getAttribute && img.getAttribute("alt"), (a.querySelector("h1,h2,h3,h4,h5,[class*=title],[class*=name]") || {}).textContent, a.textContent].map(x => clean(x)).find(x => x && !weakTitle(x) && x.length < 140) || "";
+      if (!t || !src) continue;
+      seen.add(u); out.push({ url: "", pageUrl: u, title: t, image: src, group: "" });
+      if (out.length >= 300) break;
+    }
+    // des cartes de navigation (menu, bannières) partagent souvent la même image : une liste où tout est identique n'est pas un catalogue
+    const imgs = new Set(out.map(x => x.image)); return out.length >= 3 && imgs.size >= Math.min(3, out.length) ? out : [];
+  };
+  /* Lit la page d'une fiche : première vidéo trouvée (page puis lecteurs intégrés), avec titre et image de la page si besoin. */
+  MGP.resolvePage = async function (pageUrl) {
+    const r = await get(pageUrl, "text", { timeout: 20000 }); let x = extract(r.data, { url: r.finalUrl || pageUrl, contentType: r.ct }), meta = x.meta;
+    if (!x.items.length && x.frames && x.frames.length) for (const f of x.frames.slice(0, 3)) { try { const g = await get(f, "text", { timeout: 15000 }), y = extract(g.data, { url: g.finalUrl || f, contentType: g.ct }); if (y.items.length) { x = { items: y.items, meta: meta || y.meta }; break; } } catch { /* lecteur inaccessible */ } }
+    if (!x.items.length) return null;
+    const it = x.items[0]; if (meta) { it.auto = it.auto !== false; MGP.applyMeta([it], meta); }
+    return it;
+  };
+  /* Une seule vidéo, titre encore déduit de l'adresse (« ofbax ») : on prend le meilleur titre trouvé dans la page. */
+  MGP.applyCand = r => {
+    if (!r || !r.items || r.items.length !== 1) return;
+    const i = r.items[0]; if (!(i.auto || weakTitle(i.title))) return;
+    const hs = [...hostOf(i.url).toLowerCase().split("."), ...hostOf(r.pageUrl || "").toLowerCase().split("."), ...String((r.meta && r.meta.site) || "").toLowerCase().split(/\s+/)].filter(w => w.length > 2);
+    const ok = t => t && !weakTitle(t) && t.length < 100 && !hs.includes(t.toLowerCase()) && !/^https?:/i.test(t);
+    const order = ["og:title", "twitter:title", "h1", "h2", "itemprop", "près de la vidéo", "script", "meta title", "<title>"];
+    const rank = x => { const k = order.findIndex(o => String(x.src || "").startsWith(o)); return k < 0 ? 99 : k; };
+    const c = ((r.cand && r.cand.titles) || []).filter(x => !x.weak && ok(x.t) && rank(x) < 99).sort((a, b) => rank(a) - rank(b))[0];
+    const t = c ? pageTitle(c.t, r.meta && r.meta.site, hostOf(r.pageUrl || "")) || c.t : "";
+    if (ok(t)) { i.title = t; i.auto = false; }
   };
 
   /* ============================================================ listes imbriquées
