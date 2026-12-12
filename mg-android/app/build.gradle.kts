@@ -11,17 +11,13 @@ android {
         applicationId = "fr.mgdiv.divertissement"
         minSdk = 24
         targetSdk = 30   // Android 11
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         // >>> ADRESSE DE L'APPLICATION WEB <<<
         // Par défaut : l'application hébergée sur GitHub Pages (mise à jour automatique).
         // Pour la servir depuis la tablette : https://192.168.43.1:8443/
         buildConfigField("String", "START_URL", "\"https://lahbib-colab.github.io/MG_M/\"")
-
-        // true  : le serveur WebSocket intégré (SyncService, port 8080) démarre avec l'application, sans Termux.
-        // false : comportement précédent (serveur Node.js lancé dans Termux).
-        buildConfigField("boolean", "NATIVE_SYNC", "true")
     }
 
     buildTypes {

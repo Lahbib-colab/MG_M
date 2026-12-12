@@ -532,8 +532,8 @@
     return `<h3>Synchronisation des tablettes</h3>
       ${natInfo(), NI ? nativeHTML(Ic("cpu")) : quickHTML(Ic("cpu"))}
       ${NI ? "" : row(dot(st.col), E(st.txt), E(st.sub), S.mode === "synced" ? `<span class="mgs-chip"><i class="mgs-dot mgs-bl" style="width:9px;height:9px"></i>Mode synchronisé</span>` : "")}
-      <div class="mgs-act" style="border-top:0;padding:4px 0 0"><button class="btn ghost" data-sy="srv-adv" aria-expanded="${!!Q.adv}">${Q.adv ? "Masquer les options avancées" : "Options avancées"}</button></div>
-      ${Q.adv ? `<div class="mgs-adv">
+      ${NI ? "" : `<div class="mgs-act" style="border-top:0;padding:4px 0 0"><button class="btn ghost" data-sy="srv-adv" aria-expanded="${!!Q.adv}">${Q.adv ? "Masquer les options avancées" : "Options avancées"}</button></div>`}
+      ${Q.adv && !NI ? `<div class="mgs-adv">
       <div class="srow"><span class="si">${SIc("screen")}</span><div class="sl"><b>Cette tablette</b><small>${m ? roleTxt(C.id) : "—"}</small><input class="mgs-in" id="mgs-name" maxlength="30" value="${E(myName())}" aria-label="Nom de cette tablette" style="margin-top:6px"></div></div>
       ${row("", "Autre tablette", p ? (p.online ? roleTxt(p.id) + " · " + (p.follow ? "suit la session" : "détachée") : "Hors ligne") : "Pas encore appairée", `<b>${p ? E(p.name) : "—"}</b>`)}
       ${row("", "Qualité de connexion", S.status === "online" ? Math.round(S.rtt) + " ms · gigue " + Math.round(S.jitter) + " ms" : "", `<span class="mgs-bars">${bars}</span><span>${q.txt}</span>`)}
@@ -563,6 +563,7 @@
      2) Aucune adresse saisie : recherche du serveur sécurisé sur les adresses habituelles (certificat ca.crt requis). */
   const fetchJ = (u, ms) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms || 1500); return fetch(u, { cache: "no-store", signal: ac.signal }).then(r => r.json()).finally(() => clearTimeout(to)); };
   async function autoFind() {
+    if (NI) return;   // APK : serveur intégré (pas de Termux, pas de recherche de serveur)
     if (autoFind.busy) return; autoFind.busy = true;
     try {
       const LOCAL = "ws://localhost:8080/sync";
@@ -618,7 +619,7 @@
   function nativeHTML(ico) {
     const n = NI, up = !!n.running, addr = n.ip ? n.ip + ":" + n.port : "";
     const sub = up ? (addr ? "Dans MG Remote, saisissez l’adresse et le code ci-dessous." : "Aucun réseau détecté : activez le Wi-Fi ou le point d’accès de la tablette.")
-      : n.error ? "Port " + n.port + " indisponible (" + n.error + "). Si Termux tourne encore, arrêtez-le : pkill -f sync-server.js" : "Démarrage du serveur…";
+      : n.error ? "Port " + n.port + " indisponible (" + n.error + "). Un ancien serveur occupe peut-être ce port : redémarrez la tablette, puis touchez « Redémarrer le serveur »." : "Démarrage du serveur…";
     const col = up && addr ? "#34d399" : up ? "#fbbf24" : "#f87171";
     const who = (n.clients || []).filter(c => !c.local || c.role !== "tablet1").map(c => c.role === "remote" ? "iPhone « " + E(c.name || "") + " »" : c.role === "tablet2" ? "Tablette 2" : E(c.name || c.role));
     const big = "font:600 26px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.06em";

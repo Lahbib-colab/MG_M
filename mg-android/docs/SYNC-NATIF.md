@@ -1,7 +1,7 @@
 # Serveur de synchronisation intégré à l'APK (sans Termux)
 
 Le serveur WebSocket est dans l'APK (`SyncWebSocketServer.kt`, hébergé par `SyncService.kt`, port **8080**, toutes interfaces).
-Il démarre avec l'application (`BuildConfig.NATIVE_SYNC = true`). Une notification discrète indique `Serveur actif : IP:8080`.
+Il démarre avec l'application. Une notification discrète indique `Serveur actif : IP:8080`.
 
 > **État de validation** : écrit sans pouvoir compiler ni exécuter sur Android (pas de SDK ni d'accès à Maven dans l'environnement de rédaction).
 > La compilation est vérifiée par GitHub Actions (`apk.yml`). Le comportement réseau doit être testé sur les vraies tablettes.
@@ -61,11 +61,12 @@ send(["type": "playback", "action": "seek", "positionMs": 93000, "id": "m1"])
 
 Test rapide depuis un ordinateur du même réseau : `npx wscat -c ws://IP:8080` puis coller le `hello`.
 
-## Cohabitation avec le serveur Node/Termux
+## Plus de Termux
 
-* Les deux ne peuvent pas écouter sur 8080. Si le port est pris, le journal indique « Impossible d'ouvrir le port 8080 », le service réessaie 6 fois (toutes les 10 s) et `serverInfo().error` le signale. Arrêtez l'ancien serveur : `pkill -f sync-server.js` dans Termux, et désactivez Termux:Boot.
-* **Protocole différent** : l'application web actuelle (`sync.js`, appairage QR, télécommande PWA) parle le protocole du serveur Node. Elle ne se connecte pas à ce serveur natif. Pour la garder, mettre `NATIVE_SYNC` à `false` dans `app/build.gradle.kts`.
-* `MGNative.startServer()` et les méthodes Termux sont conservées telles quelles.
+Termux n'est plus utilisé par l'APK : la permission `RUN_COMMAND`, le lancement de scripts et les méthodes `termux*` / `startServer()` du pont ont été supprimés (pont v4). Vous pouvez désinstaller Termux.
+
+* Si un ancien serveur Node tourne encore sur 8080, le serveur intégré ne peut pas démarrer : le journal indique « Impossible d'ouvrir le port 8080 » et `serverInfo().error` le signale. Redémarrez la tablette ou arrêtez Termux.
+* **Protocole différent** : l'ancienne synchronisation QR de l'application (serveur Node, appairage entre tablettes) n'est pas utilisée dans l'APK ; la carte Synchronisation affiche à la place l'adresse et le code pour MG Remote.
 
 ## Points à vérifier sur les tablettes
 
