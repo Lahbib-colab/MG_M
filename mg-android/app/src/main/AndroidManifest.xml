@@ -6,6 +6,11 @@
     <!-- Démarrer le serveur MG dans Termux en arrière-plan (Termux : allow-external-apps = true, réglé par l'installateur) -->
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
 
+    <!-- Serveur de synchronisation intégré : service de premier plan + CPU éveillé écran éteint -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Android 11+ : autorise à voir et lancer les applications qui ont une icône de lanceur -->
     <queries>
         <package android:name="com.termux" />
@@ -34,5 +39,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Serveur WebSocket (port 8080), non accessible aux autres applications -->
+        <service
+            android:name=".SyncService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
