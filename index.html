@@ -174,6 +174,11 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 
 .cf.video{--cw:min(26vh,40vw)}.cf.photo{--cw:min(62vh,80vw)}.cf.game{--cw:min(34vh,60vw)}
 .hrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}.hrow .card{flex:0 0 150px}
+.gchips{display:none;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;flex:none}.gchips::-webkit-scrollbar{display:none}.gchips.on{display:flex}
+.gchips button{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:14px;white-space:nowrap;color:var(--txt)}
+.gchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.gchips button small{opacity:.65;margin-left:5px}
+.gchips .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.cgrid>.gh,.list>.gh{grid-column:1/-1;font-size:clamp(16px,1.7vw,22px);font-weight:600;margin:1.6vh 0 .2vh;padding:0 2px}.gh small{opacity:.55;font-weight:400;margin-left:8px;font-size:.75em}
 .rowt{font-size:clamp(17px,1.9vw,24px);font-weight:600;margin:2.4vh 0 1.2vh}
 .banner{position:relative;min-height:clamp(180px,34vh,320px);border-radius:14px;background-size:cover;background-position:center;color:#fff;display:flex;align-items:flex-end;padding:3vh 3vw;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 .banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,18,.92),rgba(5,9,18,.15) 72%)}
@@ -969,7 +974,7 @@ body.tvfs{overflow:hidden}
 </div>
 
 <!-- Écrans -->
-<section class="view" id="v-lib"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="libTitle"></h2><span id="libExtra"></span><button class="btn" id="libAdd">+ Ajouter</button></div><div class="vb" id="libBody"></div>
+<section class="view" id="v-lib"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="libTitle"></h2><span id="libExtra"></span><button class="btn" id="libAdd">+ Ajouter</button></div><div class="gchips" id="libGenre"></div><div class="vb" id="libBody"></div>
 <div class="tvsplit" id="tvSplit"><aside class="tvside" id="tvSide"><button class="tvpl" id="tvPl" aria-label="Playlists"></button><div class="tvsh"><input class="ptxt tvq" id="tvQ" type="search" placeholder="Rechercher une chaîne…" autocomplete="off"><button class="x" id="tvCol" aria-label="Replier la liste des chaînes"></button></div><div class="tvg" id="tvGroups"></div><div id="tvList"></div></aside><div class="tvscrim" id="tvScrim"></div><section class="tvmain" id="tvMain"><div class="tvedge" id="tvEdge"></div><button class="tvtog" id="tvTog2" aria-label="Afficher la liste des chaînes"></button><div id="tvEmpty"></div></section></div>
 </section>
 <section class="view" id="v-games"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="gTitle">Jeux</h2><span id="gExtra"></span></div><div class="vb" id="gBody"></div></section>
@@ -1154,8 +1159,10 @@ async function renderLib(){
   if(!cat||!META[cat])return;const tok=++RL_TOK;
   const m=META[cat],body=$("#libBody");body.classList.remove("hascf");$("#libTitle").textContent=m.t;$("#v-lib").dataset.cat=cat;clean();
   $("#libAdd").innerHTML=ICON.plus+'<span class="bt"> Ajouter</span>';
+  const gc=$("#libGenre");gc.className="gchips";gc.innerHTML="";
   if(cat==="tv"){renderTv(m,body);return}tvLeave();
-  items=await dbAll(cat);if(tok!==RL_TOK)return;items.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));items=items.filter(vis);$("#libAdd").style.display=isKids()?"none":"";
+  items=await dbAll(cat);if(tok!==RL_TOK)return;items.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));items=items.filter(vis);
+  let genreHdr=null;if(cat==="films"&&items.length){const r=genreBar(items,gc);items=r.items;genreHdr=r.hdr}$("#libAdd").style.display=isKids()?"none":"";
   if(!items.length){$("#libExtra").innerHTML="";body.innerHTML=`<div class="empty"><div><b>${m.t}</b>${emptyMsg(m)}</div></div>`;return}
 
   const ty=m.ty,def={films:"flow",musique:"list",livres:"grid",photos:"grid"}[cat],MODES=ty==="image"?["grid","flow"]:["list","grid","flow"];
@@ -1165,13 +1172,35 @@ async function renderLib(){
     const cfg={kind:ty==="image"?"photo":ty,thumbs,title:titleOf,sub:subOf,cover:ty==="image"?photoCover:coverOf,open:ty==="image"?(it=>openPhoto(items.indexOf(it))):openItem,del:isKids()?null:it=>delItem(it.id),
     playLabel:ty==="image"?()=>"Plein écran":ty==="video"?it=>pos(it.id)>2?"▶ Reprendre":"▶ Lecture":ty==="book"?it=>kindOf(it)==="book"?(bookPct(it.id)>0?"§ Reprendre":"§ Lire"):"▶ Lecture":()=>"▶ Lecture"};
   if(ty==="audio")cfg.openFlow=it=>{openItem(it);if(cfg2("immersive"))setTimeout(()=>openNP(flowRect()),40)};
-  if(!isKids()){const kx={label:"Enfants",lab:it=>KOK.has(it.id)?"Autorisé aux enfants":"Autoriser aux enfants",icon:ICON.kid,on:it=>KOK.has(it.id),fn:toggleKid};cfg.extra=ty==="video"?[kx,{label:"Jaquette",icon:ICON.img,fn:pickJaq},{label:"Sous-titres",icon:ICON.cc,grid:false,fn:openSubs},{label:"Récupérer jaquette et titre",icon:ICON.link,only:it=>!!it.stream,fn:refreshStream}]:[kx]}
+  if(!isKids()){const kx={label:"Enfants",lab:it=>KOK.has(it.id)?"Autorisé aux enfants":"Autoriser aux enfants",icon:ICON.kid,on:it=>KOK.has(it.id),fn:toggleKid};cfg.extra=ty==="video"?[kx,{label:"Genre",icon:ICON.tabs,fn:pickGenre},{label:"Jaquette",icon:ICON.img,fn:pickJaq},{label:"Sous-titres",icon:ICON.cc,grid:false,fn:openSubs},{label:"Récupérer jaquette et titre",icon:ICON.link,only:it=>!!it.stream,fn:refreshStream}]:[kx]}
   if(mode==="list"){
     body.innerHTML=`<div class="list">${items.map((it,i)=>`<div class="item ${cur&&cur.id===it.id?"cur":""}" data-i="${i}">${listCover(it,thumbs)}<div class="nm"><span class="mq">${esc(titleOf(it))}</span><span class="sub mq">${subOf(it)}</span></div>${(cfg.del||(cfg.extra&&cfg.extra.length))?`<button class="x more" data-more="1" aria-label="Plus d’options">${ICON.dots}</button>`:""}</div>`).join("")}</div>`;
-    $$("#libBody .item").forEach(e=>e.onclick=ev=>{const it=items[+e.dataset.i];ev.target.closest("[data-more]")?openItemMenu(it,cfg):openItem(it)});fillCovers(items,thumbs,ty);return}
-  showCards(body,items,mode,cfg);
+    $$("#libBody .item").forEach(e=>e.onclick=ev=>{const it=items[+e.dataset.i];ev.target.closest("[data-more]")?openItemMenu(it,cfg):openItem(it)});fillCovers(items,thumbs,ty);if(genreHdr)genreHdr(body,".list>.item");return}
+  showCards(body,items,mode,cfg);if(genreHdr&&mode==="grid")genreHdr(body,".cgrid>.card");
   fillCovers(items,thumbs,ty)
 }
+/* Genres : filtre par puce, rangement par genre (titres de section en grille/liste), détection automatique (Wikipédia) et choix manuel. */
+const GORD=g=>{const i=MGP.GENRES.indexOf(g);return g?(i<0?99:i):100};
+function genreBar(all,box){const by=LS.get(pk("bygenre"),true),sel=LS.get(pk("genre"),""),cnt=new Map();let none=0;all.forEach(f=>{if(f.genre)cnt.set(f.genre,(cnt.get(f.genre)||0)+1);else none++});
+  const gs=[...cnt.keys()].sort((a,b)=>GORD(a)-GORD(b)||a.localeCompare(b,"fr")),chip=(k,t,n)=>`<button class="${sel===k?"on":""}" data-g="${esc(k)}">${esc(t)}${n!=null?`<small>${n}</small>`:""}</button>`;
+  const sel2=sel==="∅"||gs.includes(sel)?sel:"";if(sel2!==sel)LS.set(pk("genre"),sel2);
+  box.className="gchips on";
+  box.innerHTML=`<button class="${by?"on":""}" data-by="1">Par genre</button><i class="sep"></i>`+chip("","Tous",all.length)+gs.map(g=>chip(g,g,cnt.get(g))).join("")+(none&&gs.length?chip("∅","Sans genre",none):"")+(isKids()?"":`<i class="sep"></i><button data-det="1">${none?`✨ Détecter les genres (${none})`:"✨ Revérifier"}</button>`);
+  box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.by){LS.set(pk("bygenre"),!LS.get(pk("bygenre"),true));renderLib();return}
+    if(b.dataset.det){await detectGenres(all);return}
+    LS.set(pk("genre"),b.dataset.g);renderLib()};
+  let list=all;if(sel2==="∅")list=all.filter(f=>!f.genre);else if(sel2)list=all.filter(f=>f.genre===sel2);
+  if(by)list=list.slice().sort((a,b)=>GORD(a.genre)-GORD(b.genre)||a.name.localeCompare(b.name,"fr",{numeric:true}));
+  const hdr=by&&!sel2?(body,sl)=>{let last=null;const els=[...body.querySelectorAll(sl)],n=new Map();list.forEach(f=>n.set(f.genre||"",(n.get(f.genre||"")||0)+1));
+    els.forEach((el,i)=>{const g=(list[+el.dataset.i]||{}).genre||"";if(g!==last){last=g;const h=document.createElement("h3");h.className="gh";h.innerHTML=esc(g||"Sans genre")+`<small>${n.get(g)}</small>`;el.parentNode.insertBefore(h,el)}})}:null;
+  return{items:list,hdr}}
+async function detectGenres(all){const todo=all.filter(f=>!f.genre);if(!todo.length){toast("Tous les films ont déjà un genre");return}
+  let k=0,ok=0,done=0;const work=async()=>{while(k<todo.length){const f=todo[k++];let g="";try{const cn=MGP.cleanName(titleOf(f)||f.name);g=await MGP.genre(cn.base,cn.year,cn.season?"serie":"film")}catch{}
+      if(g){f.genre=g;await dbPut(f);ok++}done++;toast("Genres : "+done+" / "+todo.length+" · "+ok+" trouvé"+(ok>1?"s":""))}};
+  await Promise.all([work(),work(),work()]);toast(ok?ok+" genre"+(ok>1?"s":"")+" trouvé"+(ok>1?"s":"")+(ok<todo.length?" · "+(todo.length-ok)+" à choisir à la main (menu ⋯ › Genre)":""):"Aucun genre trouvé (réseau ?). Choisissez-les à la main : menu ⋯ › Genre");renderLib()}
+function pickGenre(it){modal(`<h3>Genre</h3><div class="gchips on" id="gpk" style="flex-wrap:wrap;overflow:visible">${MGP.GENRES.map(g=>`<button class="${it.genre===g?"on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("")}<button data-g="">Aucun</button></div><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
+  m.querySelector("#gpk").onclick=async e=>{const b=e.target.closest("[data-g]");if(!b)return;const rec=(await dbAll("films")).find(f=>f.id===it.id)||it;rec.genre=b.dataset.g;await dbPut(rec);closeModal();renderLib()}})}
 ICON.dots='<svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.700" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.700" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.700" fill="currentColor" stroke="none"/></svg>';
 ICON.shuf='<svg class="ico" viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.800 0 3-1.200 4-2.800M13.500 8.800C14.500 7.800 15.700 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
 ICON.clock='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg>';
@@ -1199,7 +1228,7 @@ const bindToggle=(el,key,fn)=>el.querySelectorAll(".vm").forEach(b=>b.onclick=()
 const META_CACHE=new Map(),TH=new Map();
 const titleOf=it=>{const m=META_CACHE.get(it.id);return m&&m.title?m.title:it.name.replace(/\.[^.]+$/,"").replace(/^Démo – /,"")};
 const szOf=it=>it.blob?sizeOf(it.blob.size):"Flux en ligne"+(it.url?" · "+MGP.hostOf(it.url):"");
-const subOf=it=>{const m=META_CACHE.get(it.id);if(kindOf(it)==="book"){const p=bookPct(it.id);return(m&&m.artist?esc(m.artist)+" · ":"")+(p>=98?"Terminé":p>0?p+" %":szOf(it))}return(m&&m.artist?esc(m.artist)+" · ":"")+szOf(it)+(pos(it.id)>2&&it.cat!=="musique"&&it.cat!=="photos"?" · reprise à "+fmt(pos(it.id)):"")};
+const subOf=it=>{const m=META_CACHE.get(it.id);if(it.genre&&it.cat==="films")return esc(it.genre)+" · "+szOf(it)+(pos(it.id)>2?" · reprise à "+fmt(pos(it.id)):"");if(kindOf(it)==="book"){const p=bookPct(it.id);return(m&&m.artist?esc(m.artist)+" · ":"")+(p>=98?"Terminé":p>0?p+" %":szOf(it))}return(m&&m.artist?esc(m.artist)+" · ":"")+szOf(it)+(pos(it.id)>2&&it.cat!=="musique"&&it.cat!=="photos"?" · reprise à "+fmt(pos(it.id)):"")};
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 const gradOf=h=>`background:linear-gradient(145deg,hsl(${h},62%,40%),hsl(${(h+55)%360},66%,16%))`;
 const blobUrl=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
@@ -1612,7 +1641,7 @@ async function addStreams(sel,page,withImg,st){const fails=await resolveCards(se
   const used=new Map();have.forEach(f=>{if(f.jaq)used.set(f.jaq,(used.get(f.jaq)||0)+1)});const cnt=new Map();sel.forEach(x=>{if(x.image)cnt.set(x.image,(cnt.get(x.image)||0)+1)});cnt.forEach((c,u)=>{if(c>1)used.set(u,9)});  // même image pour plusieurs films = image générique
   for(const x of sel){if(seen.has(x.url)){dup++;continue}seen.add(x.url);const nm=(x.title||MGP.titleFromUrl(x.url)||"Vidéo").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)||"Vidéo";
     if(!x.base){const cn=MGP.cleanName(nm);x.base=cn.base;x.year=x.year||cn.year;x.season=x.season||cn.season}
-    const id=await dbPut({cat:"films",name:nm+".m3u8",url:x.url,stream:true,type:"application/x-mpegURL",jaq:"",src:x.pageUrl||page||"",added:Date.now()});added.push([id,x]);n++}
+    const id=await dbPut({cat:"films",name:nm+".m3u8",url:x.url,stream:true,type:"application/x-mpegURL",jaq:"",genre:MGP.genreOf(x.group||""),src:x.pageUrl||page||"",added:Date.now()});added.push([id,x]);n++}
   if(withImg&&added.length){let k=0;const work=async()=>{while(k<added.length){const pair=added[k++],[id,x]=pair;if(st)st.textContent="Jaquettes : "+Math.min(k,added.length)+" / "+added.length;
       const c=x.pre||await pickCover(x,used);x.cover=c.url||"";if(c.url){used.set(c.url,(used.get(c.url)||0)+1);const rec=(await dbAll("films")).find(f=>f.id===id);if(rec){rec.jaq=c.url;await dbPut(rec)}}
       if(c.blob){await dbPut({id:-1000-id,cat:"thumb",tid:id,name:"j",blob:c.blob,custom:true});TH.set(id,c.blob);img++}}};await Promise.all([work(),work(),work(),work()])}
@@ -2480,7 +2509,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=71;
+const APP_VER="4.0",APP_BUILD=72;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

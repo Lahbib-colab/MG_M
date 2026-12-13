@@ -632,6 +632,43 @@
     posterCache.set(key, found); return found;
   };
 
+  /* ============================================================ genres (classement des films)
+   * genreOf(texte) : reconnaît un genre dans un libellé de groupe (« FR | Films d'action ») ou dans la première phrase d'un article
+   * (« film d'animation américain »). C'est le mot-clé qui apparaît le plus tôt qui gagne. genre(titre, année) : le cherche sur Wikipédia. */
+  MGP.GENRES = ["Action", "Aventure", "Animation", "Comédie", "Drame", "Fantastique", "Science-fiction", "Horreur", "Thriller", "Policier", "Romance", "Guerre", "Western", "Documentaire", "Famille", "Musical", "Historique", "Biopic"];
+  const GRX = [["Animation", /animation|anim[ée]|dessin anim|cartoon/], ["Documentaire", /documentaire|documentary/], ["Western", /western|spaghetti/], ["Guerre", /guerre|war film|war drama|militaire/], ["Horreur", /horreur|[ée]pouvante|horror|slasher|gore/],
+    ["Science-fiction", /science[- ]fiction|sci[- ]?fi|space opera|dystopi|anticipation/], ["Fantastique", /fantastique|fantasy|f[ée]erique|magique/], ["Thriller", /thriller|suspense|espionnage|spy|psychologique/], ["Policier", /policier|polar\b|crime|criminel|film noir|enqu[êe]te|gangster|mafia|heist|braquage/],
+    ["Biopic", /biopic|biographi|biography/], ["Musical", /musical|com[ée]die musicale|musique/], ["Romance", /romance|romantique|romantic|sentimental|amour/], ["Comédie", /com[ée]die|comedy|humoristique|com[ée]dique/],
+    ["Aventure", /aventure|adventure/], ["Action", /\baction\b|arts martiaux|martial arts|catastrophe|disaster/], ["Drame", /drame|drama\b|dramatique/], ["Famille", /famille|family|familial|jeunesse|enfant/], ["Historique", /historique|historical|p[ée]plum|costume|epic|[ée]pop[ée]e/]];
+  MGP.genreOf = function (t) {
+    t = String(t || "").toLowerCase().normalize("NFC"); if (!t) return ""; let best = "", at = 1e9;
+    for (const [g, rx] of GRX) { const m = rx.exec(t); if (m && m.index < at) { at = m.index; best = g; } }
+    return best;
+  };
+  const genreCache = new Map();
+  MGP.genre = async function (base, year, kind, o) {
+    base = String(base || "").trim(); if (base.length < 2) return "";
+    const key = normT(base) + "|" + (year || "") + "|" + (kind || ""); if (genreCache.has(key)) return genreCache.get(key);
+    const want = normT(base); let found = "";
+    outer: for (const lang of (o && o.langs || ["fr", "en"])) {
+      const qs = kind === "serie" ? [base + (lang === "fr" ? " série télévisée" : " TV series"), base] : [base + (year ? " " + year : "") + " film", base + " film"];
+      for (const q of qs) {
+        const u = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=5&prop=extracts&exintro=1&explaintext=1&exsentences=2&exlimit=5&gsrsearch=" + encodeURIComponent(q);
+        let j; try { const r = await get(u, "text", { timeout: 9000 }); j = JSON.parse(r.data); } catch { continue; }
+        const pages = Object.values((j && j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+        for (const p of pages) {
+          if (!p.extract) continue;
+          const par = (/\(([^)]*)\)\s*$/.exec(p.title) || [])[1] || "", tt = normT(p.title.replace(/\s*\([^)]*\)\s*$/, ""));
+          if (tt !== want && !(want.length >= 5 && (tt.startsWith(want + " ") || want.startsWith(tt + " ")) && Math.abs(tt.length - want.length) <= 12)) continue;
+          const py = (/(?:19|20)\d\d/.exec(par) || [])[0]; if (year && py && +py !== +year) continue;
+          if (kind !== "serie" && /s[ée]rie|tv series|television|album|jeu vid|video game/i.test(par)) continue;
+          const g = MGP.genreOf(p.extract.split(/\n/)[0].slice(0, 260)); if (g) { found = g; break outer; }
+        }
+      }
+    }
+    genreCache.set(key, found); return found;
+  };
+
   /* ============================================================ Xtream Codes (serveur + identifiant + mot de passe) */
   const XT = {};
   /* « host:port », « http://host:port/ », ou une adresse get.php / player_api.php collée en entier -> origine du serveur (avec son éventuel dossier). */

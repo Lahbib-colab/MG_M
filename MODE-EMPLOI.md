@@ -78,3 +78,9 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - Bouton **plein écran** du lecteur : vrai plein écran si disponible, sinon plein écran de secours (fonctionne dans l'APK). Retour Android ou Échap = sortie.
 - La liste des chaînes se **replie seule** après quelques secondes (6 s, 5 s en plein écran). Pour la rouvrir : poignée à gauche, balayage vers la droite depuis le bord, bouton ☰ ou touche ←. Elle ne se replie pas pendant la saisie.
 - Zapping : boutons ‹ › du lecteur, ou flèches ↑ ↓ du clavier. La chaîne en cours est repérée par un indicateur animé.
+
+## Films rangés par genre
+- Dans **Films**, une barre de puces affiche les genres (avec le nombre de films) : touchez un genre pour filtrer, « Sans genre » pour ceux à classer.
+- **Par genre** (activé par défaut) range les films par genre, avec un titre de section en grille et en liste.
+- Le genre est repris du groupe de la playlist à l'import (ex. « Films d'action »). **✨ Détecter les genres** le cherche sur Wikipédia pour les autres (nécessite Internet ; si le film n'est pas trouvé, il reste sans genre).
+- Choix manuel : menu ⋯ d'un film › **Genre**.
