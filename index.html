@@ -448,7 +448,8 @@ html[data-kids] #btnApps{display:none}
 .card>.x.on{background:var(--acc);color:#fff}.btn.ghost.sel{border-color:var(--acc);color:var(--acc2)}.item .x.on{color:var(--acc2)}
 .seg button{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
 #plim{flex-wrap:wrap}#plim .mt{flex:1 1 100%}
-html[data-kids] .tile[data-c=tv]{display:none}html[data-kids] .tiles{grid-template-columns:repeat(5,1fr)}
+html[data-kids] .tile[data-c=tv],html[data-kids] .tile[data-c=musique],html[data-kids] .tile[data-c=photos]{display:none}html[data-kids] .tiles{grid-template-columns:repeat(3,1fr)}
+html[data-kids] #btnSet{display:none}#btnUnlock{display:none}html[data-kids] #btnUnlock{display:inline-flex}
 #tmu{position:fixed;inset:0;z-index:690;background:rgba(3,6,14,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;place-items:center}#tmu.on{display:grid}
 
 /* ---------- Panneau des réglages ---------- */
@@ -898,6 +899,7 @@ html[data-eco] .overlay .vspin,html[data-motion="reduce"] .overlay .vspin{animat
       <span id="clock">--:--</span><div class="sep"></div>
       <svg class="ico" id="wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></svg>
             <button id="btnTheme" aria-label="Thème"></button>
+      <button id="btnUnlock" aria-label="Déverrouiller (adulte)" title="Déverrouiller (adulte)"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.500" r="1.200"/></svg></button>
       <button id="btnSet" aria-label="Réglages"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
@@ -1101,13 +1103,15 @@ applyVol();
 const views={films:"lib",musique:"lib",livres:"lib",photos:"lib",tv:"lib",jeux:"games",set:"set"};
 let cat=null,cur=null;
 function show(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));document.documentElement.classList.toggle("inview",!!id)}
-function open(c,push=true){if(c==="apps"&&isKids())return;cat=c;if(c==="apps"){show("v-apps");renderApps()}else if(c==="jeux"){show("v-games");renderGames()}else if(c==="set"){SET_VIEW="nav";show("v-set");renderSettings()}else{show("v-lib");renderLib()}
+/* Mode enfant : seuls Films & Séries, Jeux et Livres sont accessibles. Le reste (musique, photos, TV, applications, réglages) est réservé aux adultes. `force` : appel par la remote (iPhone d’un adulte). */
+const KIDS_OK=["films","livres","jeux"];
+function open(c,push=true,force=false){if(isKids()&&!force&&!KIDS_OK.includes(c)){toast("Réservé aux adultes");return}if(c==="apps"&&isKids()&&!force)return;cat=c;if(c==="apps"){show("v-apps");renderApps()}else if(c==="jeux"){show("v-games");renderGames()}else if(c==="set"){SET_VIEW="nav";show("v-set");renderSettings()}else{show("v-lib");renderLib()}
   if(push)pushNav({c})}
 function home(){gLeave();gameOpen=false;npHide();try{bkHide()}catch(e){}show("");cat=null;closeOv();counts();renderShelf()}
 let gameOpen=false;addEventListener("popstate",()=>{navDepth=(history.state&&history.state.d)||0;if(!goingHome&&$("#v-set").classList.contains("on")&&SET_VIEW==="page"&&phoneMQ.matches){SET_VIEW="nav";applySetView();return}if(goingHome){goingHome=false;npHide();try{bkHide()}catch(e){}closeModal();gameOpen=false;home();return}if(BK.layer){bkLayerHide();return}if(BK.open){bkClose();return}if(npOpen){closeNP();return}if($(".overlay.on"))closeOv();else if(gameOpen)renderGames();else home()});
 $$("[data-back]").forEach(b=>b.onclick=()=>history.back());
 $("#btnBack").onclick=()=>{if(cat||$(".overlay.on"))history.back();else toast("Vous êtes à l’accueil")};
-$("#btnSet").onclick=async()=>{if(cfg("pin")||isKids()){const v=await askPin("Code des réglages");if(v===null)return;if(v!==cfg("pin"))return bad("Code incorrect")}open("set")};
+$("#btnSet").onclick=async()=>{if(isKids())return toast("Réservé aux adultes");if(cfg("pin")){const v=await askPin("Code des réglages");if(v===null)return;if(v!==cfg("pin"))return bad("Code incorrect")}open("set")};
 $$(".tile").forEach(t=>t.onclick=()=>{$$(".tile").forEach(x=>x.classList.remove("sel"));t.classList.add("sel");setTimeout(()=>open(t.dataset.c),140)});
 
 /* ---------- Médiathèque ---------- */
@@ -2131,9 +2135,16 @@ const avHtml=p=>`<span class="av" style="background:${p.color}">${esc((p.name.tr
 function applyProfileUI(){const p=prof();$("#avatar").outerHTML=avHtml(p).replace('class="av"','class="av" id="avatar"');$("#whoN").textContent=p.name;if(p.kids)document.documentElement.setAttribute("data-kids","1");else document.documentElement.removeAttribute("data-kids");
   const v=$("#vol");v.max=p.kids?70:100;if(p.kids&&vol>70){vol=70;LS.set("mg.vol",70)}applyVol();pct(v)}
 async function ensurePin(){if(cfg("pin"))return true;const a=await askPin("Créez un code adulte à 4 chiffres");if(a===null)return false;const b=await askPin("Confirmez le code");if(a!==b){bad("Les codes ne correspondent pas");return false}setCfg({pin:a});return true}
-async function switchProfile(id){if(id===PID){closeModal();return}const from=prof(),to=PROF.find(x=>x.id===id);
-  if(from.kids&&!to.kids&&cfg("pin")){const v=await askPin("Code pour quitter le mode enfant");if(v===null)return;if(v!==cfg("pin"))return bad()}
+async function switchProfile(id,verified){if(id===PID){closeModal();return}const from=prof(),to=PROF.find(x=>x.id===id);if(!from.kids)LS.set("mg.lastAdult",from.id);
+  if(from.kids&&!to.kids&&cfg("pin")&&!verified){const v=await askPin("Code pour quitter le mode enfant");if(v===null)return;if(v!==cfg("pin"))return bad()}
   aud.pause();cur=null;PID=id;saveProf();last=LS.get(pk("last"),null);closeModal();applyProfileUI();counts();renderShelf();checkTime();haptic("ok");sfx.match();toast("Profil : "+to.name)}
+/* Déverrouillage adulte : code à 4 chiffres, puis retour au dernier profil adulte. 5 erreurs : pause d’une minute. */
+let unlockFail=0,unlockUntil=0;
+$("#btnUnlock").onclick=async()=>{if(!isKids())return;if(Date.now()<unlockUntil)return bad("Trop d’essais : patientez "+Math.ceil((unlockUntil-Date.now())/1000)+" s");
+  const adult=PROF.find(x=>x.id===LS.get("mg.lastAdult",""))&&!PROF.find(x=>x.id===LS.get("mg.lastAdult","")).kids?PROF.find(x=>x.id===LS.get("mg.lastAdult","")):PROF.find(x=>!x.kids);
+  if(!adult)return toast("Aucun profil adulte : créez-en un dans Réglages");
+  if(cfg("pin")){const v=await askPin("Code adulte pour déverrouiller");if(v===null)return;if(v!==cfg("pin")){if(++unlockFail>=5){unlockFail=0;unlockUntil=Date.now()+60000}return bad("Code incorrect")}}
+  unlockFail=0;switchProfile(adult.id,true)};
 $("#who").onclick=()=>modal(`<h3>Qui regarde ?</h3><p class="msub">Chaque passager garde ses reprises et ses modes d’affichage.</p>${PROF.map(x=>`<div class="mrow ${x.id===PID?"on":""}" data-pid="${x.id}">${avHtml(x)}<span class="mt"><b>${esc(x.name)}</b><small>${x.kids?"Mode enfant"+(x.limit?" · "+x.limit+" min par jour":""):"Accès complet"}</small></span><span class="rd"></span></div>`).join("")}<div class="mact">${isKids()?"":'<button class="btn ghost" data-manage>Gérer les profils</button>'}<button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const prev=m.parentElement.onclick;m.parentElement.onclick=e=>{prev(e);const r=e.target.closest("[data-pid]");if(r)switchProfile(r.dataset.pid);else if(e.target.closest("[data-manage]")){closeModal();open("set")}}});
 function openProfEditor(id){const nw=!id,p=nw?{id:"p"+Date.now().toString(36).slice(-4),name:"",color:PCOL[PROF.length%PCOL.length],kids:false,limit:0}:{...PROF.find(x=>x.id===id)};
@@ -2173,7 +2184,7 @@ function openHub(){const kids=isKids(),M=window.MGSync,online=!!(M&&M.state.stat
     kids?"":hubTile("sync",SI.pl,"Synchronisation",M?(online?(synced?"Mode synchronisé":"Mode indépendant"):"Non connectée"):"Indisponible",synced),
     hubTile("sleep",SI.hist,"Veille",$("#slS").textContent,slEnd>0),
     hubTile("trip",ICON.clock,"Chronomètre",$("#tripT").textContent,false),
-    hubTile("shuf",ICON.shuf,"Aléatoire","Musique",false),
+    kids?"":hubTile("shuf",ICON.shuf,"Aléatoire","Musique",false),
     hubTile("eco",ICON.cpu,"Économie",document.documentElement.hasAttribute("data-eco")?"Activée":"Désactivée",document.documentElement.hasAttribute("data-eco")),
     hubTile("bg",SI.img,"Arrière-plan",BGN[cfg("bg")]||"Nuit MG",false),
     hubTile("theme",SI.theme,"Thème",{dark:"Sombre",light:"Clair",auto:"Auto"}[themeMode],false),
@@ -2421,7 +2432,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=69;
+const APP_VER="4.0",APP_BUILD=70;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

@@ -68,3 +68,8 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - **Seul** : l'ordinateur choisit un personnage mystère, vous posez des questions, les personnages écartés se grisent (touchez-en un pour le remettre), puis vous devinez. Le nombre de questions est gardé comme record.
 - **Contre l'ordinateur** (3 niveaux) : chacun choisit un personnage secret ; à tour de rôle on pose une question ou on devine. Quand l'ordinateur demande, vous répondez Oui ou Non (une mauvaise réponse est refusée). Deviner faux fait perdre.
 - **Autre tablette** : même partie en direct via la synchronisation ; la réponse à chaque question est donnée automatiquement et honnêtement.
+
+## Mode enfant
+- Un profil enfant n'a accès qu'à **Films, Livres et Jeux**. Chaînes TV, Musique, Photos, Applications et **Réglages** sont masqués/bloqués.
+- Pour revenir en mode adulte : bouton cadenas en haut → code PIN adulte (5 erreurs = blocage 60 s).
+- Le remote iPhone (adulte) peut toujours naviguer partout.

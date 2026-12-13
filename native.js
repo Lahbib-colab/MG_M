@@ -117,7 +117,7 @@
     async nav(m) {
       const to = String(m.to || "");
       if (to === "home") { const b = document.getElementById("btnHome"); if (b) b.click(); return; }
-      if (["films", "musique", "livres", "photos", "jeux", "tv", "apps"].includes(to) && typeof window.open === "function") window.open(to);
+      if (["films", "musique", "livres", "photos", "jeux", "tv", "apps"].includes(to) && typeof window.open === "function") window.open(to, true, true);
     },
 
     /* ── lecture ── */
