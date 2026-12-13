@@ -55,3 +55,9 @@ Films → **Ajouter** → **Depuis un lien**, puis collez l'adresse de la liste.
 **Analyse complète d'un site** : collez l'adresse d'un site (page d'accueil ou de catalogue). L'application lit la page, suit les pages suivantes (4 au maximum), ouvre chaque fiche (120 au maximum) et en tire le flux m3u8, y compris dans un lecteur intégré. Le titre et l'affiche sont ceux de la fiche, nettoyés. Seules les fiches où un flux a été trouvé sont proposées ; les autres sont comptées à part. L'analyse peut durer une à deux minutes sur un gros catalogue.
 
 **Remonter jusqu'au serveur de la vidéo** : à partir d'une page, l'application suit les lecteurs intégrés (jusqu'à 3 niveaux, 8 pages), lit les lecteurs dont l'adresse du flux est cachée (JavaScript « packé », base64) et indique le serveur trouvé. Le titre et l'affiche sont pris sur la page d'origine, puis sur le lecteur. Avec l'APK 1.8, chaque niveau est demandé avec la page précédente comme référent, ce qu'exigent beaucoup de serveurs vidéo.
+
+## Ajouter des films depuis l'iPhone
+
+Dans MG Remote, carte « Menu de la tablette » → **Ajouter des films par lien**. Collez un ou plusieurs liens (un par ligne : page de film, site, liste M3U, flux m3u8), puis **Envoyer à la tablette**. La tablette analyse les liens elle-même (serveur vidéo, titre propre, jaquette), les ajoute à Films & Séries et renvoie un bilan à l'iPhone. Les films sont ensuite dans la liste « Films » de la remote, prêts à lancer. Il faut que la tablette soit allumée, connectée et que le contenu ne soit pas bloqué. 20 liens au maximum par envoi. Page de la tablette en build 68 ou plus ; l'application iPhone (IPA) est à réinstaller pour voir ce nouvel écran.
+
+Plusieurs liens se collent aussi directement sur la tablette : Films → Ajouter → Depuis un lien, un lien par ligne.

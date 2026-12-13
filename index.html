@@ -1515,6 +1515,27 @@ async function imgLooksEmpty(blob){try{const bm=await createImageBitmap(blob),w=
   for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];m+=l;q+=l*l;if(l>70)br++}m/=n;const sd=Math.sqrt(Math.max(0,q/n-m*m));return(m<16&&br/n<.06)||sd<6}catch{return false}}
 /* Choisit la jaquette d'une vidéo : essaie l'image trouvée puis les images de secours. Écarte celles que d'autres films utilisent déjà (image par défaut du lecteur)
    et celles qui sont vides. Retourne { url, blob } : blob = image téléchargée (lisible hors connexion), url seule = image gardée en ligne, rien = aucune. */
+/* Analyse d'un lien (page, lecteur intégré, liste M3U…) sans interface : renvoie {items, kind}. Sert à l'import de plusieurs liens et à la remote iPhone. */
+async function pipeLink(u){const r0=await MGP.fetchText(u),fu=r0.finalUrl||u;let r=MGP.extract(r0.data,{url:fu,contentType:r0.ct});
+  if(!r.items.length&&r.kind==="html"&&((r.frames&&r.frames.length)||/eval\(function\(p,a,c,k|atob\(/.test(r0.data))){const d=await MGP.deep(r,fu);if(d.items.length){r.items=d.items;r.meta=d.meta||r.meta;r.cand=d.cand||r.cand}}
+  MGP.applyMeta(r.items,r.meta);MGP.applyCand(r);
+  if(r.kind==="list"&&r.items.some(x=>MGP.looksLikeList(x.url))){try{r.items=MGP.finalize((await MGP.expand(r.items,{root:fu})).items)}catch{/* garde la liste d'origine */}}
+  if(r.kind==="list"||r.kind==="json"||r.kind==="html")MGP.nameItems(r.items);
+  r.items.forEach(x=>{if(!x.pageUrl&&r.kind==="html")x.pageUrl=fu});
+  return r}
+/* Plusieurs liens d'un coup, sans écran : analyse, ajout à Films & Séries avec titre et jaquette, jaquettes manquantes tirées de la vidéo.
+ * Appelé par la remote iPhone (native.js). Renvoie un bilan à afficher sur le téléphone. */
+async function mgImportLinks(urls,progress){const list=[...new Set((urls||[]).map(u=>String(u).trim()).filter(u=>/^https?:\/\/\S{4,2000}$/i.test(u)))].slice(0,20),bad=[],all=[];
+  for(let k=0;k<list.length;k++){const u=list[k];if(progress)progress("Lien "+(k+1)+" / "+list.length+" : "+MGP.hostOf(u));
+    try{const r=await pipeLink(u);if(!r.items.length)bad.push(MGP.hostOf(u)+" : aucune vidéo");else all.push(...r.items)}catch{bad.push(MGP.hostOf(u)+" : page inaccessible")}}
+  const seen=new Set(),found=all.filter(x=>x.url&&!seen.has(x.url)&&seen.add(x.url));
+  const ic=new Map();found.forEach(x=>{if(x.image)ic.set(x.image,(ic.get(x.image)||0)+1)});found.forEach(x=>{if(x.image&&ic.get(x.image)>1&&found.length>1){x.alts=(x.alts||[]).filter(v=>v!==x.image);x.image=""}});
+  if(!found.length)return{n:0,dup:0,total:list.length,titles:[],bad,check:0};
+  if(progress)progress("Ajout de "+found.length+" vidéo"+(found.length>1?"s":"")+"…");
+  const check=found.filter(x=>x.auto||!x.title).length,res=await addStreams(found,"",true,null);
+  try{renderLib()}catch{/* écran non affiché */}
+  const nj=res.added.filter(([,y])=>!y.cover);if(nj.length)fillStreamCovers(nj).then(n=>{if(n&&cat==="films")renderLib()}).catch(()=>{});
+  return{n:res.n,dup:res.dup,total:list.length,titles:res.added.map(([,y])=>String(y.title||MGP.titleFromUrl(y.url)).slice(0,80)).slice(0,20),bad,check}}
 async function pickCover(x,used){if(x.forced&&x.image){try{const r=await MGP.fetchBlob(x.image,{timeout:9000});return{url:x.image,blob:r.data}}catch{return{url:x.image,blob:null}}}
   const cands=[x.image,...(x.alts||[])].filter((u,i,a)=>u&&a.indexOf(u)===i&&!(used.get(u)>0));let remote="";
   for(const u of cands){try{const r=await MGP.fetchBlob(u,{timeout:9000});if(await imgLooksEmpty(r.data))continue;return{url:u,blob:r.data}}catch{if(!remote)remote=u}}
@@ -1565,7 +1586,7 @@ async function refreshStream(it){toast("Recherche de la jaquette et du titre…"
 function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=false,lastCand=null,lastDiag="";
   modal(`<h3>${tv?"Importer des chaînes depuis un lien":"Extraire depuis un lien"}</h3>
     <p class="msub">${tv?"Adresse d\u2019une liste M3U ou d\u2019une page web":"Adresse d\u2019une page web, d\u2019une liste M3U ou d\u2019un fichier .m3u8"} : l\u2019application en extrait ${tv?"les chaînes et leurs logos":"les vidéos et leurs jaquettes"}.</p>
-    <input class="ptxt" id="liU" type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…" value="${esc(LS.get("mg.li.url",""))}" style="width:100%">
+    <textarea class="ptxt" id="liU" rows="2" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://…  (un ou plusieurs liens, un par ligne)" style="width:100%;resize:vertical">${esc(LS.get("mg.li.url",""))}</textarea>
     <details class="liadv"><summary>Si le site refuse l\u2019accès</summary>
       <p class="msub">Le navigateur bloque parfois la lecture d\u2019une page d\u2019un autre site. Vous pouvez coller son code source (ou le contenu de la liste), ouvrir un fichier enregistré, ou utiliser un relais.</p>
       <textarea class="ptxt" id="liT" rows="4" placeholder="Code source de la page, contenu .m3u / .m3u8 ou JSON" style="width:100%"></textarea>
@@ -1592,6 +1613,17 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
   const show=()=>{stage="res";res.innerHTML=`<div class="lihead"><label><input type="checkbox" id="liAll" checked> Tout sélectionner</label><span>${plural(found.length,tv?"chaîne trouvée":"vidéo trouvée",tv?"chaînes trouvées":"vidéos trouvées")}</span></div>`+found.map((x,i)=>`<div class="lir${sq}"><input type="checkbox" data-k="${i}" checked><span class="lith">${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<i>${tv?ICON.tv:ICON.video}</i>`}</span><span class="lit"><input class="ptxt" data-t="${i}" value="${esc(x.auto?"":x.title)}" placeholder="Titre du film (à saisir)"><small>${x.auto?"<b style=\"color:#fbbf24\">Titre à vérifier</b> · ":""}${esc((x.group?x.group+" · ":"")+hostOf(x.url))}</small></span>${lastCand&&!tv?`<button class="x pkb" data-pick="${i}" aria-label="Choisir le titre et la jaquette parmi ceux de la page">${ICON.dots}</button>`:""}<div class="pk" data-pk="${i}" hidden></div></div>`).join("");cnt();res.scrollTop=0;refine().catch(()=>{})};
   const err=e=>{const r=e.reasons||[];st.innerHTML=`<b style="color:#f87171">${esc(e.message||"Échec")}</b>`+(r.length?`<br><small>${esc(r.join(" · "))}</small><br>Essayez de coller le code source dans « Si le site refuse l\u2019accès », ou appairez la tablette au serveur MG.`:"")};
   const analyze=async()=>{if(busy)return;busy=true;go.disabled=true;res.innerHTML="";found=[];stage="in";const url=m.querySelector("#liU").value.trim(),txt=m.querySelector("#liT").value.trim();setCfg({proxyTpl:m.querySelector("#liP").value.trim()});
+    const urls=[...new Set(url.split(/[\s,;]+/).filter(u=>/^https?:\/\//i.test(u)))];
+    if(!txt&&urls.length>1){try{LS.set("mg.li.url",url);const all=[],bad=[];let k=0;
+        for(const u of urls){k++;st.textContent="Lien "+k+" / "+urls.length+" : "+MGP.hostOf(u)+"…";
+          try{const r=await pipeLink(u);if(!r.items.length){bad.push(MGP.hostOf(u)+" : aucune vidéo");continue}all.push(...r.items)}
+          catch(e){bad.push(MGP.hostOf(u)+" : page inaccessible")}}
+        const seenU=new Set();found=all.filter(x=>!seenU.has(x.url)&&seenU.add(x.url));
+        const ic=new Map();found.forEach(x=>{if(x.image)ic.set(x.image,(ic.get(x.image)||0)+1)});found.forEach(x=>{if(x.image&&ic.get(x.image)>1&&found.length>1){x.alts=(x.alts||[]).filter(u=>u!==x.image);x.image=""}});
+        page="";lastCand=null;lastDiag="MG Divertissement · diagnostic d'extraction\n"+urls.length+" liens\n"+bad.join("\n");m.querySelector("[data-diag]").style.display="";
+        if(!found.length)st.innerHTML=`<b>Aucune vidéo trouvée dans ces ${urls.length} liens.</b><br><small>${esc(bad.join(" · "))}</small>`;
+        else{st.textContent=plural(found.length,tv?"chaîne":"vidéo",tv?"chaînes":"vidéos")+" trouvée"+(found.length>1?"s":"")+" dans "+plural(urls.length-bad.length,"lien","liens")+(bad.length?" · "+plural(bad.length,"lien sans résultat","liens sans résultat")+" ("+bad.join(" · ")+")":"")+". Vérifiez les titres, décochez ce que vous ne voulez pas.";show()}
+      }catch(e){err(e)}finally{busy=false;go.disabled=stage==="res"&&!sel().length}return}
     try{let data=txt,ct="",fin=url;
       if(!txt){if(!/^https?:\/\//i.test(url))throw new Error("Indiquez une adresse commençant par http:// ou https://");st.textContent="Récupération de la page…";const r=await MGP.fetchText(url);data=r.data;ct=r.ct;fin=r.finalUrl||url;LS.set("mg.li.url",url);if(r.via!=="direct")toast("Page récupérée via "+(r.via==="serveur"?"le serveur MG":"le relais"))}
       st.textContent="Analyse…";let r=MGP.extract(data,{url:fin,contentType:ct});
@@ -2284,7 +2316,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=67;
+const APP_VER="4.0",APP_BUILD=68;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

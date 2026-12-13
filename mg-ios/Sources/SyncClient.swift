@@ -65,6 +65,11 @@ final class SyncClient: ObservableObject {
     @Published private(set) var libTotal: [String: Int] = [:]
     /// Retour de la dernière demande de lecture ("" = rien à signaler).
     @Published private(set) var libMessage = ""
+    /// Ajout de liens (films) depuis le téléphone : texte de progression, bilan et état.
+    @Published private(set) var addBusy = false
+    @Published private(set) var addProgress = ""
+    @Published private(set) var addResult: AddResult?
+    private var addReq = ""
     @Published private(set) var libPlaying = ""
     private var libReq: [String: String] = [:]
     /// Retour de la dernière commande (vide si tout va bien).
@@ -287,6 +292,27 @@ final class SyncClient: ObservableObject {
     }
 
     private func handleLibrary(_ o: [String: Any]) {
+        switch (o["action"] as? String) ?? "" {
+        case "addProgress":
+            if let r = o["reqId"] as? String, r == addReq { addProgress = (o["text"] as? String) ?? "" }
+            return
+        case "added":
+            if let r = o["reqId"] as? String, r != addReq { return }
+            addBusy = false
+            addProgress = ""
+            addResult = AddResult(
+                ok: (o["ok"] as? Bool) ?? false,
+                added: (o["n"] as? Int) ?? 0,
+                duplicates: (o["dup"] as? Int) ?? 0,
+                total: (o["total"] as? Int) ?? 0,
+                titles: (o["titles"] as? [String]) ?? [],
+                failed: (o["bad"] as? [String]) ?? [],
+                toCheck: (o["check"] as? Int) ?? 0,
+                error: (o["error"] as? String) ?? "")
+            return
+        default:
+            break
+        }
         if (o["action"] as? String) == "played" {
             libPlaying = ""
             let ok = (o["ok"] as? Bool) ?? false
@@ -367,6 +393,38 @@ final class SyncClient: ObservableObject {
         }
     }
 
+    /// Envoie des liens (pages de films, listes M3U, flux m3u8) à la tablette : elle les analyse et les ajoute à Films & Séries.
+    func addLinks(_ text: String) {
+        guard link == .connected else { addResult = AddResult(ok: false, error: "Non connecté à la tablette."); return }
+        let urls = SyncClient.extractURLs(text)
+        guard !urls.isEmpty else { addResult = AddResult(ok: false, error: "Aucun lien http ou https dans le texte."); return }
+        seq += 1
+        let r = "a\(seq)"
+        addReq = r
+        addBusy = true
+        addResult = nil
+        addProgress = "Envoi à la tablette…"
+        sendRaw(["type": "library", "action": "addLinks", "urls": Array(urls.prefix(20)), "reqId": r, "to": "tablet1"])
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 240_000_000_000)   // l'analyse d'un site peut durer plusieurs minutes
+            guard let self = self, self.addReq == r, self.addBusy else { return }
+            self.addBusy = false
+            self.addProgress = ""
+            self.addResult = AddResult(ok: false, error: "La tablette n'a pas répondu. Mettez la page de la tablette à jour (build 68 ou plus) puis réessayez.")
+        }
+    }
+
+    /// Liens http(s) d'un texte collé : séparés par des retours à la ligne, espaces, virgules ; sans doublon, dans l'ordre.
+    static func extractURLs(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.components(separatedBy: CharacterSet(charactersIn: " \n\r\t,;<>\"'"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { ($0.hasPrefix("http://") || $0.hasPrefix("https://")) && $0.count > 8 && $0.count <= 2000 }
+            .filter { seen.insert($0).inserted }
+    }
+
+    func clearAddResult() { addResult = nil }
+
     /// Lance l'élément sur la tablette.
     func playItem(cat: String, item: LibItem) {
         guard link == .connected else { libMessage = "Non connecté à la tablette."; return }
@@ -421,4 +479,16 @@ final class SyncClient: ObservableObject {
         journal.append("\(f.string(from: Date()))  \(s)")
         if journal.count > 100 { journal.removeFirst(journal.count - 100) }
     }
+}
+
+/// Bilan d'un ajout de liens, renvoyé par la tablette.
+struct AddResult {
+    var ok: Bool
+    var added: Int = 0
+    var duplicates: Int = 0
+    var total: Int = 0
+    var titles: [String] = []
+    var failed: [String] = []
+    var toCheck: Int = 0
+    var error: String = ""
 }

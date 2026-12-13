@@ -397,6 +397,17 @@
   MGP.applyMeta = (items, meta) => {
     if (!meta || items.length !== 1) return items; const i = items[0], imgs = meta.images || (meta.image ? [meta.image] : []);
     if (meta.title && (!i.title || i.auto || weakTitle(i.title) || hostish(i.title, i.url, meta.pageUrl))) { i.title = meta.title; i.auto = false; }
+    else if (meta.title) {
+      /* Le titre trouvé près du lien vidéo peut être un texte sans rapport (« Swift Streamlined Safe » sur toutes les pages d'un site). S'il ne ressemble à aucun titre de la page
+       * alors que deux titres de la page (h1, <title>, og:title…) se confirment l'un l'autre, c'est celui de la page qui est le bon. */
+      const nz = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+      const rel = (a, b) => { a = nz(a); b = nz(b); return a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)); };
+      const pt = [...new Set([meta.title, ...(meta.titles || [])])].filter(t => t && !weakTitle(t));
+      if (!pt.some(p => rel(p, i.title))) {
+        const sc = p => pt.filter(q => q !== p && rel(p, q)).length, best = pt.map((p, k) => [p, sc(p), k]).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1] || a[2] - b[2])[0];
+        if (best) { i.titleWas = i.title; i.title = best[0]; i.auto = false; }
+      }
+    }
     if (!i.image && imgs[0]) i.image = imgs[0];
     i.alts = [...new Set([...(i.alts || []), ...imgs.filter(x => x !== i.image)])];   // autres images candidates, essayées si la première est une image par défaut
     return items;

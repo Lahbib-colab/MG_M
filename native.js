@@ -12,6 +12,7 @@
  *   volume     {"value":0..100}   (volume système de la tablette)
  *   library    {"action":"list","cat":"films|musique|tv"}  →  messages library {cat,total,offset,items[{id,title,sub}]}
  *              {"action":"play","cat","id"}               →  message library {action:"played",ok,error}
+ *              {"action":"addLinks","urls":[…]}           →  library {action:"addProgress",text} puis {action:"added",ok,n,dup,total,titles,bad,check,error}
  *   nav        {"to":"home|films|musique|livres|photos|jeux|tv|apps"}
  *   permission {"grant": true|false}          true = autoriser le contenu, false = le bloquer
  *   presence   (informatif) liste des appareils connectés
@@ -67,6 +68,25 @@
       await sleep(30);
     }
   }
+  /* Liens envoyés depuis la remote : la tablette les analyse (titre, jaquette, serveur vidéo) et les ajoute à Films & Séries, prêts à lancer. */
+  let addBusy = false;
+  async function libAddLinks(m) {
+    const out = { type: "library", action: "added", reqId: m.reqId, ok: false, n: 0, dup: 0, total: 0, titles: [], bad: [], check: 0, error: "" };
+    try {
+      if (addBusy) throw new Error("un ajout est déjà en cours sur la tablette");
+      if (typeof REMLOCK !== "undefined" && REMLOCK) throw new Error("contenu bloqué : touchez « Autoriser »");
+      if (typeof mgImportLinks !== "function") throw new Error("mettez la page de la tablette à jour (build 68 ou plus)");
+      const urls = (Array.isArray(m.urls) ? m.urls : []).map(String).slice(0, 20);
+      if (!urls.length) throw new Error("aucun lien reçu");
+      addBusy = true;
+      let last = 0;
+      const r = await mgImportLinks(urls, (t) => { const now = Date.now(); if (now - last > 700) { last = now; reply({ type: "library", action: "addProgress", reqId: m.reqId, text: String(t).slice(0, 120) }); } });
+      Object.assign(out, r, { ok: true });
+      if (!r.n && !r.dup) out.error = "aucune vidéo trouvée dans ces liens";
+    } catch (e) { out.error = String((e && e.message) || e); }
+    finally { addBusy = false; }
+    reply(out);
+  }
   async function libPlay(m) {
     const out = { type: "library", action: "played", cat: m.cat, id: m.id, reqId: m.reqId, ok: false, error: "" };
     try {
@@ -91,7 +111,7 @@
 
   const handlers = {
     /* ── bibliothèque ── */
-    async library(m) { if (m.action === "play") return libPlay(m); return libList(m); },
+    async library(m) { if (m.action === "play") return libPlay(m); if (m.action === "addLinks") return libAddLinks(m); return libList(m); },
 
     /* ── navigation dans les menus de la tablette ── */
     async nav(m) {

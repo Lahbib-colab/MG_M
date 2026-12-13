@@ -137,6 +137,7 @@ struct ControlView: View {
     @State private var message = ""
     @State private var sent = ""
     @State private var showLibrary = false
+    @State private var showAddLinks = false
 
     private var customs: [String] { customRaw.split(separator: "\n").map(String.init) }
 
@@ -164,6 +165,7 @@ struct ControlView: View {
             .padding(20)
         }
         .sheet(isPresented: $showLibrary) { LibraryView(client: client) }
+        .sheet(isPresented: $showAddLinks) { AddLinksView(client: client) }
     }
 
     // MARK: En-tête : tablettes joignables
@@ -231,6 +233,11 @@ struct ControlView: View {
                 Label("Films, musique et chaînes : choisir et lancer", systemImage: "list.and.film")
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(accent).foregroundColor(.white).cornerRadius(12).font(.callout.bold())
+            }
+            Button { tap(); showAddLinks = true } label: {
+                Label("Ajouter des films par lien", systemImage: "link.badge.plus")
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(Color(white: 1, opacity: 0.12)).foregroundColor(.white).cornerRadius(12).font(.callout.bold())
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 navButton("Accueil", "house.fill", "home")
@@ -520,5 +527,85 @@ struct LibraryView: View {
         case "tv": return "tv"
         default: return "film"
         }
+    }
+}
+
+// MARK: Ajout de liens
+/// Collez un ou plusieurs liens (page de film, site, liste M3U, flux m3u8) : la tablette les analyse, trouve le titre et la jaquette,
+/// puis les ajoute à Films & Séries, prêts à être lancés depuis la liste de la remote.
+struct AddLinksView: View {
+    @ObservedObject var client: SyncClient
+    @Environment(\.presentationMode) private var presentation
+    @State private var text = ""
+
+    private var count: Int { SyncClient.extractURLs(text).count }
+
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Un lien par ligne. La tablette cherche la vidéo, le titre et la jaquette, puis l'ajoute à Films & Séries.")
+                        .font(.footnote).foregroundColor(.secondary)
+                    TextEditor(text: $text)
+                        .frame(minHeight: 150)
+                        .padding(8)
+                        .background(Color(white: 1, opacity: 0.08)).cornerRadius(10)
+                        .autocapitalization(.none).disableAutocorrection(true)
+                    HStack {
+                        Button {
+                            if let s = UIPasteboard.general.string { text += (text.isEmpty || text.hasSuffix("\n") ? "" : "\n") + s }
+                        } label: { Label("Coller", systemImage: "doc.on.clipboard") }
+                        Spacer()
+                        Text(count == 0 ? "Aucun lien" : (count == 1 ? "1 lien" : "\(count) liens")).font(.footnote).foregroundColor(.secondary)
+                        if !text.isEmpty { Button("Effacer") { text = ""; client.clearAddResult() }.foregroundColor(.secondary) }
+                    }
+                    Button {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        client.addLinks(text)
+                    } label: {
+                        HStack {
+                            if client.addBusy { ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white)) }
+                            Text(client.addBusy ? "Analyse en cours…" : "Envoyer à la tablette").bold()
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
+                        .background(count == 0 || client.addBusy ? Color.gray.opacity(0.4) : Color.accentColor)
+                        .foregroundColor(.white).cornerRadius(12)
+                    }
+                    .disabled(count == 0 || client.addBusy)
+                    if client.addBusy && !client.addProgress.isEmpty {
+                        Text(client.addProgress).font(.footnote).foregroundColor(.secondary)
+                    }
+                    if let r = client.addResult { resultView(r) }
+                }
+                .padding(20)
+            }
+            .navigationBarTitle("Ajouter des films", displayMode: .inline)
+            .navigationBarItems(trailing: Button("Fermer") { presentation.wrappedValue.dismiss() })
+        }
+    }
+
+    @ViewBuilder private func resultView(_ r: AddResult) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !r.error.isEmpty && r.added == 0 {
+                Label(r.error, systemImage: "exclamationmark.triangle.fill").foregroundColor(.orange)
+            } else {
+                Label(r.added == 1 ? "1 film ajouté sur la tablette" : "\(r.added) films ajoutés sur la tablette", systemImage: "checkmark.circle.fill")
+                    .foregroundColor(.green).font(.headline)
+                if r.duplicates > 0 { Text("\(r.duplicates) déjà présent\(r.duplicates > 1 ? "s" : "")").font(.footnote).foregroundColor(.secondary) }
+                ForEach(Array(r.titles.enumerated()), id: \.offset) { _, t in
+                    Text("• " + t).font(.callout)
+                }
+                if r.toCheck > 0 {
+                    Text("\(r.toCheck) titre\(r.toCheck > 1 ? "s" : "") à vérifier sur la tablette (Films & Séries).").font(.footnote).foregroundColor(.orange)
+                }
+            }
+            if !r.failed.isEmpty {
+                Text("Sans résultat :").font(.footnote.bold()).padding(.top, 4)
+                ForEach(Array(r.failed.enumerated()), id: \.offset) { _, f in Text(f).font(.footnote).foregroundColor(.secondary) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(white: 1, opacity: 0.08)).cornerRadius(12)
     }
 }

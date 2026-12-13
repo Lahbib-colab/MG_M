@@ -75,3 +75,7 @@ Termux n'est plus utilisé par l'APK : la permission `RUN_COMMAND`, le lancement
 3. Tablette 2 : `new WebSocket("ws://IP:8080")` depuis la WebView https accepté (sinon : voir `MIXED_CONTENT_ALWAYS_ALLOW`).
 4. Écran éteint 10 minutes puis commande : le service est-il toujours joignable ? (économie d'énergie : désactiver l'optimisation de batterie pour MG).
 5. Retour de l'application depuis les applications récentes, puis `playback/pause`.
+
+## Ajout de liens depuis la remote (build 68)
+
+`{"type":"library","action":"addLinks","urls":["https://…"],"reqId":"a1","to":"tablet1"}` (20 liens max, http/https) → la tablette répond `{"type":"library","action":"addProgress","reqId","text"}` pendant l'analyse puis `{"type":"library","action":"added","reqId","ok","n","dup","total","titles":[…],"bad":[…],"check","error"}`. Refusé si le contenu est bloqué (`REMLOCK`) ou si un ajout est déjà en cours.
