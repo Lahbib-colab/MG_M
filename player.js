@@ -18,6 +18,8 @@
   const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
   /* Un « titre » qui n'en est pas un : libellé de qualité (HD, 720p), de serveur, de langue ou mot générique de lecteur. */
   const WEAK = /^(hd|sd|fhd|uhd|4k|2k|8k|auto|automatique|default|defaut|défaut|source|original|hls|m3u8|mp4|video|vidéo|stream|streaming|live|direct|high|low|medium|normal|main|backup|primary|secondary|server|serveur|lecteur|player|embed|play|lire|loading|chargement|untitled|index|home|accueil|vf|vo|vostfr|vf ?hd|vf ?sd|multi|fr|en|\d{3,4}p?|\d+ ?(k|m)bps|(server|serveur|lecteur|player|source|video|vidéo|hd|sd) ?\d{1,2}|(vf|vostfr|vo) ?\d?)$/i;
+  /* « ofbax », « server1 » : le libellé d'une source de lecteur, pas un titre. Reconnu au nom d'hôte du flux ou de la page. */
+  const hostish = (t, ...urls) => { t = String(t || "").trim().toLowerCase(); if (!t || /\s/.test(t)) return false; return urls.some(u => { try { return new URL(u).hostname.toLowerCase().split(".").some(w => w.length > 2 && (w === t || w.replace(/\d+$/, "") === t.replace(/\d+$/, ""))); } catch { return false; } }) || /^(server|serveur|source|player|lecteur|mirror|miroir|host|cdn|vid|video|stream)\s*\d*$/.test(t); };
   const weakTitle = t => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length < 3 || WEAK.test(t) || /^[\d\W_]+$/.test(t); };
   /* Une image qui ne représente pas le film : image par défaut du lecteur, logo, fond, sprite… (d'après son adresse). */
   const GENERIC_IMG = /(?:^|[\/_.-])(placeholder|default|defaut|blank|noimage|no-image|no_image|nopic|loading|loader|spinner|sprite|logo|favicon|banner-?ad|stars?|starfield|bg|background|fond|black|dark|cover-?default|poster-?default|thumb-?default|player|jwplayer|videojs|spacer|pixel|1x1)(?:[\/_.-]|$)/i;
@@ -313,7 +315,12 @@
     }
     addT(mc('meta[name="twitter:title"]')); addI(mc('meta[name="twitter:image"]')); addI(mc('link[rel="image_src"]'));
     const h1 = doc.querySelector("h1"); if (h1) addT(h1.textContent); addT(doc.title || "");
-    const meta = { title: titles[0] || "", titles, image: imgs[0] || "", images: imgs, site };
+    /* L'affiche d'une page de film est l'image placée à côté du titre (h1), pas le logo du site ni l'image de départ du lecteur. */
+    let near = ""; const h1el = doc.querySelector("h1");
+    if (h1el) { let node = h1el.parentElement; for (let d = 0; node && node.tagName !== "BODY" && d < 5 && !near; d++, node = node.parentElement) {
+      for (const im of node.querySelectorAll("img")) { if (im.closest("nav,header,footer,video,[class*=player],[class*=menu],[class*=logo]")) continue; const w = +(im.getAttribute("width") || 999), hh = +(im.getAttribute("height") || 999); if (w < 60 || hh < 60) continue; const u = absUrl(imgOfEl(im) || im.getAttribute("src") || "", base); if (u && !/^data:/i.test(u) && !genericImg(u)) { near = u; break; } } } }
+    if (near && !imgs.includes(near)) imgs.push(near);   // repli : les images des métadonnées (og:image…) passent avant
+    const meta = { title: titles[0] || "", titles, image: imgs[0] || "", images: imgs, site, pageUrl, near };
     const uniq = new Set(items.map(i => i.url));
     if (uniq.size === 1) MGP.applyMeta(items, meta);
     /* 3 bis) tout ce que la page contient comme titres et images possibles, avec leur provenance : pour le choix manuel et le diagnostic */
@@ -389,7 +396,7 @@
   /* Une seule vidéo trouvée : elle prend le titre et l'image de la page qui la contient (le titre déduit de l'adresse est remplacé). */
   MGP.applyMeta = (items, meta) => {
     if (!meta || items.length !== 1) return items; const i = items[0], imgs = meta.images || (meta.image ? [meta.image] : []);
-    if (meta.title && (!i.title || i.auto || weakTitle(i.title))) { i.title = meta.title; i.auto = false; }
+    if (meta.title && (!i.title || i.auto || weakTitle(i.title) || hostish(i.title, i.url, meta.pageUrl))) { i.title = meta.title; i.auto = false; }
     if (!i.image && imgs[0]) i.image = imgs[0];
     i.alts = [...new Set([...(i.alts || []), ...imgs.filter(x => x !== i.image)])];   // autres images candidates, essayées si la première est une image par défaut
     return items;
@@ -543,7 +550,7 @@
   /* Une seule vidéo, titre encore déduit de l'adresse (« ofbax ») : on prend le meilleur titre trouvé dans la page. */
   MGP.applyCand = r => {
     if (!r || !r.items || r.items.length !== 1) return;
-    const i = r.items[0]; if (!(i.auto || weakTitle(i.title))) return;
+    const i = r.items[0]; if (!(i.auto || weakTitle(i.title) || hostish(i.title, i.url, r.pageUrl))) return;
     const hs = [...hostOf(i.url).toLowerCase().split("."), ...hostOf(r.pageUrl || "").toLowerCase().split("."), ...String((r.meta && r.meta.site) || "").toLowerCase().split(/\s+/)].filter(w => w.length > 2);
     const ok = t => t && !weakTitle(t) && t.length < 100 && !hs.includes(t.toLowerCase()) && !/^https?:/i.test(t);
     const order = ["og:title", "twitter:title", "h1", "h2", "itemprop", "près de la vidéo", "script", "meta title", "<title>"];
