@@ -353,8 +353,22 @@
   }
 
   /* Point d'entrée : texte reçu (page, liste, m3u8, JSON) -> { kind, items, frames, note } */
+  /* Lecteurs qui cachent l'adresse du flux : JavaScript « packé » (eval(function(p,a,c,k,e,d)…) et chaînes base64 (atob). Le texte décodé est ajouté à la page pour être analysé comme le reste. */
+  const b36 = (n, a) => (n < a ? "" : b36(Math.floor(n / a), a)) + ((n %= a) > 35 ? String.fromCharCode(n + 29) : n.toString(36));
+  function hiddenText(t) {
+    if (!/eval\(function\(p,a,c,k|atob\(/.test(t)) return "";
+    let out = "";
+    for (const m of t.matchAll(/\}\('((?:[^'\\]|\\.)*)',\s*(\d+),\s*(\d+),\s*'((?:[^'\\]|\\.)*)'\.split\('\|'\)/g)) {
+      try { let p = m[1].replace(/\\(['\\])/g, "$1"); const a = +m[2]; let c = +m[3]; const k = m[4].split("|");
+        while (c--) if (k[c]) p = p.replace(new RegExp("\\b" + b36(c, a) + "\\b", "g"), k[c]);
+        out += "\n" + p; } catch { /* paquet illisible */ }
+    }
+    for (const m of t.matchAll(/atob\(\s*["']([A-Za-z0-9+/=_-]{16,})["']\s*\)/g)) { try { out += "\n" + (typeof atob === "function" ? atob(m[1].replace(/-/g, "+").replace(/_/g, "/")) : Buffer.from(m[1], "base64").toString()); } catch { /* base64 invalide */ } }
+    return out;
+  }
   function extract(text, o) {
-    o = o || {}; const url = o.url || "", ct = String(o.contentType || "").toLowerCase(), t = String(text || "").trim();
+    o = o || {}; const url = o.url || "", ct = String(o.contentType || "").toLowerCase(); let t = String(text || "").trim();
+    if (/<\/?(html|script|body)/i.test(t)) { const h = hiddenText(t); if (h) { t = t.replace(/eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]*?\}\('(?:[^'\\]|\\.)*',\s*\d+,\s*\d+,\s*'(?:[^'\\]|\\.)*'\.split\('\|'\)[^)]*\)\)/g, ""); t += "\n<script>" + h.replace(/<\/script/gi, "<\\/script") + "</script>"; } }
     if (!t) return { kind: "empty", items: [], frames: [], note: "Le contenu est vide." };
     if (/^#EXTM3U/i.test(t) || (/^#EXT/m.test(t) && /\.m3u8?(?:[?#]|$)/i.test(url)) || /mpegurl/.test(ct)) {
       const p = parseM3U(t, url);
@@ -410,7 +424,7 @@
   const hasNative = () => typeof window !== "undefined" && window.MGNative && typeof window.MGNative.fetchStart === "function";
   const nfPend = new Map(); let nfSeq = 0;
   if (typeof window !== "undefined") window.onMGFetch = (id, json) => { const p = nfPend.get(id); if (!p) return; let m; try { m = JSON.parse(json); } catch { return; } p(m); };
-  function nativeFetch(url, as, ms) {
+  function nativeFetch(url, as, ms, ref) {
     return new Promise((resolve, reject) => {
       const id = "f" + (++nfSeq), parts = []; let st = 0, ct = "", fin = url;
       const timer = setTimeout(() => { nfPend.delete(id); const e = new Error("délai dépassé"); e.name = "AbortError"; reject(e); }, (ms || 15000) + 5000);
@@ -423,7 +437,7 @@
           try { const data = as === "blob" ? new Blob(parts.map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0))), { type: ct.split(";")[0].trim() || "application/octet-stream" }) : parts.join(""); resolve({ data, ct, finalUrl: fin }); }
           catch (e) { reject(e); } }
       });
-      try { window.MGNative.fetchStart(id, url, JSON.stringify({ as: as === "blob" ? "blob" : "text", timeout: ms || 15000 })); } catch (e) { clearTimeout(timer); nfPend.delete(id); reject(e); }
+      try { window.MGNative.fetchStart(id, url, JSON.stringify({ as: as === "blob" ? "blob" : "text", timeout: ms || 15000, referer: ref || "" })); } catch (e) { clearTimeout(timer); nfPend.delete(id); reject(e); }
     });
   }
   /* as: "text" | "blob". Essaie dans l'ordre : direct, accès Android (APK), serveur MG, relais personnalisé. */
@@ -431,7 +445,7 @@
     o = o || {}; const reasons = [];
     try { return Object.assign(await one(url, as, o.timeout), { via: "direct" }); } catch (e) { reasons.push("accès direct : " + why(e)); }
     if (o.direct) { const e = new Error(reasons.join(" ; ")); e.reasons = reasons; throw e; }
-    if (hasNative()) { try { return Object.assign(await nativeFetch(url, as, o.timeout || 18000), { via: "tablette" }); } catch (e) { reasons.push("accès Android : " + (e && e.status ? "réponse " + e.status : (e && e.message) || "échec")); } }
+    if (hasNative()) { try { return Object.assign(await nativeFetch(url, as, o.timeout || 18000, o.referer), { via: "tablette" }); } catch (e) { reasons.push("accès Android : " + (e && e.status ? "réponse " + e.status : (e && e.message) || "échec")); } }
     const px = MGP.net.proxy && MGP.net.proxy();
     if (px) { try { return Object.assign(await one(px.base + "?u=" + encodeURIComponent(url) + "&id=" + encodeURIComponent(px.id) + "&k=" + encodeURIComponent(px.token), as, o.timeout || 18000), { via: "serveur" }); } catch (e) { reasons.push("serveur MG : " + why(e)); } }
     else if (!hasNative()) reasons.push("serveur MG : tablette non appairée");
@@ -470,11 +484,11 @@
   };
   /* Lit la page d'une fiche : première vidéo trouvée (page puis lecteurs intégrés), avec titre et image de la page si besoin. */
   MGP.resolvePage = async function (pageUrl) {
-    const r = await get(pageUrl, "text", { timeout: 20000 }); let x = extract(r.data, { url: r.finalUrl || pageUrl, contentType: r.ct }), meta = x.meta;
-    if (!x.items.length && x.frames && x.frames.length) for (const f of x.frames.slice(0, 3)) { try { const g = await get(f, "text", { timeout: 15000 }), y = extract(g.data, { url: g.finalUrl || f, contentType: g.ct }); if (y.items.length) { x = { items: y.items, meta: meta || y.meta }; break; } } catch { /* lecteur inaccessible */ } }
-    if (!x.items.length) return null;
-    const it = x.items[0]; if (meta) { it.auto = it.auto !== false; MGP.applyMeta([it], meta); }
-    return it;
+    const r = await get(pageUrl, "text", { timeout: 20000 }), fu = r.finalUrl || pageUrl, x = extract(r.data, { url: fu, contentType: r.ct });
+    const d = await MGP.deep(x, fu); if (!d.items.length) return null;
+    const rr = { items: d.items, meta: d.meta, cand: d.cand, pageUrl: fu };
+    MGP.applyMeta(rr.items, rr.meta); MGP.applyCand(rr);
+    const it = rr.items[0]; it.server = d.server; return it;
   };
   /* Pages suivantes d'un catalogue : rel=next, « Suivant / Next / » », /page/N. */
   MGP.nextPages = function (html, pageUrl) {
@@ -504,6 +518,27 @@
     await Promise.all([work(), work(), work(), work()]);
     const order = new Map(cards.map((c, i) => [c.pageUrl, i])); out.sort((a, b) => order.get(a.pageUrl) - order.get(b.pageUrl));
     return { items: out, cards: cards.length, pages, fail };
+  };
+  /* Remonte jusqu'au serveur qui héberge la vidéo : page -> lecteur intégré (iframe) -> lecteur du lecteur… (3 niveaux, 8 pages au plus).
+   * Chaque niveau est lu avec la page précédente comme référent (l'accès Android l'envoie : beaucoup de serveurs vidéo l'exigent).
+   * Titres et images de tous les niveaux sont gardés : la page d'origine d'abord, le lecteur ensuite. */
+  MGP.deep = async function (root, rootUrl, o) {
+    o = o || {}; const maxFetch = o.max || 8, maxDepth = o.depth || 3, seen = new Set([rootUrl]), metas = root.meta ? [root.meta] : [], cands = root.cand ? [root.cand] : [], chain = [rootUrl];
+    let items = (root.items || []).slice(), q = (root.frames || []).map(u => ({ u, d: 1, ref: rootUrl })), n = 0, server = "";
+    while (!items.length && q.length && n < maxFetch) {
+      const { u, d, ref } = q.shift(); if (seen.has(u)) continue; seen.add(u); n++;
+      try {
+        if (o.progress) o.progress(n, u);
+        const g = await get(u, "text", { timeout: 15000, referer: ref }), fu = g.finalUrl || u, y = extract(g.data, { url: fu, contentType: g.ct });
+        if (y.meta) metas.push(y.meta); if (y.cand) cands.push(y.cand); chain.push(fu);
+        if (y.items.length) { items = y.items; server = hostOf(fu); break; }
+        if (d < maxDepth) (y.frames || []).forEach(f => q.push({ u: f, d: d + 1, ref: fu }));
+      } catch { /* lecteur inaccessible */ }
+    }
+    const uniq = a => [...new Set(a.filter(Boolean))];
+    const meta = metas.length ? { title: (metas.find(m => m.title) || {}).title || "", titles: uniq(metas.flatMap(m => m.titles || [])), image: (metas.find(m => m.image) || {}).image || "", images: uniq(metas.flatMap(m => m.images || [])), site: (metas.find(m => m.site) || {}).site || "" } : null;
+    const cand = cands.length ? { titles: cands.flatMap(c => c.titles || []).filter((x, i, a) => a.findIndex(y => y.t === x.t) === i), images: cands.flatMap(c => c.images || []).filter((x, i, a) => a.findIndex(y => y.u === x.u) === i) } : null;
+    return { items: finalize(items, rootUrl), meta, cand, chain, server };
   };
   /* Une seule vidéo, titre encore déduit de l'adresse (« ofbax ») : on prend le meilleur titre trouvé dans la page. */
   MGP.applyCand = r => {

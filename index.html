@@ -1595,7 +1595,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
     try{let data=txt,ct="",fin=url;
       if(!txt){if(!/^https?:\/\//i.test(url))throw new Error("Indiquez une adresse commençant par http:// ou https://");st.textContent="Récupération de la page…";const r=await MGP.fetchText(url);data=r.data;ct=r.ct;fin=r.finalUrl||url;LS.set("mg.li.url",url);if(r.via!=="direct")toast("Page récupérée via "+(r.via==="serveur"?"le serveur MG":"le relais"))}
       st.textContent="Analyse…";let r=MGP.extract(data,{url:fin,contentType:ct});
-      if(!r.items.length&&r.frames&&r.frames.length&&!txt){for(const f of r.frames){st.textContent="Analyse d\u2019une page liée…";try{const g=await MGP.fetchText(f),x=MGP.extract(g.data,{url:g.finalUrl||f,contentType:g.ct});if(x.meta&&!r.meta)r.meta=x.meta;if(x.cand&&!r.cand)r.cand=x.cand;r.items.push(...x.items)}catch{/* page liée inaccessible */}}r.items=MGP.finalize(r.items)}
+      if(!r.items.length&&r.kind==="html"&&((r.frames&&r.frames.length)||/eval\(function\(p,a,c,k|atob\(/.test(data))&&!txt){st.textContent="Recherche du serveur de la vidéo…";const d=await MGP.deep(r,fin,{progress:(n,u)=>{st.textContent="Serveur de la vidéo : "+n+" · "+MGP.hostOf(u)}});if(d.items.length){r.items=d.items;r.meta=d.meta||r.meta;r.cand=d.cand||r.cand;r.server=MGP.hostOf(d.items[0].url)}}
       MGP.applyMeta(r.items,r.meta);MGP.applyCand(r);
       if(!tv&&r.kind==="html"&&!txt&&r.items.length<=1){const cat=MGP.catalog(data,fin);if(cat.length>=Math.max(3,r.items.length*3)){st.textContent="Analyse du site…";const cr=await MGP.crawl(data,fin,{progress:p=>{st.textContent=p.phase==="pages"?"Pages du catalogue : "+p.pages+" · "+p.cards+" fiches…":"Lecture des fiches : "+p.done+" / "+p.total+" · "+p.found+" vidéo"+(p.found>1?"s":"")+" trouvée"+(p.found>1?"s":"")}});r.items=cr.items;r.kind="catalog";r.note=cr.cards+" fiches lues, aucune vidéo m3u8 trouvée."+(cr.fail?" ("+cr.fail+" fiches sans vidéo)":"");r.crawl=cr}}
       if(!tv&&r.kind==="list"&&r.items.some(x=>MGP.looksLikeList(x.url))){st.textContent="Lecture des listes liées…";try{const ex=await MGP.expand(r.items,{root:fin,progress:n=>{st.textContent="Lecture des listes liées : "+n+"…"}});r.items=MGP.finalize(ex.items);if(ex.followed)toast(plural(ex.followed,"liste liée lue","listes liées lues"))}catch{/* garde la liste d'origine */}}
@@ -1605,7 +1605,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
       const ic=new Map();r.items.forEach(x=>{if(x.image)ic.set(x.image,(ic.get(x.image)||0)+1)});r.items.forEach(x=>{if(x.image&&ic.get(x.image)>1&&r.items.length>1){x.alts=(x.alts||[]).filter(u=>u!==x.image);x.image=""}});   // même image pour tous : ce n'est pas une jaquette
       found=r.items;if(!ref)page=fin;lastCand=r.cand&&(r.cand.titles.length||r.cand.images.length)?r.cand:null;lastDiag=MGP.diag(r,{url:fin,ct,via:ct===""&&!url?"":undefined});m.querySelector("[data-diag]").style.display="";
       if(!found.length){st.innerHTML=`<b>${esc(r.note||"Rien trouvé.")}</b><br><small>Les pages construites par JavaScript ne montrent pas leurs vidéos dans leur code : essayez un lien direct vers la liste ou le fichier .m3u8, ou collez le code source affiché par le navigateur après chargement.</small>`}
-      else{st.textContent=(r.kind==="catalog"?"Page d\u2019accueil : ":r.kind==="list"?"Liste M3U : ":r.kind==="json"?"Données JSON : ":r.kind==="hls"?"Flux unique : ":"Page web : ")+plural(found.length,tv?"chaîne":"vidéo",tv?"chaînes":"vidéos")+". Vérifiez les titres, décochez ce que vous ne voulez pas.";show()}
+      else{st.textContent=(r.kind==="catalog"?"Page d\u2019accueil : ":r.kind==="list"?"Liste M3U : ":r.kind==="json"?"Données JSON : ":r.kind==="hls"?"Flux unique : ":"Page web : ")+plural(found.length,tv?"chaîne":"vidéo",tv?"chaînes":"vidéos")+(r.server?" · serveur vidéo : "+r.server:"")+". Vérifiez les titres, décochez ce que vous ne voulez pas.";show()}
     }catch(e){err(e);lastDiag="MG Divertissement · diagnostic d'extraction\nPage : "+url+"\nÉchec : "+(e.message||"")+"\n"+(e.reasons||[]).join("\n");m.querySelector("[data-diag]").style.display=""}finally{busy=false;go.disabled=stage==="res"&&!sel().length}};
   go.onclick=async()=>{if(stage==="in")return analyze();const s=sel();if(!s.length||busy)return;busy=true;go.disabled=true;
     try{if(tv){const x=importTv(s);closeModal();toast(plural(x.n,"chaîne ajoutée","chaînes ajoutées")+(x.d?" · "+plural(x.d,"déjà présente","déjà présentes"):""));renderLib()}
@@ -2284,7 +2284,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=64;
+const APP_VER="4.0",APP_BUILD=65;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

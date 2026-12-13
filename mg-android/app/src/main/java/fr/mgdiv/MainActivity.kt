@@ -198,6 +198,11 @@ class MainActivity : AppCompatActivity() {
                 conn.readTimeout = timeout
                 conn.setRequestProperty("User-Agent", netUa)
                 conn.setRequestProperty("Accept", "*/*")
+                val ref = opts.optString("referer")
+                if (ref.startsWith("http://") || ref.startsWith("https://")) {   // beaucoup de serveurs vidéo vérifient la page d'où vient la demande
+                    conn.setRequestProperty("Referer", ref)
+                    try { val ru = URL(ref); conn.setRequestProperty("Origin", ru.protocol + "://" + ru.authority) } catch (_: Exception) {}
+                }
                 conn.setRequestProperty("Accept-Language", "fr-FR,fr;q=0.9,en;q=0.5")
                 val code = conn.responseCode
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
@@ -299,7 +304,7 @@ class MainActivity : AppCompatActivity() {
     /** Pont JavaScript : window.MGNative */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "7"
+        fun version(): String = "8"
 
         /** Applications installées qui ont une icône de lanceur : [{pkg, name, icon (PNG base64)}] */
         @JavascriptInterface
