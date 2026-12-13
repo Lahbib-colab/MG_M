@@ -1597,7 +1597,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
       st.textContent="Analyse…";let r=MGP.extract(data,{url:fin,contentType:ct});
       if(!r.items.length&&r.kind==="html"&&((r.frames&&r.frames.length)||/eval\(function\(p,a,c,k|atob\(/.test(data))&&!txt){st.textContent="Recherche du serveur de la vidéo…";const d=await MGP.deep(r,fin,{progress:(n,u)=>{st.textContent="Serveur de la vidéo : "+n+" · "+MGP.hostOf(u)}});if(d.items.length){r.items=d.items;r.meta=d.meta||r.meta;r.cand=d.cand||r.cand;r.server=MGP.hostOf(d.items[0].url)}}
       MGP.applyMeta(r.items,r.meta);MGP.applyCand(r);
-      if(!tv&&r.kind==="html"&&!txt&&r.items.length<=1){const cat=MGP.catalog(data,fin);if(cat.length>=Math.max(3,r.items.length*3)){st.textContent="Analyse du site…";const cr=await MGP.crawl(data,fin,{progress:p=>{st.textContent=p.phase==="pages"?"Pages du catalogue : "+p.pages+" · "+p.cards+" fiches…":"Lecture des fiches : "+p.done+" / "+p.total+" · "+p.found+" vidéo"+(p.found>1?"s":"")+" trouvée"+(p.found>1?"s":"")}});r.items=cr.items;r.kind="catalog";r.note=cr.cards+" fiches lues, aucune vidéo m3u8 trouvée."+(cr.fail?" ("+cr.fail+" fiches sans vidéo)":"");r.crawl=cr}}
+      if(!tv&&r.kind==="html"&&!txt&&!r.items.length){const cat=MGP.catalog(data,fin);if(cat.length>=3){st.textContent="Analyse du site…";const cr=await MGP.crawl(data,fin,{progress:p=>{st.textContent=p.phase==="pages"?"Pages du catalogue : "+p.pages+" · "+p.cards+" fiches…":"Lecture des fiches : "+p.done+" / "+p.total+" · "+p.found+" vidéo"+(p.found>1?"s":"")+" trouvée"+(p.found>1?"s":"")}});r.items=cr.items;r.kind="catalog";r.note=cr.cards+" fiches lues, aucune vidéo m3u8 trouvée."+(cr.fail?" ("+cr.fail+" fiches sans vidéo)":"");r.crawl=cr}}
       if(!tv&&r.kind==="list"&&r.items.some(x=>MGP.looksLikeList(x.url))){st.textContent="Lecture des listes liées…";try{const ex=await MGP.expand(r.items,{root:fin,progress:n=>{st.textContent="Lecture des listes liées : "+n+"…"}});r.items=MGP.finalize(ex.items);if(ex.followed)toast(plural(ex.followed,"liste liée lue","listes liées lues"))}catch{/* garde la liste d'origine */}}
       if(!tv&&(r.kind==="list"||r.kind==="json"||r.kind==="catalog"||r.kind==="html"))MGP.nameItems(r.items);
       const ref=m.querySelector("#liR").value.trim();
@@ -2284,7 +2284,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=65;
+const APP_VER="4.0",APP_BUILD=66;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
