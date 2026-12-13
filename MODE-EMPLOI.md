@@ -89,3 +89,8 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - **12 niveaux** aux dessins différents (puis ils recommencent, un peu plus durs). Briques colorées (1 coup), argentées (2 coups), dorées (3 coups) et grises **indestructibles**.
 - Les briques cassées lâchent parfois un bonus : attrapez-le avec la raquette. ●●● **billes en plus** (jusqu'à 7), ⚡ **laser** 12 s (tir automatique), ↔ **raquette élargie** 14 s, ♥ **vie en plus**.
 - On perd une vie seulement quand **toutes** les billes sont tombées.
+
+## Jeux : menu en plein jeu
+- En jeu, plus de bouton « Nouvelle partie » ni de niveaux à portée du pouce : tout est dans le bouton **Menu** (en haut à droite, loin de la zone de jeu).
+- Le menu met la partie en **pause** (jeux solo) et propose : Reprendre, Nouvelle partie (à confirmer par un 2ᵉ appui), Comment jouer, Changer de mode, Difficulté (à appliquer), Retour aux jeux.
+- En fin de partie, un gros bouton « Nouvelle partie » apparaît. Le chrono du Démineur et du Taquin continue pendant la pause.

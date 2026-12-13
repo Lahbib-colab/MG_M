@@ -416,6 +416,44 @@ html[data-kids] #btnApps{display:none}
 .apt b{font-weight:500;font-size:14px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .apt .aps{display:flex;gap:4px}.apt .aps i{width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--txt)}.apt .aps .ico{font-size:16px}
 .apx{display:grid;gap:10px}.apx .ptxt{margin:0}
+
+/* ===== Jeux : coque commune (barre de titre, menu en plein jeu, anti-appui accidentel) ===== */
+.gplay{display:flex;flex-direction:column;align-items:center;gap:10px}.gplay:has(.gbar){--bh:max(200px,calc(100vh - 380px));gap:6px}.gplay:has(.gbar) .gcard{padding:5px 14px;gap:6px}
+.gbar{width:min(96vw,900px);display:flex;align-items:center;gap:12px;padding:5px 6px 5px 8px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
+.gbar .gic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}.gbar .gic svg{width:26px;height:26px}
+.gbar .gbt{min-width:0;flex:1}.gbar .gbt b{display:block;font-size:clamp(17px,2vw,22px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gbar .gbt small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .gmenu{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;background:var(--chip);border:1px solid var(--line);font-size:16px;font-weight:500}
+.gbar .gmenu i{display:grid;grid-template-columns:repeat(2,4px);gap:4px;font-style:normal}.gbar .gmenu i::before,.gbar .gmenu i::after{content:"";width:4px;height:16px;border-radius:2px;background:currentColor;grid-row:1}
+.gshell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.gshell>.gsub,.gshell>h3{display:none}
+.gshell .glv{display:none}
+.gshell [data-r]{display:none}
+.gshell.gover [data-r]{display:inline-flex;background:var(--acc);color:#fff;border-color:transparent;font-weight:600;font-size:17px;padding:.8em 2em;box-shadow:0 8px 24px rgba(47,139,255,.4);animation:gpop .35s ease}
+@keyframes gpop{from{transform:scale(.8);opacity:0}}
+.gshell .ghd{gap:10px}
+.gshell .ghd>span{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;min-width:78px;padding:7px 14px 6px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid var(--line);font-size:11px;letter-spacing:.09em;text-transform:uppercase;line-height:1.1}
+.gshell .ghd>span b{margin:0 0 2px;font-size:22px;letter-spacing:0;text-transform:none}
+.gshell .gcv,.gshell canvas{border-radius:16px;box-shadow:0 0 0 1px var(--line),0 10px 34px rgba(0,0,0,.45)}
+.gshell .st{padding:2px 16px;border-radius:999px;background:rgba(255,255,255,.05);min-height:1.9em;display:inline-flex;align-items:center}
+.gshell .st:empty{background:none}
+.gm{display:grid;gap:12px}
+.gm .gmh{display:flex;align-items:center;gap:12px}.gm .gmh .gic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center}.gm .gmh .gic svg{width:34px;height:34px}.gm .gmh b{font-size:20px;display:block}.gm .gmh small{color:var(--mut)}
+.gm .gms{display:flex;gap:10px}.gm .gms div{flex:1;text-align:center;padding:9px 6px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid var(--line);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}.gm .gms b{display:block;font-size:22px;color:var(--txt);letter-spacing:0;margin-top:2px}
+.gm .gres{width:100%;justify-content:center;font-size:18px;padding:.95em 1em}
+.gm .gmg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gm .gmb{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;background:var(--chip);border:1px solid var(--line);font-size:15px;text-align:left}.gm .gmb.warn.arm{background:#c0392b;border-color:transparent;color:#fff}
+.gm .gmb span.i{font-size:20px;width:26px;text-align:center;flex:none}
+.gm .gmb.full{grid-column:1/-1}
+.gm .gmlv{padding:12px;border-radius:16px;background:var(--chip);border:1px solid var(--line);display:grid;gap:8px}.gm .gmlv>small{color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-size:11px}.gm .gmlv .seg{justify-content:center}.gm .gmlv .btn{justify-content:center;display:none}.gm .gmlv.chg .btn{display:inline-flex}
+.gm .gmhow{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);font-size:14px;line-height:1.5}
+/* écran de choix de l'adversaire */
+.gsu{width:100%;max-width:600px;display:grid;gap:14px;justify-items:stretch}
+.gsu .gsh{display:flex;align-items:center;gap:14px}.gsu .gsh .gic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}.gsu .gsh .gic svg{width:40px;height:40px}.gsu .gsh h3{font-size:clamp(22px,2.6vw,30px);font-weight:600;text-align:left}.gsu .gsh p{color:var(--mut);font-size:15px;text-align:left}
+.gsu .gsl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:2px 4px -6px}
+.gsu .opp button{position:relative;padding-right:52px}.gsu .opp button::after{content:"";position:absolute;right:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid var(--line)}
+.gsu .opp button.on::after{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 0 45%,transparent 50%)}
+.gsu .seg{width:100%}.gsu .seg button{flex:1;justify-content:center;padding:.8em .4em}
+.gsu .btn[data-go]{width:100%;justify-content:center;font-size:19px;padding:.9em;font-weight:600;box-shadow:0 8px 26px rgba(47,139,255,.4)}
 .opp{display:grid;gap:10px;width:100%}
 .opp button{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--chip);border:1px solid var(--line);text-align:left;width:100%}
 .opp button .oi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(47,139,255,.16);color:var(--acc2);font-size:24px;flex:none}
@@ -1207,7 +1245,7 @@ ICON.clock='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/>
 ICON.cc='<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg>';
 ICON.minus='<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 function modal(html,bind){const m=$("#mdl");m.innerHTML=`<div class="mp">${html}</div>`;m.classList.add("on");m.onclick=e=>{if(e.target===m||e.target.closest("[data-close]"))closeModal()};bind&&bind(m.firstElementChild);return m}
-function closeModal(){const m=$("#mdl");m.classList.remove("on");m.innerHTML=""}
+var GP={p:false};function closeModal(){GP.p=false;const m=$("#mdl");m.classList.remove("on");m.innerHTML=""}
 ICON.kid='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 14c1 1.600 2 2.200 3.500 2.200s2.500-.600 3.500-2.200M9 9.500v.5M15 9.500v.5"/></svg>';
 ICON.apps='<svg class="ico" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/></svg>';
 ICON.cpu='<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.500" y="9.500" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>';
@@ -1784,6 +1822,32 @@ function renderGames(){gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";l
     $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl">▶ Jouer</span></button>`).join("")+"</div>";
     $("#gBody").querySelectorAll(".grow").forEach(b=>b.onclick=()=>playGame(GAMES[+b.dataset.i]));return}
   showCards($("#gBody"),GAMES,mode,{kind:"game",thumbs:new Map(),title:g=>g.t,sub:g=>g.d,cover:gameCover,open:playGame,playLabel:()=>"▶ Jouer"})}
+/* ---------- Jeux : coque commune ---------- */
+const GHOW={morpion:"Placez trois X (ou O) alignés — ligne, colonne ou diagonale — avant votre adversaire.",memory:"Retournez deux cartes : si elles sont identiques, elles restent visibles. Trouvez toutes les paires.",p4:"Faites tomber vos jetons dans les colonnes. Le premier qui aligne 4 jetons gagne.",pfc:"Pierre bat ciseaux, ciseaux bat feuille, feuille bat pierre. Le premier à manches gagnantes l’emporte.",nombre:"Devinez le nombre secret entre 1 et 100 ; on vous dit s’il est plus grand ou plus petit.",g2048:"Glissez pour déplacer toutes les tuiles. Deux tuiles identiques fusionnent. Atteignez 2048 !",snake:"Glissez ou utilisez les flèches pour diriger le serpent. Mangez sans vous toucher ni heurter le mur.",casse:"Déplacez la raquette pour renvoyer la bille et casser les briques. Attrapez les bonus : billes, laser, raquette, vie.",mines:"Touchez une case pour la révéler ; les chiffres indiquent les mines voisines. Mode drapeau pour marquer une mine.",simon:"Observez la séquence de couleurs et de sons, puis répétez-la dans le même ordre.",taquin:"Faites glisser les tuiles dans la case vide pour les remettre dans l’ordre.",quiest:"Posez des questions oui/non pour deviner le personnage de l’adversaire avant qu’il ne trouve le vôtre."};
+function gShell(g,el,ctx){const box=el.parentElement;if(!box||!box.classList.contains("gplay"))return;box.querySelectorAll(".gbar").forEach(b=>b.remove());
+  const sub=(el.querySelector(".gsub")||{}).textContent||g.d,remote=ctx.opp==="remote";
+  const bar=document.createElement("div");bar.className="gbar";bar.innerHTML=`<span class="gic" style="background:${g.c}">${FL[g.id]}</span><div class="gbt"><b>${esc(g.t)}</b><small>${esc(sub)}</small></div><button class="gmenu" aria-label="Menu du jeu"><i></i>Menu</button>`;
+  box.insertBefore(bar,el);el.classList.add("gshell");
+  const upd=()=>{el.classList.toggle("gover",g.id!=="pfc"&&[...el.querySelectorAll(".st")].some(s=>/\b(win|lose)\b/.test(s.className)))};
+  const mo=new MutationObserver(upd);mo.observe(el,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});el.__mo=mo;upd();
+  bar.querySelector(".gmenu").onclick=()=>gMenu(g,el,ctx)}
+function gMenu(g,el,ctx){const remote=ctx.opp==="remote",lvBtns=[...el.querySelectorAll(".glv [data-l]")],curL=(el.querySelector(".glv .on")||{}).dataset&&el.querySelector(".glv .on").dataset.l;
+  const sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs"),over=el.classList.contains("gover");
+  if(!remote)GP.p=true;
+  modal(`<div class="gm"><div class="gmh"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><div><b>${esc(g.t)}</b><small>${remote?"Partie en réseau — l’autre joueur continue":"Partie en pause"}</small></div></div>
+    ${sc||bs?`<div class="gms">${sc?`<div>Score<b>${esc(sc.textContent)}</b></div>`:""}${bs?`<div>Record<b>${esc(bs.textContent)}</b></div>`:""}</div>`:""}
+    <button class="btn gres" data-close>▶ Reprendre</button>
+    <div class="gmg"><button class="gmb warn" data-new><span class="i">↻</span><span>Nouvelle partie</span></button><button class="gmb" data-how><span class="i">?</span><span>Comment jouer</span></button>
+    ${g.modes.length>1&&!remote?`<button class="gmb" data-mode><span class="i">⇄</span><span>Changer de mode</span></button>`:""}<button class="gmb ${g.modes.length>1&&!remote?"":"full"}" data-quit><span class="i">✕</span><span>${remote?"Quitter la partie":"Retour aux jeux"}</span></button></div>
+    ${lvBtns.length&&!remote?`<div class="gmlv" id="gmlv"><small>Difficulté</small><div class="seg">${lvBtns.map(b=>`<button data-l="${b.dataset.l}" class="${b.dataset.l===curL?"on":""}">${esc(b.textContent)}</button>`).join("")}</div><button class="btn" data-apply>Appliquer et recommencer</button></div>`:""}
+    <div class="gmhow" id="gmhow" hidden>${esc(GHOW[g.id]||g.d)}</div></div>`,m=>{
+    const arm=(btn,fn)=>{let t;btn.onclick=()=>{if(over||btn.classList.contains("arm")){clearTimeout(t);fn();return}btn.classList.add("arm");btn.lastElementChild.textContent="Confirmer ?";t=setTimeout(()=>{btn.classList.remove("arm");btn.lastElementChild.textContent=btn.dataset.lbl},3000)}};
+    const nb=m.querySelector("[data-new]");nb.dataset.lbl="Nouvelle partie";arm(nb,()=>{closeModal();const r=el.querySelector("[data-r]");if(r)r.click()});
+    const qb=m.querySelector("[data-quit]");qb.onclick=()=>{closeModal();history.back()};
+    const mb=m.querySelector("[data-mode]");if(mb){mb.dataset.lbl="Changer de mode";arm(mb,()=>{closeModal();gLeave();gSetup(g,el)})}
+    m.querySelector("[data-how]").onclick=()=>{const h=m.querySelector("#gmhow");h.hidden=!h.hidden};
+    const lv=m.querySelector("#gmlv");if(lv){let pick=curL;lv.querySelectorAll(".seg [data-l]").forEach(b=>b.onclick=()=>{pick=b.dataset.l;lv.querySelectorAll(".seg [data-l]").forEach(x=>x.classList.toggle("on",x===b));lv.classList.toggle("chg",pick!==curL)});
+      lv.querySelector("[data-apply]").onclick=()=>{closeModal();const t=[...el.querySelectorAll(".glv [data-l]")].find(b=>b.dataset.l===pick);if(t)t.click()}}})}
 /* ---------- Jeux : adversaires (ordinateur, deux joueurs, autre tablette) ---------- */
 const GNET={cur:null};
 function remoteState(){const M=window.MGSync;if(!M)return{ok:false,why:"Synchronisation indisponible"};if(M.state.status!=="online")return{ok:false,why:"Tablettes non connectées (Réglages > Synchronisation)"};const p=M.peer();if(!p||!p.online)return{ok:false,why:"L’autre tablette est absente"};return{ok:true,name:p.name}}
@@ -1791,14 +1855,14 @@ function gLeave(){const c=GNET.cur;GNET.cur=null;if(c&&!c.left&&window.MGSync)tr
 const OPPN={cpu:["Ordinateur","Trois niveaux de difficulté",ICON.cpu],local:["À deux ici","Chacun son tour sur cette tablette",ICON.duo],remote:["Autre tablette","Partie en direct via la synchronisation",ICON.tabs],solo:["Seul","Sans adversaire",ICON.solo]};
 const LVN={easy:"Facile",mid:"Moyen",hard:"Difficile"};
 function playGame(g){gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
-function gSetup(g,el){const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
+function gSetup(g,el){const pb=el.parentElement&&el.parentElement.querySelector(".gbar");if(pb)pb.remove();el.classList.remove("gshell","gover");if(el.__mo){el.__mo.disconnect();el.__mo=null}const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
   if(g.modes.length===1)return gStart(g,el,opp,lvl);
   const draw=()=>{const rs=remoteState();
-    el.innerHTML=`<h3>${esc(g.t)}</h3><p class="gsub">Choisissez votre adversaire</p><div class="opp">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVN[l]}</button>`).join("")}</div>`:""}<button class="btn" data-go>Jouer</button>`;
+    el.innerHTML=`<div class="gsu"><div class="gsh"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div></div><div class="gsl">${g.modes.length>1?"Adversaire":"Mode"}</div><div class="opp">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="gsl">Difficulté</div><div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVN[l]}</button>`).join("")}</div>`:""}<button class="btn" data-go>▶ Jouer</button></div>`;
     el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{opp=b.dataset.o;draw()});el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;draw()});
     el.querySelector("[data-go]").onclick=()=>{const all=LS.get(pk("games"),{});all[g.id]={opp,lvl};LS.set(pk("games"),all);gStart(g,el,opp,lvl)}};draw()}
 function gStart(g,el,opp,lvl){
-  if(opp!=="remote")return g.mount(el,{opp,lvl,peer:"l’ordinateur"});
+  if(opp!=="remote"){const cx={opp,lvl,peer:"l’ordinateur"};g.mount(el,cx);return gShell(g,el,cx)}
   const rs=remoteState();if(!rs.ok)return toast(rs.why);
   const gid=Math.random().toString(36).slice(2,10),hostIdx=Math.random()<.5?0:1,o=g.invite?g.invite():{};o.first=Math.random()<.5?0:1;
   GNET.cur={gid,k:g.id,pending:true,left:false,peer:rs.name,net:null};const me=GNET.cur;
@@ -1808,7 +1872,7 @@ function gStart(g,el,opp,lvl){
   el.querySelector("[data-x]").onclick=back;
   me.start=()=>{clearTimeout(tm);me.pending=false;mountRemote(g,el,hostIdx,o)};me.fail=m=>{toast(m);back()};
   MGSync.gameSend({gid,op:"invite",k:g.id,o,guest:1-hostIdx})}
-function mountRemote(g,el,me,o){const c=GNET.cur;if(!c)return;const net={left:false,on:null,send:d=>{try{MGSync.gameSend({gid:c.gid,op:"move",d})}catch{}}};c.net=net;g.mount(el,{opp:"remote",me,o,net,peer:c.peer})}
+function mountRemote(g,el,me,o){const c=GNET.cur;if(!c)return;const net={left:false,on:null,send:d=>{try{MGSync.gameSend({gid:c.gid,op:"move",d})}catch{}}};c.net=net;const cx={opp:"remote",me,o,net,peer:c.peer};g.mount(el,cx);gShell(g,el,cx)}
 function gnetRecv(m){if(!m||!m.op||!window.MGSync)return;
   if(m.op==="invite"){const game=GAMES.find(x=>x.id===m.k);
     if(isKids()||!game)return MGSync.gameSend({gid:m.gid,op:"decline"});if(GNET.cur)return MGSync.gameSend({gid:m.gid,op:"busy"});
@@ -2011,7 +2075,7 @@ function gSnake(el,ctx){const N=18,S=40;let lv=gLvGet(ctx),sn,dir,q,food,score,s
     const h=sn[0],ex=dir==="L"?-1:dir==="R"?1:0,ey=dir==="U"?-1:dir==="D"?1:0,cx=(h.x+.5)*S,cy=(h.y+.5)*S;x.fillStyle="#fff";for(const sd of[-1,1]){x.beginPath();x.arc(cx+ex*8+(ey?sd*9:0),cy+ey*8+(ex?sd*9:0),5,0,6.3);x.fill()}x.fillStyle="#0b1220";for(const sd of[-1,1]){x.beginPath();x.arc(cx+ex*10+(ey?sd*9:0),cy+ey*10+(ex?sd*9:0),2.4,0,6.3);x.fill()}
     parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.l-=.035;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,4,0,6.3);x.fill()}x.globalAlpha=1;
     if(state==="over"){x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,0,N*S,N*S)}};
-  const loop=t=>{if(!gAlive(el))return;const dt=Math.min(60,t-(last||t));last=t;if(state==="run"){acc+=dt;while(acc>=speed&&state==="run"){acc-=speed;step()}}draw(dt);requestAnimationFrame(loop)};
+  const loop=t=>{if(!gAlive(el))return;if(GP.p){last=t;requestAnimationFrame(loop);return}const dt=Math.min(60,t-(last||t));last=t;if(state==="run"){acc+=dt;while(acc>=speed&&state==="run"){acc-=speed;step()}}draw(dt);requestAnimationFrame(loop)};
   gSwipe(cv,turn,20);gKeys(el,turn);gLvBind(el,l=>{lv=l;gLvSet(ctx.id,l);reset()});el.querySelector("[data-r]").onclick=reset;reset();requestAnimationFrame(loop)}
 
 /* ----- Casse-briques : 12 niveaux, briques solides / dorées / indestructibles, bonus (billes, laser, raquette, vie) ----- */
@@ -2077,7 +2141,7 @@ function gBreak(el,ctx){const W=640,H=480,COLS=9,BW=W/COLS,BH=22,PH=14,PY=H-30;l
     if(laser>0||wideT>0){x.font="12px sans-serif";x.textAlign="left";x.textBaseline="alphabetic";let yy=H-8;if(laser>0){x.fillStyle="#ef4444";x.fillRect(8,yy-8,Math.min(1,laser/12)*70,6);yy-=10}if(wideT>0){x.fillStyle="#38bdf8";x.fillRect(8,yy-8,Math.min(1,wideT/14)*70,6)}}
     if(banner>0&&state!=="over"){x.globalAlpha=Math.min(1,banner);x.fillStyle="#fff";x.font="bold 34px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("Niveau "+level,W/2,H/2+40);x.globalAlpha=1}
     if(state==="over"){x.fillStyle="rgba(0,0,0,.5)";x.fillRect(0,0,W,H)}};
-  const loop=t=>{if(!gAlive(el))return;const dt=Math.min(.03,((t-(last||t))/1000));last=t;upd(dt);draw(dt);requestAnimationFrame(loop)};
+  const loop=t=>{if(!gAlive(el))return;if(GP.p){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.03,((t-(last||t))/1000));last=t;upd(dt);draw(dt);requestAnimationFrame(loop)};
   const mv=e=>{const r=cv.getBoundingClientRect();pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,(e.clientX-r.left)/r.width*W))};
   cv.style.touchAction="none";cv.addEventListener("pointermove",mv);cv.addEventListener("pointerdown",e=>{mv(e);launch()});
   const kb=e=>{if(!gAlive(el)){removeEventListener("keydown",kb);removeEventListener("keyup",ku);return}if(e.key==="ArrowLeft"||e.key==="a")keys.L=1;else if(e.key==="ArrowRight"||e.key==="d")keys.R=1;else if(e.key===" "){e.preventDefault();launch()}},ku=e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.L=0;else if(e.key==="ArrowRight"||e.key==="d")keys.R=0};addEventListener("keydown",kb);addEventListener("keyup",ku);
@@ -2086,7 +2150,7 @@ function gBreak(el,ctx){const W=640,H=480,COLS=9,BW=W/COLS,BH=22,PH=14,PY=H-30;l
 
 /* ----- Démineur ----- */
 function gMines(el,ctx){const LV={easy:{w:8,h:8,m:8},mid:{w:10,h:10,m:15},hard:{w:12,h:12,m:26}};let lv=gLvGet(ctx),W,H,M,cells,first,over,flagMode=false,flags,t0,timer;
-  el.innerHTML=gTop('<div class="ghd"><span>Mines <b class="k-mn">0</b></span><span>Temps <b class="k-tm">0</b> s</span><span>Record <b class="k-bs">–</b></span></div>',gLv(lv))+'<div class="mines"></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-f>Drapeau : non</button><button class="btn ghost" data-r>Nouvelle partie</button></div>';
+  el.innerHTML=gTop('<div class="ghd"><span>Mines <b class="k-mn">0</b></span><span>Temps (s) <b class="k-tm">0</b></span><span>Record <b class="k-bs">–</b></span></div>',gLv(lv))+'<div class="mines"></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-f>Drapeau : non</button><button class="btn ghost" data-r>Nouvelle partie</button></div>';
   const bd=el.querySelector(".mines"),st=el.querySelector(".st"),mn=el.querySelector(".k-mn"),tm=el.querySelector(".k-tm"),bs=el.querySelector(".k-bs"),fb=el.querySelector("[data-f]");
   const FLAG='<svg viewBox="0 0 24 24"><path d="M7 3v18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 4l11 4.5L8 13z" fill="#ff5a5f"/></svg>',MINE='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#111"/><g stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></g><circle cx="10" cy="10" r="1.8" fill="#fff"/></svg>';
   const NC=["","#38bdf8","#4ade80","#f87171","#a78bfa","#fb923c","#2dd4bf","#e5e7eb","#9ca3af"];
@@ -2123,7 +2187,7 @@ function gSimon(el){const PADS=[{c:"#22c55e",f:329.6},{c:"#ef4444",f:261.6},{c:"
 
 /* ----- Taquin ----- */
 function gTaquin(el,ctx){let lv=gLvGet(ctx),N,T,mv,t0,timer,over;const SZ={easy:3,mid:4,hard:5};
-  el.innerHTML=gTop('<div class="ghd"><span>Coups <b class="k-mv">0</b></span><span>Temps <b class="k-tm">0</b> s</span><span>Record <b class="k-bs">–</b></span></div>',gLv(lv))+'<div class="tq"></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Mélanger</button></div>';
+  el.innerHTML=gTop('<div class="ghd"><span>Coups <b class="k-mv">0</b></span><span>Temps (s) <b class="k-tm">0</b></span><span>Record <b class="k-bs">–</b></span></div>',gLv(lv))+'<div class="tq"></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Mélanger</button></div>';
   const bd=el.querySelector(".tq"),st=el.querySelector(".st"),mvE=el.querySelector(".k-mv"),tm=el.querySelector(".k-tm"),bs=el.querySelector(".k-bs");
   const place=(n,i)=>{const r=i/N|0,c=i%N,G=2.2,C=(100-G*(N+1))/N;n.style.left=G+c*(C+G)+"%";n.style.top=G+r*(C+G)+"%";n.style.width=n.style.height=C+"%"};
   const build=()=>{bd.innerHTML="";bd.dataset.n=N;T.forEach((v,i)=>{if(!v)return;const n=document.createElement("button");n.className="tl";n.dataset.v=v;n.textContent=v;n.style.fontSize="calc(var(--bs)*"+(.34/N)+")";place(n,i);n.onclick=()=>tap(v);bd.appendChild(n)});refresh()};
@@ -2548,7 +2612,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=73;
+const APP_VER="4.0",APP_BUILD=74;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
