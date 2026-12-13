@@ -294,6 +294,17 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 .tq{--bs:min(92vw,var(--bh),600px);position:relative;width:var(--bs);aspect-ratio:1;background:#16213a;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .tq .tl{position:absolute;border-radius:14%;border:0;background:linear-gradient(#5b6cf0,#4151d8);color:#fff;font-weight:800;transition:left .14s ease-out,top .14s ease-out,background .2s;box-shadow:0 4px 10px rgba(0,0,0,.35);padding:0}.tq .tl.good{background:linear-gradient(#34d399,#10a37a)}
 
+.qe{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:14px;width:100%;align-items:start}
+.qeb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.qc{position:relative;border:0;border-radius:12px;padding:0;background:rgba(255,255,255,.1);color:#fff;overflow:hidden;cursor:pointer;transition:transform .25s,opacity .25s,filter .25s}
+.qc svg{display:block;width:100%;height:auto}.qc b{display:block;font-size:clamp(11px,1.7vh,15px);padding:2px 0 5px}
+.qc.off{opacity:.2;filter:grayscale(1);transform:scale(.93)}.qc.me{outline:3px solid #ffd23f}.qc.sel{outline:3px solid #22c55e}
+.qep{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}.qep .st.big{font-size:clamp(16px,2.4vh,22px)}
+.qq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.qq button{padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:clamp(12px,1.8vh,15px)}.qq button.used{opacity:.35;text-decoration:line-through}
+.qlog{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:12px}.qlog span{padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.1)}.qlog .y{color:#86efac}.qlog .n{color:#fca5a5}
+.qrev{display:flex;gap:10px;justify-content:center;font-size:12px}.qrev>div{width:42%;max-width:130px}.qrev svg{width:100%;height:auto;border-radius:10px;display:block}.yn{display:flex;gap:8px;justify-content:center}
+@media (max-width:820px),(orientation:portrait){.qe{grid-template-columns:1fr}.qeb{grid-template-columns:repeat(4,1fr)}}
+
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.6vh,16px);width:min(88vw,var(--bh),560px)}
 .ttt button,.mem button{aspect-ratio:1;border-radius:clamp(16px,3vh,26px);transition:transform .12s,background .2s;background:var(--chip);border:1px solid var(--line);font-size:clamp(28px,5vh,52px);display:grid;place-items:center}
 .ttt button.w{background:rgba(47,139,255,.35)}
@@ -2022,6 +2033,100 @@ GAMES.push(
  {id:"simon",t:"Simon",d:"Répétez la séquence de sons et de couleurs",c:"#c026d3",modes:["solo"],mount:(el,c)=>gSimon(el,{...c,id:"simon"})},
  {id:"taquin",t:"Taquin",d:"Remettez les tuiles dans l’ordre",c:"#4f46e5",modes:["solo"],mount:(el,c)=>gTaquin(el,{...c,id:"taquin"})});
 
+
+/* ---------- Qui est-ce ? ---------- */
+/* 24 personnages dessinés ici (visages originaux), 15 questions oui/non. Seul, contre l’ordinateur ou contre l’autre tablette. */
+const QE_SKIN=["#f3d2b3","#e0ac84","#b97a50","#7a4a2d"],QE_HAIR={noir:"#23201f",brun:"#6b4226",blond:"#e6c35a",roux:"#c4561e",gris:"#b9bcc2",chauve:"none"},QE_SHIRT=["#ef4444","#3b82f6","#22c55e","#f59e0b","#a855f7","#14b8a6"],QE_HATC=["#2563eb","#dc2626","#16a34a","#374151"],QE_BG=["#dbeafe","#fce7f3","#dcfce7","#fef3c7","#ede9fe","#cffafe"];
+const QE=[["Alice",1,"noir",2,1,0,1,0,0,1,0,0,4,1],["Bruno",0,"gris",0,0,0,0,1,0,0,1,0,0,0],["Chloé",1,"blond",2,1,1,0,0,0,1,1,0,0,2],["David",0,"noir",0,0,1,0,1,0,0,0,0,3,2],["Emma",1,"roux",0,1,1,1,0,0,0,1,1,4,1],["Félix",0,"roux",3,0,0,0,0,1,0,0,1,4,2],["Gaëlle",1,"brun",3,1,1,1,0,0,1,0,0,5,3],["Hugo",0,"noir",0,0,0,0,0,0,0,0,1,2,2],["Inès",1,"brun",1,0,0,0,0,0,1,1,1,1,3],["Jules",0,"brun",2,0,0,0,0,1,0,0,1,2,1],["Karim",0,"chauve",1,0,0,0,1,0,0,0,0,5,2],["Léa",1,"blond",3,1,0,0,0,0,0,0,1,3,0],["Marc",0,"chauve",3,0,1,0,0,0,0,0,0,5,1],["Nina",1,"blond",0,0,1,0,0,0,1,1,0,1,0],["Oscar",0,"noir",2,0,0,0,0,0,0,1,0,2,0],["Paul",0,"blond",1,1,0,0,0,0,0,0,0,4,3],["Rose",1,"roux",3,1,0,0,0,0,1,1,0,0,2],["Sami",0,"brun",3,0,0,0,0,0,0,0,0,2,3],["Théo",0,"gris",1,0,1,0,0,1,0,1,0,2,0],["Uma",1,"gris",3,1,1,0,0,0,1,0,0,2,3],["Victor",0,"chauve",2,0,0,1,1,0,0,0,0,2,1],["Yanis",0,"blond",2,0,0,1,0,0,0,1,0,2,3],["Zoé",1,"noir",0,1,0,0,0,0,1,0,0,2,0],["Armand",0,"brun",3,0,0,1,0,1,0,1,0,4,3]].map((a,i)=>({id:i,n:a[0],f:a[1],h:a[2],skin:a[3],long:a[4],gl:a[5],hat:a[6],beard:a[7],mus:a[8],ear:a[9],smile:a[10],fr:a[11],shirt:a[12],hatc:a[13]}));
+const QE_Q=[{id:"f",t:"Est-ce une femme ?",s:"Femme",f:c=>!!c.f},
+ {id:"noir",t:"Les cheveux sont-ils noirs ?",s:"Cheveux noirs",f:c=>c.h==="noir"},{id:"brun",t:"Les cheveux sont-ils bruns ?",s:"Cheveux bruns",f:c=>c.h==="brun"},{id:"blond",t:"Les cheveux sont-ils blonds ?",s:"Cheveux blonds",f:c=>c.h==="blond"},
+ {id:"roux",t:"Les cheveux sont-ils roux ?",s:"Cheveux roux",f:c=>c.h==="roux"},{id:"gris",t:"Les cheveux sont-ils gris ?",s:"Cheveux gris",f:c=>c.h==="gris"},{id:"chauve",t:"Le personnage est-il chauve ?",s:"Chauve",f:c=>c.h==="chauve"},
+ {id:"long",t:"Les cheveux sont-ils longs ?",s:"Cheveux longs",f:c=>!!c.long},{id:"gl",t:"Porte-t-il des lunettes ?",s:"Lunettes",f:c=>!!c.gl},{id:"hat",t:"Porte-t-il un chapeau ?",s:"Chapeau",f:c=>!!c.hat},
+ {id:"beard",t:"A-t-il une barbe ?",s:"Barbe",f:c=>!!c.beard},{id:"mus",t:"A-t-il une moustache ?",s:"Moustache",f:c=>!!c.mus},{id:"ear",t:"Porte-t-il des boucles d’oreilles ?",s:"Boucles d’oreilles",f:c=>!!c.ear},
+ {id:"smile",t:"Sourit-il largement ?",s:"Grand sourire",f:c=>!!c.smile},{id:"fr",t:"A-t-il des taches de rousseur ?",s:"Taches de rousseur",f:c=>!!c.fr}];
+const qeAns=(c,qid)=>{const q=QE_Q.find(x=>x.id===qid);return!!(q&&q.f(c))};
+/* Question que pose l’ordinateur : celle qui coupe le mieux les personnages encore possibles (le niveau règle la précision). */
+function qeAiQuestion(cand,asked,lvl){const n=cand.length,sc=QE_Q.filter(q=>!asked.includes(q.id)).map(q=>{const y=cand.filter(c=>q.f(c)).length;return{q,y,d:Math.abs(y-n/2)}}).filter(x=>x.y>0&&x.y<n);
+  if(!sc.length)return null;sc.sort((a,b)=>a.d-b.d||Math.random()-.5);
+  const pool=lvl==="hard"?sc.slice(0,1):lvl==="mid"?sc.slice(0,3):sc;return pick(pool).q}
+function qeFace(c,big){const sk=QE_SKIN[c.skin],hc=QE_HAIR[c.h],hr=c.h==="chauve"?"#6b4226":hc,sh=QE_SHIRT[c.shirt],ht=QE_HATC[c.hatc],dk="#2b2220";
+  let s=`<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.n)}"><rect width="100" height="124" fill="${QE_BG[c.id%6]}"/>`;
+  if(c.long&&c.h!=="chauve")s+=`<path d="M21 52C19 14 81 14 79 52L84 104C70 114 30 114 16 104Z" fill="${hc}"/>`;
+  s+=`<path d="M10 124C12 100 30 94 50 94C70 94 88 100 90 124Z" fill="${sh}"/><rect x="43" y="76" width="14" height="22" rx="5" fill="${sk}"/><path d="M43 90Q50 98 57 90" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`;
+  s+=`<circle cx="26" cy="56" r="5.5" fill="${sk}"/><circle cx="74" cy="56" r="5.5" fill="${sk}"/><ellipse cx="50" cy="54" rx="24" ry="29" fill="${sk}"/>`;
+  if(c.ear)s+=`<circle cx="25.500" cy="64" r="2.800" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="74.500" cy="64" r="2.800" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/>`;
+  if(c.h!=="chauve")s+=c.long?`<path d="M26 54C23 26 77 26 74 54C70 40 62 34 50 34C38 34 30 40 26 54Z" fill="${hc}"/>`:`<path d="M26 50C24 24 76 24 74 50C70 40 62 33 50 33C38 33 30 40 26 50Z" fill="${hc}"/>`;
+  else s+=`<ellipse cx="42" cy="35" rx="7" ry="3" fill="#fff" opacity=".35"/>`;
+  s+=`<ellipse cx="41" cy="54" rx="4.200" ry="4.600" fill="#fff"/><ellipse cx="59" cy="54" rx="4.200" ry="4.600" fill="#fff"/><circle cx="41.500" cy="54.500" r="2.400" fill="${dk}"/><circle cx="58.500" cy="54.500" r="2.400" fill="${dk}"/>`;
+  s+=`<path d="M35 47Q41 44 46 47M54 47Q59 44 65 47" fill="none" stroke="${hr}" stroke-width="2.200" stroke-linecap="round"/>`;
+  if(c.f)s+=`<path d="M36 52L34 50M64 52L66 50" stroke="${dk}" stroke-width="1.400" stroke-linecap="round"/>`;
+  s+=`<path d="M50 56Q47 63 50 65" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.800" stroke-linecap="round"/>`;
+  if(c.fr)s+=`<g fill="#a0522d" opacity=".6"><circle cx="38" cy="62" r="1"/><circle cx="42" cy="63.500" r="1"/><circle cx="36" cy="65" r="1"/><circle cx="62" cy="62" r="1"/><circle cx="58" cy="63.500" r="1"/><circle cx="64" cy="65" r="1"/></g>`;
+  if(c.beard)s+=`<path d="M26 58Q27 88 50 91Q73 88 74 58Q70 76 50 78Q30 76 26 58Z" fill="${hr}"/>`;
+  if(c.mus)s+=`<path d="M37 68Q43 62 50 66Q57 62 63 68Q57 70 50 68Q43 70 37 68Z" fill="${hr}"/>`;
+  s+=c.smile?`<path d="M40 70Q50 82 60 70Z" fill="#fff" stroke="${dk}" stroke-width="1.600" stroke-linejoin="round"/>`:`<path d="M43 72Q50 75 57 72" fill="none" stroke="${c.f?"#c2415a":dk}" stroke-width="2" stroke-linecap="round"/>`;
+  if(c.gl)s+=`<g fill="rgba(255,255,255,.25)" stroke="${dk}" stroke-width="1.800"><circle cx="41" cy="54" r="8"/><circle cx="59" cy="54" r="8"/><path d="M49 54H51M33 53L27 51M67 53L73 51" fill="none"/></g>`;
+  if(c.hat)s+=c.id%2?`<path d="M25 40C25 12 75 12 75 40Z" fill="${ht}"/><rect x="19" y="37" width="62" height="7" rx="3.500" fill="${ht}"/><rect x="25" y="33" width="50" height="4" fill="rgba(255,255,255,.35)"/>`:`<path d="M26 40C26 18 74 18 74 40Z" fill="${ht}"/><path d="M22 40Q50 32 78 40L76 45Q50 38 24 45Z" fill="${ht}"/><circle cx="50" cy="15" r="4" fill="#fff" opacity=".8"/>`;
+  return s+"</svg>"}
+Object.assign(FL,{quiest:'<svg viewBox="0 0 96 96"><circle cx="48" cy="46" r="26" fill="#fff"/><circle cx="39" cy="42" r="4" fill="#4338ca"/><circle cx="57" cy="42" r="4" fill="#4338ca"/><path d="M36 56Q48 67 60 56" fill="none" stroke="#4338ca" stroke-width="5" stroke-linecap="round"/><path d="M26 34Q48 6 70 34Q48 22 26 34Z" fill="#fbbf24"/><circle cx="76" cy="20" r="13" fill="#ff5a5f"/><text x="76" y="26" font-size="18" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">?</text></svg>'});
+function gQuiEst(el,ctx){
+  el.style.width="min(97vw,1180px)";
+  const remote=ctx.opp==="remote",cpu=ctx.opp==="cpu",solo=ctx.opp==="solo";
+  let ph,mine,theirs,off,asked,log,turn,first=remote?(ctx.o.first|0):Math.random()<.5?0:1,cand,nq,guess,pend,rdy,over;
+  el.innerHTML=gHdr(ctx,["joueur 1","joueur 2"])+'<div class="qe"><div class="qeb"></div><div class="qep"></div></div>';
+  const board=el.querySelector(".qeb"),pan=el.querySelector(".qep");
+  const myTurn=()=>solo||turn===(remote?ctx.me:0);
+  const reset=f=>{first=f;ph=solo?"play":"pick";mine=null;theirs=solo||cpu?pick(QE):null;off=new Set();asked=[];log=[];cand=QE.slice();cpuAsked.length=0;nq=0;guess=null;pend=null;rdy={me:false,peer:false};over=false;turn=first;draw()};
+  const secretName=c=>`<b>${esc(c.n)}</b>`;
+  const drawBoard=()=>{board.innerHTML=QE.map(c=>`<button class="qc${off.has(c.id)?" off":""}${mine&&mine.id===c.id?" me":""}${guess===c.id?" sel":""}" data-i="${c.id}" aria-label="${esc(c.n)}">${qeFace(c)}<b>${esc(c.n)}</b></button>`).join("");board.querySelectorAll(".qc").forEach(b=>b.onclick=()=>tapCard(+b.dataset.i))};
+  const logHtml=()=>log.length?'<div class="qlog">'+log.slice(-6).map(l=>`<span class="${l.v?"y":"n"}">${esc(l.s)} : ${l.v?"Oui":"Non"}</span>`).join("")+"</div>":"";
+  const qBtns=dis=>'<div class="qq">'+QE_Q.map(q=>{const u=asked.includes(q.id);return`<button data-q="${q.id}" class="${u?"used":""}" ${u||dis?"disabled":""}>${esc(q.s)}</button>`}).join("")+"</div>";
+  const drawPanel=()=>{let h="",st="";
+    if(over){h=`<div class="st big ${over.win?"win":"lose"}">${over.msg}</div><div class="qrev">${mine?`<div>Le vôtre<br>${qeFace(mine)}</div>`:""}${theirs?`<div>${solo?"Le mystère":"Le sien"}<br>${qeFace(theirs)}</div>`:""}</div>`+(solo?`<div class="gsub">${nq} question${nq>1?"s":""}${over.rec?" · record !":""}</div>`:"")+'<button class="btn" data-again>Nouvelle partie</button>'}
+    else if(ph==="pick"){h=`<div class="st big">Choisissez votre personnage secret</div><p class="gsub">Touchez-en un : ${remote?esc(ctx.peer):"l’ordinateur"} devra le deviner. Ne le montrez pas !</p>`}
+    else if(ph==="wait"){h=`<div class="st big">${mine?"Votre personnage : "+secretName(mine):""}</div><p class="gsub">En attente de ${esc(ctx.peer)}…</p>`}
+    else if(pend&&pend.by==="cpu"){h=`<div class="st big">L’ordinateur demande :</div><div class="st">« ${esc(pend.q.t)} »</div><p class="gsub">Votre personnage : ${secretName(mine)}</p><div class="yn"><button class="btn" data-yn="1">Oui</button><button class="btn ghost" data-yn="0">Non</button></div>`+logHtml()}
+    else if(guess!==null&&guess>=0){const c=QE[guess];h=`<div class="st big">C’est ${esc(c.n)} ?</div><div class="qrev"><div>${qeFace(c)}</div></div><div class="yn"><button class="btn" data-ok>Oui, je choisis</button><button class="btn ghost" data-no>Annuler</button></div>`}
+    else if(myTurn()){h=`<div class="st big">${solo?"Posez une question":"À vous de jouer"}</div>`+(mine?`<p class="gsub">Votre personnage : ${secretName(mine)}</p>`:"")+qBtns(false)+logHtml()+'<p class="gsub">Les personnages éliminés se grisent. Touchez-en un pour le remettre.</p><button class="btn ghost" data-guess>Je devine : choisir un personnage</button>'}
+    else{h=`<div class="st big">${cpu?"L’ordinateur réfléchit…":"Au tour de "+esc(ctx.peer)}</div>`+(mine?`<p class="gsub">Votre personnage : ${secretName(mine)}</p>`:"")+logHtml()}
+    pan.innerHTML=h;
+    pan.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q));pan.querySelectorAll("[data-yn]").forEach(b=>b.onclick=()=>answerCpu(b.dataset.yn==="1"));
+    const g=pan.querySelector("[data-guess]");if(g)g.onclick=()=>{guess=-1;sfx.tick();draw()};
+    const ok=pan.querySelector("[data-ok]");if(ok)ok.onclick=()=>makeGuess(guess);const no=pan.querySelector("[data-no]");if(no)no.onclick=()=>{guess=null;draw()};
+    const ag=pan.querySelector("[data-again]");if(ag)ag.onclick=()=>{const f=remote?1-first:Math.random()<.5?0:1;if(remote)ctx.net.send({op:"again",first:f});reset(f)}};
+  const draw=()=>{drawBoard();drawPanel();if(guess===-1){pan.innerHTML=`<div class="st big">Touchez le personnage à deviner</div><button class="btn ghost" data-no>Annuler</button>`;pan.querySelector("[data-no]").onclick=()=>{guess=null;draw()}}};
+  const finish=(win,msg)=>{const rec=solo&&win&&(!LS.get(pk("qebest"),0)||nq<LS.get(pk("qebest"),0));if(rec)LS.set(pk("qebest"),nq);over={win,msg,rec};win?(sfx.win(),haptic("win"),confetti()):(sfx.lose(),haptic("lose"));draw()};
+  const eliminate=(q,v)=>{QE.forEach(c=>{if(qeAns(c,q.id)!==v)off.add(c.id)})};
+  function tapCard(i){if(over)return;
+    if(ph==="pick"){mine=QE[i];sfx.tick();if(remote){rdy.me=true;ctx.net.send({op:"ready"});ph=rdy.peer?"play":"wait";draw()}else{ph="play";draw();if(cpu&&!myTurn())setTimeout(cpuPlay,900)}return}
+    if(guess===-1){guess=i;draw();return}
+    if(ph==="wait"||pend)return;off.has(i)?off.delete(i):off.add(i);drawBoard()}
+  function ask(qid){if(over||!myTurn()||pend||ph!=="play")return;const q=QE_Q.find(x=>x.id===qid);if(!q)return;asked.push(qid);nq++;sfx.tick();
+    if(solo||cpu){const v=qeAns(theirs,qid);pend={by:"me"};setTimeout(()=>{pend=null;log.push({s:q.s,v});eliminate(q,v);v?sfx.match():sfx.miss();if(!solo){turn=1;}draw();if(cpu)setTimeout(cpuPlay,1000)},solo?150:600);return}
+    ctx.net.send({op:"q",k:qid});turn=1-ctx.me;draw()}
+  function makeGuess(i){if(over)return;const c=QE[i];guess=null;
+    if(solo){if(c.id===theirs.id){nq++;return finish(true,"Bravo, c’était "+esc(c.n)+" !")}nq+=2;off.add(i);sfx.miss();haptic("err");log.push({s:"Ce n’est pas "+c.n,v:false});draw();return}
+    if(cpu)return c.id===theirs.id?finish(true,"Vous avez trouvé : "+esc(c.n)+" !"):finish(false,"Raté : ce n’était pas "+esc(c.n)+". L’ordinateur gagne.");
+    ctx.net.send({op:"g",id:i});ph="wait";draw()}
+  /* tour de l’ordinateur */
+  function cpuPlay(){if(over||!cpu)return;const n=cand.length,lvl=ctx.lvl;
+    const gs=n===1||(n===2&&(lvl==="easy"||lvl==="mid"&&Math.random()<.4));const q=gs?null:qeAiQuestion(cand,cpuAsked.map(x=>x.id),lvl);
+    if(gs||!q){const c=pick(cand);return c.id===mine.id?finish(false,"L’ordinateur a trouvé : "+esc(c.n)+". Il gagne !"):finish(true,"L’ordinateur se trompe (il pensait à "+esc(c.n)+"). Vous gagnez !")}
+    cpuAsked.push({id:q.id,cpu:1});pend={by:"cpu",q};sfx.tick();draw()}
+  const cpuAsked=[];
+  function answerCpu(v){const q=pend.q;if(qeAns(mine,q.id)!==v){sfx.error();haptic("err");toast("Regardez bien votre personnage : ce n’est pas la bonne réponse");return}
+    cand=cand.filter(c=>qeAns(c,q.id)===v);pend=null;turn=0;log.push({s:"Ordinateur — "+q.s,v});sfx.tick();draw()}
+  if(ctx.net)ctx.net.on=d=>{
+    if(d.op==="ready"){rdy.peer=true;if(rdy.me&&ph==="wait"){ph="play";draw()}}
+    else if(d.op==="q"){const q=QE_Q.find(x=>x.id===d.k);if(!q||!mine)return;const v=qeAns(mine,q.id);ctx.net.send({op:"a",k:q.id,v});log.push({s:ctx.peer+" — "+q.s,v});turn=ctx.me;sfx.tick();draw()}
+    else if(d.op==="a"){const q=QE_Q.find(x=>x.id===d.k);if(!q)return;log.push({s:q.s,v:d.v});eliminate(q,d.v);d.v?sfx.match():sfx.miss();turn=1-ctx.me;draw()}
+    else if(d.op==="g"){const win=!!mine&&d.id===mine.id;ctx.net.send({op:"r",win,secret:mine?mine.id:-1});theirs=null;finish(!win,win?esc(ctx.peer)+" a trouvé votre personnage : perdu.":esc(ctx.peer)+" se trompe : vous gagnez !");}
+    else if(d.op==="r"){theirs=QE[d.secret]||theirs;finish(!!d.win,d.win?"Trouvé : "+esc(theirs.n)+" ! Vous gagnez !":"Raté : ce n’était pas lui. "+esc(ctx.peer)+" gagne.")}
+    else if(d.op==="again")reset(d.first);else if(d.op==="left")say(pan.querySelector(".st")||pan,ctx.peer+" a quitté la partie")};
+  reset(first)}
+
+GAMES.push({id:"quiest",t:"Qui est-ce ?",d:"Devinez le personnage en posant des questions",c:"#4f46e5",modes:["solo","cpu","remote"],oppLabel:{solo:["Seul","L’ordinateur choisit, vous posez les questions"],cpu:["Contre l’ordinateur","Chacun devine le personnage de l’autre"],remote:["Autre tablette","Chacun devine le personnage de l’autre"]},mount:(el,c)=>gQuiEst(el,{...c,id:"quiest"})});
+
 const avHtml=p=>`<span class="av" style="background:${p.color}">${esc((p.name.trim()[0]||"?").toUpperCase())}${p.kids?`<i class="kb">${ICON.kid}</i>`:""}</span>`;
 function applyProfileUI(){const p=prof();$("#avatar").outerHTML=avHtml(p).replace('class="av"','class="av" id="avatar"');$("#whoN").textContent=p.name;if(p.kids)document.documentElement.setAttribute("data-kids","1");else document.documentElement.removeAttribute("data-kids");
   const v=$("#vol");v.max=p.kids?70:100;if(p.kids&&vol>70){vol=70;LS.set("mg.vol",70)}applyVol();pct(v)}
@@ -2316,7 +2421,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=68;
+const APP_VER="4.0",APP_BUILD=69;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

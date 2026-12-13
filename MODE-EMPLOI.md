@@ -61,3 +61,10 @@ Films → **Ajouter** → **Depuis un lien**, puis collez l'adresse de la liste.
 Dans MG Remote, carte « Menu de la tablette » → **Ajouter des films par lien**. Collez un ou plusieurs liens (un par ligne : page de film, site, liste M3U, flux m3u8), puis **Envoyer à la tablette**. La tablette analyse les liens elle-même (serveur vidéo, titre propre, jaquette), les ajoute à Films & Séries et renvoie un bilan à l'iPhone. Les films sont ensuite dans la liste « Films » de la remote, prêts à lancer. Il faut que la tablette soit allumée, connectée et que le contenu ne soit pas bloqué. 20 liens au maximum par envoi. Page de la tablette en build 68 ou plus ; l'application iPhone (IPA) est à réinstaller pour voir ce nouvel écran.
 
 Plusieurs liens se collent aussi directement sur la tablette : Films → Ajouter → Depuis un lien, un lien par ligne.
+
+## Jeu « Qui est-ce ? »
+
+Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'application, 15 questions oui/non (cheveux, lunettes, chapeau, barbe…). Trois façons de jouer :
+- **Seul** : l'ordinateur choisit un personnage mystère, vous posez des questions, les personnages écartés se grisent (touchez-en un pour le remettre), puis vous devinez. Le nombre de questions est gardé comme record.
+- **Contre l'ordinateur** (3 niveaux) : chacun choisit un personnage secret ; à tour de rôle on pose une question ou on devine. Quand l'ordinateur demande, vous répondez Oui ou Non (une mauvaise réponse est refusée). Deviner faux fait perdre.
+- **Autre tablette** : même partie en direct via la synchronisation ; la réponse à chaque question est donnée automatiquement et honnêtement.
