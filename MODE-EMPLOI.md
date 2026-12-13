@@ -73,3 +73,8 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - Un profil enfant n'a accès qu'à **Films, Livres et Jeux**. Chaînes TV, Musique, Photos, Applications et **Réglages** sont masqués/bloqués.
 - Pour revenir en mode adulte : bouton cadenas en haut → code PIN adulte (5 erreurs = blocage 60 s).
 - Le remote iPhone (adulte) peut toujours naviguer partout.
+
+## Chaînes TV : plein écran et panneau latéral
+- Bouton **plein écran** du lecteur : vrai plein écran si disponible, sinon plein écran de secours (fonctionne dans l'APK). Retour Android ou Échap = sortie.
+- La liste des chaînes se **replie seule** après quelques secondes (6 s, 5 s en plein écran). Pour la rouvrir : poignée à gauche, balayage vers la droite depuis le bord, bouton ☰ ou touche ←. Elle ne se replie pas pendant la saisie.
+- Zapping : boutons ‹ › du lecteur, ou flèches ↑ ↓ du clavier. La chaîne en cours est repérée par un indicateur animé.
