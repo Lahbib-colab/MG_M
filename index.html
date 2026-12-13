@@ -1578,13 +1578,18 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
     <div class="msub" id="liSt" style="min-height:1.4em"></div><div class="lires" id="liRes"></div>
     <div class="mact stick"><button class="btn" data-go>Analyser</button><button class="btn ghost" data-diag style="display:none">Diagnostic</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const st=m.querySelector("#liSt"),res=m.querySelector("#liRes"),go=m.querySelector("[data-go]"),sq=tv?" sq":"";let stage="in";
+  m.addEventListener("change",async e=>{const inp=e.target.closest&&e.target.closest("[data-t]");if(!inp||tv||!inp.classList.contains("ptxt"))return;const k=+inp.dataset.t,x=found[k],v=inp.value.trim();if(!x||!v)return;
+    const c=MGP.cleanName(v);if(c.title&&c.title!==v&&c.base){inp.value=c.title}
+    x.auto=false;x.base=c.base;x.year=c.year;x.season=c.season;x.episode=c.episode;
+    if(x.image||x.cover||!m.querySelector("#liWiki")||!m.querySelector("#liWiki").checked)return;
+    const box=inp.closest(".lir").querySelector(".lith");try{const u=await MGP.poster(c.base,c.year,c.season||c.episode?"serie":"film");if(u&&!x.image){x.image=u;x.wiki=true;if(box)box.innerHTML=`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`}}catch{/* affiche introuvable */}});
   const sel=()=>[...m.querySelectorAll("[data-k]")].filter(c=>c.checked).map(c=>{const i=+c.dataset.k;return{...found[i],title:(m.querySelector('[data-t="'+i+'"]').value||found[i].title).trim()}});
   const cnt=()=>{const n=sel().length;go.textContent=stage==="res"?(n?"Ajouter "+n+(tv?" chaîne"+(n>1?"s":""):" à Films & Séries"):"Rien de sélectionné"):"Analyser";go.disabled=stage==="res"&&!n;const a=m.querySelector("#liAll");if(a)a.checked=n===found.length};
   /* Vérifie les jaquettes en arrière-plan : une image vide ou commune à plusieurs films est remplacée par l'image de secours (ou retirée) dans l'aperçu. */
   const refine=async()=>{const lib=await dbAll("films"),used=new Map();lib.forEach(f=>{if(f.jaq)used.set(f.jaq,(used.get(f.jaq)||0)+1)});let k=0;const list=found.map((x,i)=>[x,i]).filter(([x])=>!x.forced&&(x.image||(x.alts&&x.alts.length))).slice(0,40);
     const work=async()=>{while(k<list.length){const[x,i]=list[k++];const c=await pickCover(x,used);x.pre=c;if(c.url!==x.image){x.image=c.url;const th=m.querySelector('[data-k="'+i+'"]');const box=th&&th.parentElement.querySelector(".lith");if(box){box.innerHTML=c.url?`<img src="${esc(c.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<i>${tv?ICON.tv:ICON.video}</i>`}}}};
     if(!tv)await Promise.all([work(),work(),work(),work()])};
-  const show=()=>{stage="res";res.innerHTML=`<div class="lihead"><label><input type="checkbox" id="liAll" checked> Tout sélectionner</label><span>${plural(found.length,tv?"chaîne trouvée":"vidéo trouvée",tv?"chaînes trouvées":"vidéos trouvées")}</span></div>`+found.map((x,i)=>`<div class="lir${sq}"><input type="checkbox" data-k="${i}" checked><span class="lith">${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<i>${tv?ICON.tv:ICON.video}</i>`}</span><span class="lit"><input class="ptxt" data-t="${i}" value="${esc(x.title)}"><small>${x.auto?"<b style=\"color:#fbbf24\">Titre à vérifier</b> · ":""}${esc((x.group?x.group+" · ":"")+hostOf(x.url))}</small></span>${lastCand&&!tv?`<button class="x pkb" data-pick="${i}" aria-label="Choisir le titre et la jaquette parmi ceux de la page">${ICON.dots}</button>`:""}<div class="pk" data-pk="${i}" hidden></div></div>`).join("");cnt();res.scrollTop=0;refine().catch(()=>{})};
+  const show=()=>{stage="res";res.innerHTML=`<div class="lihead"><label><input type="checkbox" id="liAll" checked> Tout sélectionner</label><span>${plural(found.length,tv?"chaîne trouvée":"vidéo trouvée",tv?"chaînes trouvées":"vidéos trouvées")}</span></div>`+found.map((x,i)=>`<div class="lir${sq}"><input type="checkbox" data-k="${i}" checked><span class="lith">${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<i>${tv?ICON.tv:ICON.video}</i>`}</span><span class="lit"><input class="ptxt" data-t="${i}" value="${esc(x.auto?"":x.title)}" placeholder="Titre du film (à saisir)"><small>${x.auto?"<b style=\"color:#fbbf24\">Titre à vérifier</b> · ":""}${esc((x.group?x.group+" · ":"")+hostOf(x.url))}</small></span>${lastCand&&!tv?`<button class="x pkb" data-pick="${i}" aria-label="Choisir le titre et la jaquette parmi ceux de la page">${ICON.dots}</button>`:""}<div class="pk" data-pk="${i}" hidden></div></div>`).join("");cnt();res.scrollTop=0;refine().catch(()=>{})};
   const err=e=>{const r=e.reasons||[];st.innerHTML=`<b style="color:#f87171">${esc(e.message||"Échec")}</b>`+(r.length?`<br><small>${esc(r.join(" · "))}</small><br>Essayez de coller le code source dans « Si le site refuse l\u2019accès », ou appairez la tablette au serveur MG.`:"")};
   const analyze=async()=>{if(busy)return;busy=true;go.disabled=true;res.innerHTML="";found=[];stage="in";const url=m.querySelector("#liU").value.trim(),txt=m.querySelector("#liT").value.trim();setCfg({proxyTpl:m.querySelector("#liP").value.trim()});
     try{let data=txt,ct="",fin=url;
@@ -2279,7 +2284,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=63;
+const APP_VER="4.0",APP_BUILD=64;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
