@@ -2014,35 +2014,74 @@ function gSnake(el,ctx){const N=18,S=40;let lv=gLvGet(ctx),sn,dir,q,food,score,s
   const loop=t=>{if(!gAlive(el))return;const dt=Math.min(60,t-(last||t));last=t;if(state==="run"){acc+=dt;while(acc>=speed&&state==="run"){acc-=speed;step()}}draw(dt);requestAnimationFrame(loop)};
   gSwipe(cv,turn,20);gKeys(el,turn);gLvBind(el,l=>{lv=l;gLvSet(ctx.id,l);reset()});el.querySelector("[data-r]").onclick=reset;reset();requestAnimationFrame(loop)}
 
-/* ----- Casse-briques ----- */
-function gBreak(el,ctx){const W=640,H=480,COLS=9,BW=W/COLS,BH=24,PH=14;let lv=gLvGet(ctx),br,ball,pad,lives,score,level,state,last=0,parts=[],keys={L:0,R:0};
-  el.innerHTML=gTop(gHead("casse",'<span>Vies <b class="k-lv">3</b></span><span>Niveau <b class="k-nv">1</b></span>'),gLv(lv))+'<canvas class="gcv wide" width="'+W+'" height="'+H+'"></canvas><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Nouvelle partie</button></div>';
-  const cv=el.querySelector("canvas"),x=cv.getContext("2d"),st=el.querySelector(".st"),sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs"),lvEl=el.querySelector(".k-lv"),nvEl=el.querySelector(".k-nv");
-  const CF={easy:{v:330,w:150},mid:{v:400,w:120},hard:{v:470,w:92}};
-  const COL=["#ff5a5f","#ff9f43","#ffd23f","#7bd88f","#38bdf8","#a78bfa"];
-  const build=()=>{br=[];const rows=Math.min(6,3+level);for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++)br.push({x:c*BW+3,y:60+r*(BH+4),w:BW-6,h:BH,c:COL[r%6],hp:1})};
-  const serve=()=>{pad={x:W/2,w:CF[lv].w};const sp=CF[lv].v+level*18;ball={x:W/2,y:H-60,vx:0,vy:0,r:9,sp};state="ready";say(st,"Touchez pour lancer la balle · glissez pour déplacer la raquette")};
-  const reset=()=>{lives=3;score=0;level=1;parts=[];build();serve();sc.textContent=0;lvEl.textContent=3;nvEl.textContent=1;bs.textContent=gBest("casse_"+lv)};
-  const launch=()=>{if(state==="ready"){const a=-Math.PI/2+(Math.random()-.5)*.7;ball.vx=Math.cos(a)*ball.sp;ball.vy=Math.sin(a)*ball.sp;state="run";say(st,"")}else if(state==="over")reset()};
+/* ----- Casse-briques : 12 niveaux, briques solides / dorées / indestructibles, bonus (billes, laser, raquette, vie) ----- */
+const BRK_LV=[
+ ["111111111","222222222","333333333"],
+ ["1.1.1.1.1",".2.2.2.2.","3.3.3.3.3",".4.4.4.4."],
+ ["....1....","...222...","..33333..",".4444444.","555555555"],
+ ["S1111111S","2S22222S2","33S333S33","444S4S444"],
+ ["1X2X3X4X5","1X2X3X4X5","1X2X3X4X5","1.2.3.4.5"],
+ ["....S....","...121...","..23132..",".3414143.","..23132..","...121...","....S...."],
+ ["SSSSSSSSS","S1111111S","S2222222S","S3X333X3S","S1111111S"],
+ ["1.XXXXX.1","23.333.32","455555555","6.6.6.6.6","S.S.S.S.S"],
+ ["111111111","SSSSSSSSS","222222222","GGGGGGGGG","333333333"],
+ ["X.......X","G1111111G","GS22222SG","G3G3G3G3G","X4444444X","..X...X.."],
+ ["GGGGGGGGG","G5555555G","G4SSSSS4G","G3S2X2S3G","G4SSSSS4G","G5555555G"],
+ ["X1S2G2S1X","1S2G3G2S1","S2G3X3G2S","1S2G3G2S1","X1S2G2S1X","....6...."]];
+function gBreak(el,ctx){const W=640,H=480,COLS=9,BW=W/COLS,BH=22,PH=14,PY=H-30;let lv=gLvGet(ctx),br,balls,pad,lives,score,level,state,last=0,parts=[],caps=[],bolts=[],laser=0,fireT=0,wideT=0,banner=0,keys={L:0,R:0};
+  el.innerHTML=gTop(gHead("casse",'<span>Vies <b class="k-lv">3</b></span><span>Niveau <b class="k-nv">1</b></span><span>Billes <b class="k-bl">1</b></span>'),gLv(lv))+'<canvas class="gcv wide" width="'+W+'" height="'+H+'"></canvas><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Nouvelle partie</button></div>';
+  const cv=el.querySelector("canvas"),x=cv.getContext("2d"),st=el.querySelector(".st"),sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs"),lvEl=el.querySelector(".k-lv"),nvEl=el.querySelector(".k-nv"),blEl=el.querySelector(".k-bl");
+  const CF={easy:{v:320,w:150,d:.22},mid:{v:390,w:120,d:.18},hard:{v:460,w:92,d:.14}};
+  const COL=["#ff5a5f","#ff9f43","#ffd23f","#7bd88f","#38bdf8","#a78bfa"],HP={S:2,G:3,X:99};
+  const build=()=>{br=[];const P=BRK_LV[(level-1)%BRK_LV.length];P.forEach((row,r)=>{for(let c=0;c<COLS;c++){const ch=row[c];if(!ch||ch==="."||ch===" ")continue;
+      const t=ch==="S"||ch==="G"||ch==="X"?ch:"n",hp=HP[ch]||1+(level>BRK_LV.length&&(r+c)%5===0?1:0);br.push({x:c*BW+3,y:52+r*(BH+4),w:BW-6,h:BH,t,c:t==="n"?COL[(+ch-1)%6]:t==="S"?"#aab4c8":t==="G"?"#e6b422":"#4b5568",hp,hp0:hp})}})};
+  const nBall=()=>balls.length,upBl=()=>{blEl.textContent=balls.length};
+  const serve=()=>{pad={x:W/2,w:CF[lv].w};caps=[];bolts=[];laser=0;wideT=0;const sp=Math.min(CF[lv].v+level*14,CF[lv].v*1.6);balls=[{x:W/2,y:H-60,vx:0,vy:0,r:8,sp}];state="ready";upBl();say(st,"Touchez pour lancer · bonus : ●●● billes · ⚡ laser · ↔ raquette · ♥ vie")};
+  const reset=()=>{lives=3;score=0;level=1;parts=[];build();serve();banner=1.6;sc.textContent=0;lvEl.textContent=3;nvEl.textContent=1;bs.textContent=gBest("casse_"+lv)};
+  const launch=()=>{if(state==="ready"){const b=balls[0],a=-Math.PI/2+(Math.random()-.5)*.7;b.vx=Math.cos(a)*b.sp;b.vy=Math.sin(a)*b.sp;state="run";say(st,"")}else if(state==="over")reset()};
   const burst=(px,py,c)=>{for(let i=0;i<10;i++){const a=Math.random()*6.28,v=40+Math.random()*160;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}};
-  const upd=dt=>{pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,pad.x+(keys.R-keys.L)*520*dt));if(state==="ready"){ball.x=pad.x;ball.y=H-30-PH-ball.r-2;return}
-    if(state!=="run")return;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-    if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);gTone(520,.05)}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);gTone(520,.05)}if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);gTone(520,.05)}
-    const py=H-30;if(ball.vy>0&&ball.y+ball.r>=py-PH/2&&ball.y-ball.r<=py+PH/2&&Math.abs(ball.x-pad.x)<=pad.w/2+ball.r){const k=(ball.x-pad.x)/(pad.w/2),a=-Math.PI/2+k*1.05,sp=Math.min(ball.sp*1.9,Math.hypot(ball.vx,ball.vy)*1.01);ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;ball.y=py-PH/2-ball.r;gTone(300,.06);haptic("tap")}
-    for(const b of br){if(b.hp<=0)continue;const cx=Math.max(b.x,Math.min(ball.x,b.x+b.w)),cy=Math.max(b.y,Math.min(ball.y,b.y+b.h)),dx=ball.x-cx,dy=ball.y-cy;
-      if(dx*dx+dy*dy<=ball.r*ball.r){b.hp=0;if(Math.abs(dx)>Math.abs(dy))ball.vx=dx>0?Math.abs(ball.vx):-Math.abs(ball.vx);else ball.vy=dy>0?Math.abs(ball.vy):-Math.abs(ball.vy);score+=10*level;sc.textContent=score;burst(b.x+b.w/2,b.y+b.h/2,b.c);sfx.tick();break}}
-    if(!br.some(b=>b.hp>0)){level++;nvEl.textContent=level;build();serve();sfx.win();confetti();haptic("win");say(st,"Niveau "+level+" ! Touchez pour lancer")}
-    if(ball.y>H+20){lives--;lvEl.textContent=Math.max(0,lives);sfx.lose();haptic("lose");if(lives<=0){state="over";const nr=gSave("casse_"+lv,score);say(st,nr&&score>0?"Terminé · nouveau record "+score+" ! Touchez pour rejouer":"Terminé · score "+score+" · touchez pour rejouer",nr&&score>0?"win":"lose");if(nr&&score>0)confetti()}else serve()}};
+  const BON={B:{c:"#22c55e"},L:{c:"#ef4444"},W:{c:"#38bdf8"},V:{c:"#f472b6"}};
+  const drop=(px,py,t)=>{caps.push({x:px,y:py,t})};
+  const maybeDrop=b=>{if(b.t==="X")return;const r=Math.random();if(r<CF[lv].d){const q=Math.random();drop(b.x+b.w/2,b.y+b.h/2,q<.42?"B":q<.74?"L":q<.94?"W":"V")}};
+  const gain=(b,pts)=>{score+=pts*level;sc.textContent=score};
+  const killBrick=b=>{b.hp=0;gain(b,10*b.hp0);burst(b.x+b.w/2,b.y+b.h/2,b.c);maybeDrop(b);sfx.tick()};
+  const hurt=(b,n)=>{if(b.t==="X"){gTone(180,.04);return}b.hp-=n;if(b.hp<=0)killBrick(b);else{gTone(b.t==="G"?260:340,.05);b.flash=.12}};
+  const apply=t=>{if(t==="B"){const src=balls[0];if(src){const sp=Math.hypot(src.vx,src.vy)||src.sp;for(const d of[-.5,.5]){if(balls.length>=7)break;const a=Math.atan2(src.vy||-1,src.vx)+d;balls.push({x:src.x,y:src.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:8,sp:src.sp})}upBl()}say(st,"Bonus : billes en plus !")}
+    else if(t==="L"){laser=12;say(st,"Bonus : laser pendant 12 s !")}else if(t==="W"){wideT=14;say(st,"Bonus : raquette élargie !")}else if(t==="V"){lives=Math.min(6,lives+1);lvEl.textContent=lives;say(st,"Bonus : une vie en plus !")}
+    sfx.win&&gTone(740,.12);haptic("tap");score+=50;sc.textContent=score};
+  const hitBrick=bl=>{for(const b of br){if(b.hp<=0)continue;const cx=Math.max(b.x,Math.min(bl.x,b.x+b.w)),cy=Math.max(b.y,Math.min(bl.y,b.y+b.h)),dx=bl.x-cx,dy=bl.y-cy;
+      if(dx*dx+dy*dy<=bl.r*bl.r){if(Math.abs(dx)>Math.abs(dy)){bl.vx=dx>0?Math.abs(bl.vx):-Math.abs(bl.vx);bl.x+=dx>0?1:-1}else{bl.vy=dy>0?Math.abs(bl.vy):-Math.abs(bl.vy);bl.y+=dy>0?1:-1}hurt(b,1);return}}};
+  const left=()=>br.some(b=>b.hp>0&&b.t!=="X");
+  const upd=dt=>{const base=CF[lv].w;pad.w=wideT>0?base*1.5:base;pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,pad.x+(keys.R-keys.L)*520*dt));if(banner>0)banner-=dt;br.forEach(b=>{if(b.flash>0)b.flash-=dt});
+    if(state==="ready"){balls[0].x=pad.x;balls[0].y=PY-PH-balls[0].r-2;return}if(state!=="run")return;
+    if(wideT>0)wideT-=dt;if(laser>0){laser-=dt;fireT-=dt;if(fireT<=0){fireT=.3;bolts.push({x:pad.x-pad.w/2+8,y:PY-PH},{x:pad.x+pad.w/2-8,y:PY-PH});gTone(900,.04,"square",.05)}}
+    for(const q of bolts){q.y-=640*dt;for(const b of br){if(b.hp>0&&q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h){q.dead=1;hurt(b,1);break}}if(q.y<0)q.dead=1}bolts=bolts.filter(q=>!q.dead);
+    for(const c of caps){c.y+=140*dt;if(c.y>=PY-PH&&c.y<=PY+PH+10&&Math.abs(c.x-pad.x)<=pad.w/2+14){c.dead=1;apply(c.t)}else if(c.y>H+20)c.dead=1}caps=caps.filter(c=>!c.dead);
+    for(const ball of balls){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+      if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);gTone(520,.05)}if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);gTone(520,.05)}if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);gTone(520,.05)}
+      if(ball.vy>0&&ball.y+ball.r>=PY-PH/2&&ball.y-ball.r<=PY+PH/2&&Math.abs(ball.x-pad.x)<=pad.w/2+ball.r){const k=(ball.x-pad.x)/(pad.w/2),a=-Math.PI/2+k*1.05,sp=Math.min(ball.sp*1.9,Math.hypot(ball.vx,ball.vy)*1.01);ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;ball.y=PY-PH/2-ball.r;gTone(300,.06);haptic("tap")}
+      hitBrick(ball)}
+    balls=balls.filter(b=>b.y<=H+20);upBl();
+    if(!left()){level++;nvEl.textContent=level;build();serve();banner=1.6;sfx.win();confetti();haptic("win");say(st,"Niveau "+level+" ! Touchez pour lancer");return}
+    if(!balls.length){lives--;lvEl.textContent=Math.max(0,lives);sfx.lose();haptic("lose");if(lives<=0){state="over";const nr=gSave("casse_"+lv,score);say(st,nr&&score>0?"Terminé · nouveau record "+score+" ! Touchez pour rejouer":"Terminé · score "+score+" · touchez pour rejouer",nr&&score>0?"win":"lose");if(nr&&score>0)confetti()}else serve()}};
+  const cap=(c)=>{x.fillStyle=BON[c.t].c;x.shadowColor=BON[c.t].c;x.shadowBlur=10;x.beginPath();x.roundRect(c.x-17,c.y-9,34,18,9);x.fill();x.shadowBlur=0;x.fillStyle="#fff";x.strokeStyle="#fff";x.lineWidth=2;
+    if(c.t==="B"){for(const d of[-9,0,9]){x.beginPath();x.arc(c.x+d,c.y,2.8,0,6.3);x.fill()}}else if(c.t==="L"){x.fillRect(c.x-6,c.y-6,3,12);x.fillRect(c.x+3,c.y-6,3,12)}else if(c.t==="W"){x.beginPath();x.moveTo(c.x-10,c.y);x.lineTo(c.x+10,c.y);x.moveTo(c.x-10,c.y);x.lineTo(c.x-6,c.y-4);x.moveTo(c.x-10,c.y);x.lineTo(c.x-6,c.y+4);x.moveTo(c.x+10,c.y);x.lineTo(c.x+6,c.y-4);x.moveTo(c.x+10,c.y);x.lineTo(c.x+6,c.y+4);x.stroke()}else{x.font="bold 14px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("♥",c.x,c.y+1)}};
   const draw=dt=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#101a2e");g.addColorStop(1,"#0a1020");x.fillStyle=g;x.fillRect(0,0,W,H);
-    for(const b of br){if(b.hp<=0)continue;x.fillStyle=b.c;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,6);x.fill();x.fillStyle="rgba(255,255,255,.28)";x.beginPath();x.roundRect(b.x+3,b.y+3,b.w-6,6,3);x.fill()}
+    for(const b of br){if(b.hp<=0)continue;x.fillStyle=b.flash>0?"#fff":b.c;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,6);x.fill();x.fillStyle="rgba(255,255,255,.28)";x.beginPath();x.roundRect(b.x+3,b.y+3,b.w-6,5,3);x.fill();
+      if(b.t==="X"){x.strokeStyle="rgba(255,255,255,.25)";x.lineWidth=2;x.beginPath();x.moveTo(b.x+6,b.y+b.h-5);x.lineTo(b.x+b.w-6,b.y+5);x.stroke()}else if(b.t!=="n"&&b.hp<b.hp0){x.strokeStyle="rgba(0,0,0,.45)";x.lineWidth=1.5;x.beginPath();x.moveTo(b.x+b.w*.3,b.y+2);x.lineTo(b.x+b.w*.45,b.y+b.h/2);x.lineTo(b.x+b.w*.35,b.y+b.h-2);x.stroke()}}
     parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.l-=dt*1.8;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.fillRect(p.x-3,p.y-3,6,6)}x.globalAlpha=1;
-    const py=H-30;x.fillStyle="#e8eefc";x.shadowColor="#2f8bff";x.shadowBlur=14;x.beginPath();x.roundRect(pad.x-pad.w/2,py-PH/2,pad.w,PH,7);x.fill();x.shadowBlur=0;
-    x.fillStyle="#fff";x.shadowColor="#fff";x.shadowBlur=12;x.beginPath();x.arc(ball.x,ball.y,ball.r,0,6.3);x.fill();x.shadowBlur=0;
+    caps.forEach(cap);x.fillStyle="#ff4d4d";x.shadowColor="#ff2020";x.shadowBlur=10;for(const q of bolts)x.fillRect(q.x-1.5,q.y-12,3,14);x.shadowBlur=0;
+    x.fillStyle="#e8eefc";x.shadowColor=laser>0?"#ff4d4d":"#2f8bff";x.shadowBlur=14;x.beginPath();x.roundRect(pad.x-pad.w/2,PY-PH/2,pad.w,PH,7);x.fill();x.shadowBlur=0;
+    if(laser>0){x.fillStyle="#ef4444";x.fillRect(pad.x-pad.w/2+4,PY-PH/2-7,8,8);x.fillRect(pad.x+pad.w/2-12,PY-PH/2-7,8,8)}
+    x.fillStyle="#fff";x.shadowColor="#fff";x.shadowBlur=12;for(const b of balls){x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);x.fill()}x.shadowBlur=0;
+    if(laser>0||wideT>0){x.font="12px sans-serif";x.textAlign="left";x.textBaseline="alphabetic";let yy=H-8;if(laser>0){x.fillStyle="#ef4444";x.fillRect(8,yy-8,Math.min(1,laser/12)*70,6);yy-=10}if(wideT>0){x.fillStyle="#38bdf8";x.fillRect(8,yy-8,Math.min(1,wideT/14)*70,6)}}
+    if(banner>0&&state!=="over"){x.globalAlpha=Math.min(1,banner);x.fillStyle="#fff";x.font="bold 34px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("Niveau "+level,W/2,H/2+40);x.globalAlpha=1}
     if(state==="over"){x.fillStyle="rgba(0,0,0,.5)";x.fillRect(0,0,W,H)}};
   const loop=t=>{if(!gAlive(el))return;const dt=Math.min(.03,((t-(last||t))/1000));last=t;upd(dt);draw(dt);requestAnimationFrame(loop)};
   const mv=e=>{const r=cv.getBoundingClientRect();pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,(e.clientX-r.left)/r.width*W))};
   cv.style.touchAction="none";cv.addEventListener("pointermove",mv);cv.addEventListener("pointerdown",e=>{mv(e);launch()});
   const kb=e=>{if(!gAlive(el)){removeEventListener("keydown",kb);removeEventListener("keyup",ku);return}if(e.key==="ArrowLeft"||e.key==="a")keys.L=1;else if(e.key==="ArrowRight"||e.key==="d")keys.R=1;else if(e.key===" "){e.preventDefault();launch()}},ku=e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.L=0;else if(e.key==="ArrowRight"||e.key==="d")keys.R=0};addEventListener("keydown",kb);addEventListener("keyup",ku);
+  el.__brk={get balls(){return balls},get br(){return br},get level(){return level},get lives(){return lives},get laser(){return laser},get wide(){return wideT},get caps(){return caps},get bolts(){return bolts},get state(){return state},get pad(){return pad},drop,apply,setLevel:n=>{level=n;nvEl.textContent=n;build();serve()},clearBricks:()=>br.forEach(b=>{if(b.t!=="X")b.hp=0})};
   gLvBind(el,l=>{lv=l;gLvSet(ctx.id,l);reset()});el.querySelector("[data-r]").onclick=reset;reset();requestAnimationFrame(loop)}
 
 /* ----- Démineur ----- */
@@ -2109,7 +2148,7 @@ Object.assign(FL,{
 GAMES.push(
  {id:"g2048",t:"2048",d:"Glissez, fusionnez, atteignez 2048",c:"#d97706",modes:["solo"],mount:(el,c)=>g2048(el,{...c,id:"g2048"})},
  {id:"snake",t:"Snake",d:"Mangez, grandissez, évitez-vous",c:"#16a34a",modes:["solo"],mount:(el,c)=>gSnake(el,{...c,id:"snake"})},
- {id:"casse",t:"Casse-briques",d:"Rebondissez, cassez tout, montez de niveau",c:"#0ea5e9",modes:["solo"],mount:(el,c)=>gBreak(el,{...c,id:"casse"})},
+ {id:"casse",t:"Casse-briques",d:"12 niveaux, billes et lasers à gagner",c:"#0ea5e9",modes:["solo"],mount:(el,c)=>gBreak(el,{...c,id:"casse"})},
  {id:"mines",t:"Démineur",d:"Déduisez où sont les mines",c:"#475569",modes:["solo"],mount:(el,c)=>gMines(el,{...c,id:"mines"})},
  {id:"simon",t:"Simon",d:"Répétez la séquence de sons et de couleurs",c:"#c026d3",modes:["solo"],mount:(el,c)=>gSimon(el,{...c,id:"simon"})},
  {id:"taquin",t:"Taquin",d:"Remettez les tuiles dans l’ordre",c:"#4f46e5",modes:["solo"],mount:(el,c)=>gTaquin(el,{...c,id:"taquin"})});
@@ -2509,7 +2548,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=72;
+const APP_VER="4.0",APP_BUILD=73;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

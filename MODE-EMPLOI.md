@@ -84,3 +84,8 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - **Par genre** (activé par défaut) range les films par genre, avec un titre de section en grille et en liste.
 - Le genre est repris du groupe de la playlist à l'import (ex. « Films d'action »). **✨ Détecter les genres** le cherche sur Wikipédia pour les autres (nécessite Internet ; si le film n'est pas trouvé, il reste sans genre).
 - Choix manuel : menu ⋯ d'un film › **Genre**.
+
+## Casse-briques : niveaux et bonus
+- **12 niveaux** aux dessins différents (puis ils recommencent, un peu plus durs). Briques colorées (1 coup), argentées (2 coups), dorées (3 coups) et grises **indestructibles**.
+- Les briques cassées lâchent parfois un bonus : attrapez-le avec la raquette. ●●● **billes en plus** (jusqu'à 7), ⚡ **laser** 12 s (tir automatique), ↔ **raquette élargie** 14 s, ♥ **vie en plus**.
+- On perd une vie seulement quand **toutes** les billes sont tombées.
