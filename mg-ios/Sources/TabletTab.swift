@@ -3,6 +3,7 @@ import SwiftUI
 /// Onglet « Tablette » : état, navigation dans les menus, accès au contenu, mode enfant, connexion.
 struct TabletTab: View {
     @ObservedObject var client: SyncClient
+    @State private var confirmSleep = false
     @State private var showPin = false
     @State private var showLog = false
 
@@ -43,6 +44,8 @@ struct TabletTab: View {
                     accessCard
                     SectionLabel("Mode enfant")
                     kidsCard
+                    SectionLabel("Alimentation")
+                    powerCard
                     SectionLabel("Connexion")
                     connectionCard
                 }
@@ -161,6 +164,29 @@ struct TabletTab: View {
             }
         }
         .padding(16).glass()
+    }
+
+    // MARK: Alimentation
+    private var powerCard: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "power").font(.system(size: 22)).foregroundColor(Theme.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Éteindre la tablette").font(.headline)
+                    Text("Arrête la lecture et verrouille l'écran (veille). Pour la rallumer, appuyez sur son bouton.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            BigButton(title: "Éteindre l'écran", symbol: "power", tint: Theme.accent, busy: client.profileBusy) { confirmSleep = true }
+        }
+        .padding(16).glass()
+        .alert("Éteindre la tablette ?", isPresented: $confirmSleep) {
+            Button("Annuler", role: .cancel) {}
+            Button("Éteindre", role: .destructive) { Haptic.firm(); client.sleepTablet() }
+        } message: { Text("La lecture sera arrêtée et l'écran verrouillé.") }
     }
 
     // MARK: Connexion

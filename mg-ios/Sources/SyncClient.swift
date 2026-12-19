@@ -487,6 +487,16 @@ final class SyncClient: ObservableObject {
         profileTimeout()
     }
 
+    /// Verrouille l'écran de la tablette (veille). Android ne permet pas l'extinction complète.
+    func sleepTablet() {
+        guard link == .connected else { profileMsg = "Non connecté à la tablette."; return }
+        seq += 1
+        profileBusy = true
+        profileMsg = ""
+        sendRaw(["type": "power", "action": "sleep", "reqId": "p\(seq)", "to": "tablet1"])
+        profileTimeout()
+    }
+
     private func profileTimeout() {
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 6_000_000_000)

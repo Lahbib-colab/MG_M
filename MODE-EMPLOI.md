@@ -102,3 +102,8 @@ Quatre onglets : **Lecture** (titre en cours, commandes, volume, plein écran, z
 - Une commande « Aller à » pendant un film ferme d'abord le lecteur, puis ouvre la section ; la section affichée est renvoyée à l'iPhone (bouton entouré).
 - Avance/recul/seek visent la vidéo réellement affichée (et non une vignette cachée).
 - Diagnostic : chaque commande envoyée et le nombre d'appareils qui l'ont reçue sont journalisés ; une erreur s'affiche sous « Aller à ».
+
+### Éteindre la tablette depuis MG Remote (build 78)
+- Tablette › Alimentation › « Éteindre l'écran » : arrête la lecture et verrouille l'écran (veille). Android ne permet pas à une application d'éteindre complètement la tablette ; pour la rallumer, appuyez sur son bouton.
+- Première fois : la tablette affiche l'écran Android « Administrateur de l'appareil » ; acceptez-le une fois (seule règle demandée : verrouiller l'écran), puis relancez la commande.
+- Nécessite la nouvelle APK (build 78) ; réinstaller l'APK depuis la CI.

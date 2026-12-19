@@ -409,6 +409,36 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun stopSpeak() { tts?.stop() }
 
+        /**
+         * « Éteint » l'écran : verrouille la tablette (veille). Android n'autorise pas une application
+         * à éteindre complètement la tablette. Retourne "ok", "admin" (autorisation à donner sur la
+         * tablette, l'écran de demande s'ouvre) ou "erreur".
+         */
+        @JavascriptInterface
+        fun sleepScreen(): String = try {
+            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+            val cn = android.content.ComponentName(this@MainActivity, AdminReceiver::class.java)
+            if (dpm.isAdminActive(cn)) { dpm.lockNow(); "ok" }
+            else {
+                runOnUiThread {
+                    try {
+                        startActivity(Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn)
+                            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                                "Permet à MG Remote de verrouiller l'écran de la tablette. Aucune autre autorisation n'est demandée."))
+                    } catch (_: Exception) {}
+                }
+                "admin"
+            }
+        } catch (_: Exception) { "erreur" }
+
+        /** Vrai si l'autorisation de verrouiller l'écran est déjà donnée. */
+        @JavascriptInterface
+        fun sleepReady(): Boolean = try {
+            (getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+                .isAdminActive(android.content.ComponentName(this@MainActivity, AdminReceiver::class.java))
+        } catch (_: Exception) { false }
+
         /** Ouvre les réglages Android (Wi-Fi, Bluetooth, etc.). */
         @JavascriptInterface
         fun openSettings(): Boolean = try {

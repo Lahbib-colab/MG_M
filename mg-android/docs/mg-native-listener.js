@@ -240,6 +240,22 @@
       reply(out);
     },
 
+    /* ── alimentation : {"type":"power","action":"sleep"} stoppe la lecture et verrouille l'écran de la tablette ── */
+    async power(m) {
+      const out = { type: "profile", action: "result", op: "power", reqId: m.reqId, ok: false, error: "", kids: typeof isKids === "function" && isKids() };
+      try {
+        if (m.action !== "sleep") throw new Error("action inconnue");
+        const N = window.MGNative;
+        if (!N || typeof N.sleepScreen !== "function") throw new Error("disponible dans l'application Android (mettez l'APK à jour)");
+        try { await handlers.playback({ type: "playback", action: "stop" }); } catch (_) {}
+        const r = String(N.sleepScreen());
+        if (r === "admin") throw new Error("autorisation à accepter une fois sur la tablette (écran de demande ouvert), puis réessayez");
+        if (r !== "ok") throw new Error("verrouillage impossible");
+        out.ok = true;
+      } catch (e) { out.error = String((e && e.message) || e); }
+      reply(out);
+    },
+
     /* ── permission de contenu (contrôle parental / verrouillage) ── */
     async permission(m) {
       await exec({ cmd: m.grant ? "unlock" : "lock" });
