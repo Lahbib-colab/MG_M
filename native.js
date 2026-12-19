@@ -145,12 +145,30 @@
           // Chaînes TV : zapping. Sinon piste suivante / précédente : les boutons de la barre du bas (musique).
           if (tvActive() && typeof tvZap === "function") { tvZap(m.action === "next" ? 1 : -1); return; }
           const b = document.getElementById(m.action === "next" ? "tNext" : "tPrev");
-          if (b && !b.disabled) b.click(); else log(m.action, "indisponible (aucune piste chargée)");
+          if (b && !b.disabled) { b.click(); return; }
+          // Film en cours : film suivant / précédent de la liste (même ordre que la bibliothèque de la remote).
+          const v = activeMedia();
+          if (v && v.tagName === "VIDEO" && typeof curFilm !== "undefined" && curFilm && typeof dbAll === "function") {
+            const items = await libItems("films"), i = items.findIndex((x) => String(x.id) === String(curFilm.id));
+            if (i >= 0 && items.length > 1) {
+              const j = (i + (m.action === "next" ? 1 : -1) + items.length) % items.length;
+              await libPlay({ cat: "films", id: items[j].id, reqId: "nav" });
+              return;
+            }
+          }
+          log(m.action, "indisponible (aucune piste ni film suivant)");
           return;
         }
         case "fullscreen": {   // plein écran du lecteur TV / vidéo (bascule)
           if (tvActive() && typeof tvFs === "function") { await tvFs(); return; }
           const b = document.getElementById("fsBtn"); if (b && b.offsetParent !== null) b.click(); else log("plein écran indisponible");
+          return;
+        }
+        case "skip": {   // avance / recul relatif : {"deltaMs": ±10000}, calculé ici sur la vraie position (pas de décalage dû au réseau)
+          const el = activeMedia(), d = Number(m.deltaMs);
+          if (!el || !isFinite(d) || (isFinite(el.duration) === false && d > 0 && el.currentTime === 0)) return log("skip ignoré", m);
+          const dur = isFinite(el.duration) ? el.duration : Infinity;
+          el.currentTime = Math.max(0, Math.min(dur - 0.5, el.currentTime + d / 1000));
           return;
         }
         case "seek": {

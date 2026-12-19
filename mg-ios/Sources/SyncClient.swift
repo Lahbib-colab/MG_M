@@ -390,7 +390,11 @@ final class SyncClient: ObservableObject {
         player.positionMs = v
         send(["type": "playback", "action": "seek", "positionMs": v])
     }
-    func skip(seconds: Int) { seek(ms: player.positionMs + seconds * 1000) }
+    /// Avance / recul relatif : la tablette applique le décalage à sa vraie position (plusieurs appuis rapides s'additionnent).
+    func skip(seconds: Int) {
+        send(["type": "playback", "action": "skip", "deltaMs": seconds * 1000])
+        player.positionMs = max(0, player.positionMs + seconds * 1000)
+    }
 
     /// Demande la liste d'une catégorie à la tablette ("films", "musique" ou "tv").
     func requestLibrary(_ cat: String) {

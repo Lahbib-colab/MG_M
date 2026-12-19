@@ -86,3 +86,4 @@ Termux n'est plus utilisé par l'APK : la permission `RUN_COMMAND`, le lancement
 - `{"type":"profile","action":"kids","reqId":"k1","to":"tablet1"}` : bascule la tablette sur le profil enfant. `{"action":"adult","pin":"1234"}` : retour au profil adulte, le code est vérifié par la tablette (5 erreurs = blocage 60 s). Réponse `{"type":"profile","action":"result","ok":true|false,"error":"…","kids":bool}`.
 - Le message `state` contient en plus `kids` (profil enfant), `tv` (chaîne en cours) et `fs` (plein écran TV).
 - Les éléments `library` de la catégorie `films` portent `g` (genre) quand il est connu.
+- `{"type":"playback","action":"skip","deltaMs":10000}` : avance (positif) ou recule (négatif) par rapport à la position réelle de la tablette. Suivant / précédent sur un film : film suivant / précédent de la liste (build 76).
