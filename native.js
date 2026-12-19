@@ -56,7 +56,9 @@
     try { if (typeof thumbMap === "function") await thumbMap(); } catch (_) {}   // titres / artistes déjà connus
     return l.map((it) => {
       const meta = (typeof META_CACHE !== "undefined" && META_CACHE.get(it.id)) || {};
-      return { id: it.id, title: String(typeof titleOf === "function" ? titleOf(it) : it.name).slice(0, 120), sub: String(meta.artist || "").slice(0, 80) };
+      const o = { id: it.id, title: String(typeof titleOf === "function" ? titleOf(it) : it.name).slice(0, 120), sub: String(meta.artist || "").slice(0, 80) };
+      if (cat === "films" && it.genre) o.g = String(it.genre).slice(0, 30);
+      return o;
     });
   }
   async function libList(m) {
@@ -109,6 +111,7 @@
     reply(out);
   }
 
+  const tvActive = () => { try { const sp = document.getElementById("tvSplit"); return !!sp && sp.classList.contains("on") && typeof TV !== "undefined" && !!TV.cur; } catch (_) { return false; } };
   const handlers = {
     /* ── bibliothèque ── */
     async library(m) { if (m.action === "play") return libPlay(m); if (m.action === "addLinks") return libAddLinks(m); return libList(m); },
@@ -139,9 +142,15 @@
         }
         case "next":
         case "prev": {
-          // Piste suivante / précédente : les boutons de la barre du bas (musique). Sans média, rien n'est fait.
+          // Chaînes TV : zapping. Sinon piste suivante / précédente : les boutons de la barre du bas (musique).
+          if (tvActive() && typeof tvZap === "function") { tvZap(m.action === "next" ? 1 : -1); return; }
           const b = document.getElementById(m.action === "next" ? "tNext" : "tPrev");
           if (b && !b.disabled) b.click(); else log(m.action, "indisponible (aucune piste chargée)");
+          return;
+        }
+        case "fullscreen": {   // plein écran du lecteur TV / vidéo (bascule)
+          if (tvActive() && typeof tvFs === "function") { await tvFs(); return; }
+          const b = document.getElementById("fsBtn"); if (b && b.offsetParent !== null) b.click(); else log("plein écran indisponible");
           return;
         }
         case "seek": {
@@ -172,6 +181,31 @@
       if (!isFinite(v)) return;
       if (typeof N.setSystemVolume === "function") { try { N.setSystemVolume(v); } catch (e) { log("volume système refusé", e); } }
       else await exec({ cmd: "volume", value: v });   // repli : volume de l'application
+    },
+
+    /* ── profil : {"type":"profile","action":"kids"} bascule sur le profil enfant ; {"action":"adult","pin":"1234"} revient au profil adulte (code vérifié ici) ── */
+    async profile(m) {
+      const out = { type: "profile", action: "result", op: m.action, reqId: m.reqId, ok: false, error: "", kids: false };
+      try {
+        if (typeof PROF === "undefined" || typeof switchProfile !== "function") throw new Error("mettez la page de la tablette à jour (build 70 ou plus)");
+        const kidsNow = typeof isKids === "function" && isKids();
+        if (m.action === "kids") {
+          if (!kidsNow) { const k = PROF.find((x) => x.kids); if (!k) throw new Error("aucun profil enfant : créez-en un dans les réglages"); await switchProfile(k.id, true); }
+        } else if (m.action === "adult") {
+          if (kidsNow) {
+            if (Date.now() < (typeof unlockUntil !== "undefined" ? unlockUntil : 0)) throw new Error("trop d'essais : patientez une minute");
+            const pin = typeof cfg === "function" ? cfg("pin") : "";
+            if (pin && String(m.pin || "") !== String(pin)) { try { if (++unlockFail >= 5) { unlockFail = 0; unlockUntil = Date.now() + 60000; } } catch (_) {} throw new Error("code incorrect"); }
+            const lastId = (window.LS && LS.get("mg.lastAdult", "")) || "";
+            const a = PROF.find((x) => x.id === lastId && !x.kids) || PROF.find((x) => !x.kids);
+            if (!a) throw new Error("aucun profil adulte");
+            await switchProfile(a.id, true);
+          }
+        } else throw new Error("action inconnue");
+        out.ok = true;
+      } catch (e) { out.error = String((e && e.message) || e); }
+      out.kids = typeof isKids === "function" && isKids();
+      reply(out);
     },
 
     /* ── permission de contenu (contrôle parental / verrouillage) ── */
@@ -205,6 +239,8 @@
       const it = el && el.tagName === "VIDEO" ? (typeof curFilm !== "undefined" ? curFilm : null) : (typeof cur !== "undefined" ? cur : null);
       if (it && it.id != null) st.mediaId = String(it.id);
     } catch (_) {}
+    try { st.kids = typeof isKids === "function" && isKids(); } catch (_) {}
+    try { st.tv = tvActive(); st.fs = typeof tvIsFs === "function" && tvIsFs(); } catch (_) {}
     // batterie : Android natif (fiable), sinon API du navigateur
     let bat = null;
     try { if (typeof N.battery === "function") bat = JSON.parse(N.battery()); } catch (_) {}

@@ -94,3 +94,6 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 - En jeu, plus de bouton « Nouvelle partie » ni de niveaux à portée du pouce : tout est dans le bouton **Menu** (en haut à droite, loin de la zone de jeu).
 - Le menu met la partie en **pause** (jeux solo) et propose : Reprendre, Nouvelle partie (à confirmer par un 2ᵉ appui), Comment jouer, Changer de mode, Difficulté (à appliquer), Retour aux jeux.
 - En fin de partie, un gros bouton « Nouvelle partie » apparaît. Le chrono du Démineur et du Taquin continue pendant la pause.
+
+## MG Remote (iPhone) : nouvelle interface
+Quatre onglets : **Lecture** (titre en cours, commandes, volume, plein écran, zapping des chaînes TV), **Bibliothèque** (films par genre, musique, chaînes ; recherche ; « + » pour ajouter des films par lien), **Annonces** (ceinture, annonces prêtes à l'emploi, message libre, raccourcis, carillon) et **Tablette** (batterie, accès à tous les menus dont Livres et Apps, blocage du contenu, mode enfant avec code adulte, diagnostic). Nécessite la page de la tablette en build 75 ou plus.

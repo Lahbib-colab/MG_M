@@ -30,6 +30,7 @@ struct LibItem: Identifiable, Hashable {
     let id: String
     let title: String
     let sub: String
+    var genre: String = ""
 }
 
 /// Informations publiées par la tablette (message "state").
@@ -40,6 +41,11 @@ struct TabletInfo: Equatable {
     var media = ""
     var locked: Bool? = nil
     var mediaId: String? = nil
+    /// Profil enfant actif sur la tablette (nil = tablette pas à jour).
+    var kids: Bool? = nil
+    /// Une chaîne TV est en cours / le plein écran TV est actif.
+    var tv: Bool? = nil
+    var fullscreen: Bool? = nil
 }
 
 enum LinkState: Equatable {
@@ -71,6 +77,9 @@ final class SyncClient: ObservableObject {
     @Published private(set) var addResult: AddResult?
     private var addReq = ""
     @Published private(set) var libPlaying = ""
+    /// Retour de la dernière demande de changement de profil (enfant / adulte).
+    @Published private(set) var profileMsg = ""
+    @Published private(set) var profileBusy = false
     private var libReq: [String: String] = [:]
     /// Retour de la dernière commande (vide si tout va bien).
     @Published private(set) var feedback = ""
@@ -281,6 +290,10 @@ final class SyncClient: ObservableObject {
             applyState(o)
         case "library":
             handleLibrary(o)
+        case "profile":
+            profileBusy = false
+            let ok = (o["ok"] as? Bool) ?? false
+            profileMsg = ok ? "" : ((o["error"] as? String) ?? "Changement de profil impossible.")
         case "ack":
             let n = (o["delivered"] as? Int) ?? 0
             feedback = n == 0 ? "Aucune tablette n'a reçu la commande." : ""
@@ -329,7 +342,7 @@ final class SyncClient: ObservableObject {
         let arr = (o["items"] as? [[String: Any]]) ?? []
         let items = arr.compactMap { d -> LibItem? in
             guard let idv = d["id"] else { return nil }
-            return LibItem(id: "\(idv)", title: (d["title"] as? String) ?? "Sans titre", sub: (d["sub"] as? String) ?? "")
+            return LibItem(id: "\(idv)", title: (d["title"] as? String) ?? "Sans titre", sub: (d["sub"] as? String) ?? "", genre: (d["g"] as? String) ?? "")
         }
         var cur = offset == 0 ? [] : (library[cat] ?? [])
         if cur.count == offset { cur.append(contentsOf: items) }
@@ -358,7 +371,10 @@ final class SyncClient: ObservableObject {
             volume: o["volume"] as? Int,
             media: (o["media"] as? String) ?? "",
             locked: o["locked"] as? Bool,
-            mediaId: o["mediaId"] as? String
+            mediaId: o["mediaId"] as? String,
+            kids: o["kids"] as? Bool,
+            tv: o["tv"] as? Bool,
+            fullscreen: o["fs"] as? Bool
         )
     }
 
@@ -440,6 +456,38 @@ final class SyncClient: ObservableObject {
 
     func next() { send(["type": "playback", "action": "next"]) }
     func previous() { send(["type": "playback", "action": "prev"]) }
+    /// Plein écran du lecteur de la tablette (bascule).
+    func fullscreen() { send(["type": "playback", "action": "fullscreen"]) }
+
+    /// Profil enfant : la tablette bascule sur le profil enfant (Films, Livres, Jeux seulement).
+    func kidsMode() {
+        guard link == .connected else { profileMsg = "Non connecté à la tablette."; return }
+        seq += 1
+        profileBusy = true
+        profileMsg = ""
+        sendRaw(["type": "profile", "action": "kids", "reqId": "k\(seq)", "to": "tablet1"])
+        profileTimeout()
+    }
+
+    /// Retour au profil adulte : le code est vérifié par la tablette.
+    func adultMode(pin: String) {
+        guard link == .connected else { profileMsg = "Non connecté à la tablette."; return }
+        seq += 1
+        profileBusy = true
+        profileMsg = ""
+        sendRaw(["type": "profile", "action": "adult", "pin": pin, "reqId": "k\(seq)", "to": "tablet1"])
+        profileTimeout()
+    }
+
+    private func profileTimeout() {
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            guard let self = self, self.profileBusy else { return }
+            self.profileBusy = false
+            self.profileMsg = "La tablette n'a pas répondu. Mettez la page de la tablette à jour (build 75 ou plus)."
+        }
+    }
+
     func chime() { send(["type": "alert", "kind": "chime"]) }
 
     /// Volume système de la tablette, 0 à 100.

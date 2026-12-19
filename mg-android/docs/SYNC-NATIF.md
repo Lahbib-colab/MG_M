@@ -79,3 +79,10 @@ Termux n'est plus utilisé par l'APK : la permission `RUN_COMMAND`, le lancement
 ## Ajout de liens depuis la remote (build 68)
 
 `{"type":"library","action":"addLinks","urls":["https://…"],"reqId":"a1","to":"tablet1"}` (20 liens max, http/https) → la tablette répond `{"type":"library","action":"addProgress","reqId","text"}` pendant l'analyse puis `{"type":"library","action":"added","reqId","ok","n","dup","total","titles":[…],"bad":[…],"check","error"}`. Refusé si le contenu est bloqué (`REMLOCK`) ou si un ajout est déjà en cours.
+
+## Commandes ajoutées (build 75)
+- `{"type":"playback","action":"fullscreen"}` : bascule le plein écran du lecteur (TV ou vidéo).
+- `{"type":"playback","action":"next"|"prev"}` : si une chaîne TV est en cours, change de chaîne (zapping) ; sinon piste suivante/précédente.
+- `{"type":"profile","action":"kids","reqId":"k1","to":"tablet1"}` : bascule la tablette sur le profil enfant. `{"action":"adult","pin":"1234"}` : retour au profil adulte, le code est vérifié par la tablette (5 erreurs = blocage 60 s). Réponse `{"type":"profile","action":"result","ok":true|false,"error":"…","kids":bool}`.
+- Le message `state` contient en plus `kids` (profil enfant), `tv` (chaîne en cours) et `fs` (plein écran TV).
+- Les éléments `library` de la catégorie `films` portent `g` (genre) quand il est connu.
