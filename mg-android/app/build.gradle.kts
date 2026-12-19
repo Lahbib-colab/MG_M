@@ -11,8 +11,8 @@ android {
         applicationId = "fr.mgdiv.divertissement"
         minSdk = 24
         targetSdk = 30   // Android 11
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
 
         // >>> ADRESSE DE L'APPLICATION WEB <<<
         // Par défaut : l'application hébergée sur GitHub Pages (mise à jour automatique).
@@ -20,8 +20,28 @@ android {
         buildConfigField("String", "START_URL", "\"https://lahbib-colab.github.io/MG_M/\"")
     }
 
+    // Clé de signature FIXE, fournie par la CI via les secrets GitHub (MG_KEYSTORE_PATH, MG_KEY_PASSWORD).
+    // Sans elle, chaque compilation a une signature différente et Android refuse la mise à jour
+    // par-dessus l'ancienne version (il faudrait désinstaller = perdre le contenu).
+    val ksPath = System.getenv("MG_KEYSTORE_PATH")
+    val ksPass = System.getenv("MG_KEY_PASSWORD")
+    val fixedKey = !ksPath.isNullOrBlank() && !ksPass.isNullOrBlank() && file(ksPath).exists()
+    if (fixedKey) {
+        signingConfigs {
+            create("mg") {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                keyAlias = "mg"
+                keyPassword = ksPass
+            }
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            // Sans clé fournie : signature debug automatique (installable, mais non fixe).
+            signingConfig = if (fixedKey) signingConfigs.getByName("mg") else signingConfigs.getByName("debug")
+        }
     }
     buildFeatures { buildConfig = true }
     compileOptions {

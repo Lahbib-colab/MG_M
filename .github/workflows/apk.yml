@@ -16,10 +16,17 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - name: "Compilation de l APK debug (signé automatiquement, installable)"
+      - name: "Clé de signature fixe (secrets GitHub MG_KEYSTORE_B64 et MG_KEY_PASSWORD)"
+        env:
+          KS_B64: ${{ secrets.MG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/mg.jks"; echo "MG_KEYSTORE_PATH=$RUNNER_TEMP/mg.jks" >> "$GITHUB_ENV"; echo "Clé fixe chargée"; else echo "::warning::Pas de clé fixe : signature automatique (mise à jour par-dessus l'ancienne APK non garantie)"; fi
+      - name: "Compilation de l APK (release)"
         working-directory: mg-android
-        run: gradle --no-daemon assembleDebug
+        env:
+          MG_KEY_PASSWORD: ${{ secrets.MG_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: MG-Multimedia-apk
-          path: mg-android/app/build/outputs/apk/debug/app-debug.apk
+          path: mg-android/app/build/outputs/apk/release/app-release.apk

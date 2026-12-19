@@ -107,3 +107,6 @@ Quatre onglets : **Lecture** (titre en cours, commandes, volume, plein écran, z
 - Tablette › Alimentation › « Éteindre l'écran » : arrête la lecture et verrouille l'écran (veille). Android ne permet pas à une application d'éteindre complètement la tablette ; pour la rallumer, appuyez sur son bouton.
 - Première fois : la tablette affiche l'écran Android « Administrateur de l'appareil » ; acceptez-le une fois (seule règle demandée : verrouiller l'écran), puis relancez la commande.
 - Nécessite la nouvelle APK (build 78) ; réinstaller l'APK depuis la CI.
+
+### APK : signature fixe (APK 1.9)
+Pour mettre à jour l'APK par-dessus l'ancienne sans perdre le contenu, ajoutez dans GitHub › Settings › Secrets and variables › Actions les secrets `MG_KEYSTORE_B64` (contenu de mg_keystore_b64.txt) et `MG_KEY_PASSWORD`. Fichier produit : `app-release.apk`. Gardez une copie de la clé : la perdre oblige à désinstaller l'application.
