@@ -46,6 +46,8 @@ struct TabletInfo: Equatable {
     /// Une chaîne TV est en cours / le plein écran TV est actif.
     var tv: Bool? = nil
     var fullscreen: Bool? = nil
+    /// Section affichée sur la tablette : home, films, musique, tv, livres, photos, jeux, apps.
+    var section: String? = nil
 }
 
 enum LinkState: Equatable {
@@ -297,6 +299,7 @@ final class SyncClient: ObservableObject {
         case "ack":
             let n = (o["delivered"] as? Int) ?? 0
             feedback = n == 0 ? "Aucune tablette n'a reçu la commande." : ""
+            note("← reçu par \(n) appareil\(n > 1 ? "s" : "")")
         case "error":
             lastServerError = (o["error"] as? String) ?? "Erreur du serveur"
         default:
@@ -374,7 +377,8 @@ final class SyncClient: ObservableObject {
             mediaId: o["mediaId"] as? String,
             kids: o["kids"] as? Bool,
             tv: o["tv"] as? Bool,
-            fullscreen: o["fs"] as? Bool
+            fullscreen: o["fs"] as? Bool,
+            section: o["section"] as? String
         )
     }
 
@@ -516,6 +520,7 @@ final class SyncClient: ObservableObject {
         o["id"] = "i\(seq)"
         o["to"] = "all"
         feedback = ""
+        note("→ \((obj["type"] as? String) ?? "?") \((obj["action"] as? String) ?? (obj["to"] as? String) ?? "")")
         sendRaw(o)
     }
 

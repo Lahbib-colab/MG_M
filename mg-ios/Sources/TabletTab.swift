@@ -34,6 +34,11 @@ struct TabletTab: View {
                     statusCard
                     SectionLabel("Aller à")
                     destGrid
+                    if !client.feedback.isEmpty {
+                        Label(client.feedback, systemImage: "exclamationmark.circle.fill")
+                            .font(.footnote).foregroundColor(Theme.orange)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     SectionLabel("Contenu")
                     accessCard
                     SectionLabel("Mode enfant")
@@ -89,7 +94,7 @@ struct TabletTab: View {
         return LazyVGrid(columns: cols, spacing: 10) {
             ForEach(dests) { d in
                 Button {
-                    Haptic.tap()
+                    Haptic.firm()
                     client.navigate(d.id)
                 } label: {
                     VStack(spacing: 8) {
@@ -100,6 +105,11 @@ struct TabletTab: View {
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 12)
                     .glass(20)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(d.color, lineWidth: client.tablet.section == d.id ? 2 : 0)
+                            .allowsHitTesting(false)
+                    )
                 }
                 .buttonStyle(PressStyle())
             }

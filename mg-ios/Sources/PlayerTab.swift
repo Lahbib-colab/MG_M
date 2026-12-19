@@ -89,6 +89,8 @@ struct PlayerTab: View {
             )
             .tint(Theme.accent)
             .disabled(dur <= 0)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
             HStack {
                 Text(formatClock(Int(pos))); Spacer()
                 Text(dur > 0 ? formatClock(Int(dur)) : "--:--")

@@ -37,6 +37,9 @@
   /* Lecteur actif : la vidéo si elle a une source, sinon l'audio. Adaptez ce sélecteur si besoin. */
   function activeMedia() {
     const els = Array.from(document.querySelectorAll("video,audio")).filter((e) => e.getAttribute("src") || e.currentSrc);
+    // La vidéo réellement affichée (lecteur ouvert) passe avant les éléments cachés (vignettes, aperçus).
+    const ov = document.getElementById("ovV"), shown = ov && ov.classList.contains("on") ? els.find((e) => e.tagName === "VIDEO" && ov.contains(e)) : null;
+    if (shown) return shown;
     return els.find((e) => e.tagName === "VIDEO" && !e.paused) || els.find((e) => !e.paused) || els[0] || null;
   }
 
@@ -111,6 +114,14 @@
     reply(out);
   }
 
+  /* Section affichée sur la tablette : home, films, musique, tv, livres, photos, jeux, apps. */
+  function currentSection() {
+    const v = document.querySelector(".view.on"), id = v ? v.id : "";
+    if (id === "v-games") return "jeux";
+    if (id === "v-apps") return "apps";
+    if (id === "v-lib" && typeof cat !== "undefined") return String(cat);
+    return "home";
+  }
   const tvActive = () => { try { const sp = document.getElementById("tvSplit"); return !!sp && sp.classList.contains("on") && typeof TV !== "undefined" && !!TV.cur; } catch (_) { return false; } };
   const handlers = {
     /* ── bibliothèque ── */
@@ -119,6 +130,9 @@
     /* ── navigation dans les menus de la tablette ── */
     async nav(m) {
       const to = String(m.to || "");
+      // Un lecteur vidéo ouvert recouvre tout l'écran : on le ferme pour que le menu demandé soit visible.
+      const ov = document.getElementById("ovV");
+      if (ov && ov.classList.contains("on")) { const x = ov.querySelector("[data-ovx]"); if (x) x.click(); await sleep(250); }
       if (to === "home") { const b = document.getElementById("btnHome"); if (b) b.click(); return; }
       if (["films", "musique", "livres", "photos", "jeux", "tv", "apps"].includes(to) && typeof window.open === "function") window.open(to, true, true);
     },
@@ -257,6 +271,7 @@
       const it = el && el.tagName === "VIDEO" ? (typeof curFilm !== "undefined" ? curFilm : null) : (typeof cur !== "undefined" ? cur : null);
       if (it && it.id != null) st.mediaId = String(it.id);
     } catch (_) {}
+    try { st.section = currentSection(); } catch (_) {}
     try { st.kids = typeof isKids === "function" && isKids(); } catch (_) {}
     try { st.tv = tvActive(); st.fs = typeof tvIsFs === "function" && tvIsFs(); } catch (_) {}
     // batterie : Android natif (fiable), sinon API du navigateur

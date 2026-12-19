@@ -97,3 +97,8 @@ Accueil → Jeux → **Qui est-ce ?** : 24 personnages dessinés dans l'applicat
 
 ## MG Remote (iPhone) : nouvelle interface
 Quatre onglets : **Lecture** (titre en cours, commandes, volume, plein écran, zapping des chaînes TV), **Bibliothèque** (films par genre, musique, chaînes ; recherche ; « + » pour ajouter des films par lien), **Annonces** (ceinture, annonces prêtes à l'emploi, message libre, raccourcis, carillon) et **Tablette** (batterie, accès à tous les menus dont Livres et Apps, blocage du contenu, mode enfant avec code adulte, diagnostic). Nécessite la page de la tablette en build 75 ou plus.
+
+### Remote iOS : « Aller à » et barre de progression (build 77)
+- Une commande « Aller à » pendant un film ferme d'abord le lecteur, puis ouvre la section ; la section affichée est renvoyée à l'iPhone (bouton entouré).
+- Avance/recul/seek visent la vidéo réellement affichée (et non une vignette cachée).
+- Diagnostic : chaque commande envoyée et le nombre d'appareils qui l'ont reçue sont journalisés ; une erreur s'affiche sous « Aller à ».
