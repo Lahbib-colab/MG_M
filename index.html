@@ -2612,7 +2612,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=78;
+const APP_VER="4.0",APP_BUILD=79;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -2738,6 +2738,7 @@ async function renderSettings(){const st=await storageStats(),standalone=matchMe
     <div class="srow"><span class="si">${SI.db}</span><div class="sl"><b>${sizeOf(st.tot)} utilisés</b><small>${quota?"sur "+sizeOf(quota)+" disponibles":"Espace disponible indéterminé"}</small><div class="sbar"><i style="width:${Math.max(2,pctU)}%"></i></div></div></div>
     ${Object.entries(N).map(([c,[l,ic]])=>sRow(ic,l,st.out[c].n?st.out[c].n+" élément"+(st.out[c].n>1?"s":"")+" · "+sizeOf(st.out[c].sz):"Vide",st.out[c].n?btn("clr:"+c,"Vider"):"")).join("")}
     ${(()=>{const a=LS.get("mg.tv",[]),f=a.filter(c=>c.fav).length;const np=LS.get("mg.tv.pl",[]).length;return sRow(ICON.tv,"Chaînes TV",a.length?a.length+" chaîne"+(a.length>1?"s":"")+(np?" · "+np+" playlist"+(np>1?"s":""):"")+(f?" · "+f+" favori"+(f>1?"s":""):""):"Vide",a.length||np?btn("clrtv","Vider"):"")})()}
+    ${sRow(SI.db,"Sauvegarde","Liens des films, chaînes TV, profils et réglages (les fichiers importés ne sont pas inclus)",btn("bkexp","Sauvegarder")+btn("bkimp","Restaurer"))}
     ${sRow(SI.spark,"Contenus d’exemple","Photos, musique, livre, film, chaînes",`<button class="btn" data-demo>Charger</button>`)}
   </section>
   <section class="sg"><h3>Profils passagers</h3>
@@ -2764,6 +2765,49 @@ async function renderSettings(){const st=await storageStats(),standalone=matchMe
   setLayout({display:({dark:"Sombre",light:"Clair",auto:"Auto"})[themeMode]+" · "+(BGN[cfg("bg")]||"Nuit MG"),sound:cfg("sound")?(cfg("haptic")?"Sons et vibrations":"Sons activés"):"Sons coupés",play:"Reprise "+(cfg("resume")?"activée":"désactivée"),sync:window.MGSync&&MGSync.state.status==="online"?"Connectée":"Hors ligne",profiles:PROF.length+" profil"+(PROF.length>1?"s":""),apps:APPS.length+" raccourci"+(APPS.length>1?"s":""),storage:sizeOf(st.tot)+" utilisés",security:cfg("pin")?"Verrouillé":"Non verrouillé",about:"Version "+APP_VER});
   $$("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===themeMode));$$("#szseg button").forEach(b=>b.classList.toggle("on",+b.dataset.sz===cfg("subSize")));$$("#ecseg button").forEach(b=>b.classList.toggle("on",b.dataset.ec===(cfg("eco")||"auto")));
   $("#fxVol").oninput=e=>{setCfg({fx:+e.target.value});pct(e.target)};$("#fxVol").onchange=()=>{sfx.match();haptic("ok")};pct($("#fxVol"));$("#trRng").oninput=e=>{setCfg({tr:+e.target.value});applyTr();pct(e.target)};pct($("#trRng"))}
+/* ---------- Sauvegarde / restauration (liens, chaînes, profils, réglages) ---------- */
+const BK_SKIP=new Set(["mg.updTry","mg.trip","mg.slow"]);
+async function bkBuild(){
+  const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mg.")&&!BK_SKIP.has(k))ls[k]=localStorage.getItem(k)}
+  const items=[],files=[];
+  for(const c of["films","musique","livres","photos"])for(const it of await dbAll(c)){
+    if(it.blob||!it.url){files.push({cat:c,name:it.name||""});continue}
+    const o={...it};delete o.blob;delete o.poster;items.push(o)}
+  return {app:"mg-divertissement",v:1,date:new Date().toISOString(),ls,items,files}}
+function bkExport(){
+  bkBuild().then(d=>{
+    const txt=JSON.stringify(d);
+    modal(`<h3>Sauvegarde</h3>
+      <p class="msub">${d.items.length} lien${d.items.length>1?"s":""} de contenu, ${Object.keys(d.ls).length} réglages/listes.${d.files.length?` <b>${d.files.length} fichier${d.files.length>1?"s":""} importé${d.files.length>1?"s":""} depuis la tablette ne ${d.files.length>1?"sont":"est"} pas inclus</b> : réimportez-les après la restauration.`:""}</p>
+      <p class="msub">Copiez le texte et collez-le dans une note ou un message à vous-même, ou enregistrez le fichier.</p>
+      <textarea id="bkTxt" readonly rows="6" style="width:100%;margin:8px 0;font-size:12px"></textarea>
+      <div class="mact"><button class="btn" id="bkCopy">Copier</button><button class="btn ghost" id="bkSave">Enregistrer le fichier</button><button class="btn ghost" id="bkShare" hidden>Partager</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
+      const ta=m.querySelector("#bkTxt");ta.value=txt;
+      const name="mg-sauvegarde-"+new Date().toISOString().slice(0,10)+".json";
+      m.querySelector("#bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Sauvegarde copiée")}catch{ta.focus();ta.select();try{document.execCommand("copy");toast("Sauvegarde copiée")}catch{toast("Appuyez longuement sur le texte pour le copier")}}};
+      m.querySelector("#bkSave").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Fichier demandé : "+name)}catch{toast("Enregistrement impossible : utilisez Copier")}};
+      if(navigator.share){const b=m.querySelector("#bkShare");b.hidden=false;b.onclick=()=>navigator.share({title:"Sauvegarde MG",text:txt}).catch(()=>{})}
+    })}).catch(e=>toast("Sauvegarde impossible : "+(e&&e.message||e)))}
+function bkImport(){
+  modal(`<h3>Restaurer une sauvegarde</h3>
+    <p class="msub">Collez le texte de la sauvegarde ou choisissez le fichier. Les liens déjà présents ne sont pas dupliqués ; les réglages sont remplacés par ceux de la sauvegarde.</p>
+    <textarea id="bkTxt" rows="6" placeholder="Collez la sauvegarde ici" style="width:100%;margin:8px 0;font-size:12px"></textarea>
+    <div class="mact"><button class="btn" id="bkGo">Restaurer</button><label class="btn ghost" style="cursor:pointer">Choisir un fichier<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label><button class="btn ghost" data-close>Annuler</button></div>`,m=>{
+    const ta=m.querySelector("#bkTxt");
+    m.querySelector("#bkFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=String(r.result||"");toast("Fichier chargé")};r.readAsText(f)};
+    m.querySelector("#bkGo").onclick=async()=>{
+      let d;try{d=JSON.parse(ta.value.trim())}catch{return toast("Texte invalide : collez toute la sauvegarde")}
+      if(!d||d.app!=="mg-divertissement"||!d.ls||!Array.isArray(d.items))return toast("Ce n’est pas une sauvegarde MG");
+      try{
+        let n=0;const have={};
+        for(const it of d.items){const c=it.cat;if(!have[c])have[c]=await dbAll(c);
+          if(have[c].some(x=>x.url&&x.url===it.url))continue;
+          const taken=await tx("readonly",s=>s.get(it.id));const o={...it};if(taken||it.id==null)delete o.id;
+          const id=await dbPut(o);have[c].push({...o,id});n++}
+        for(const[k,v] of Object.entries(d.ls)){if(k.startsWith("mg.")&&!BK_SKIP.has(k)&&typeof v==="string")try{localStorage.setItem(k,v)}catch{}}
+        toast(n+" lien"+(n>1?"s restaurés":" restauré")+" · rechargement…");
+        setTimeout(()=>location.reload(),1200)
+      }catch(e){toast("Restauration impossible : "+(e&&e.message||e))}}})}
 async function clearCat(c){for(const i of await dbAll(c)){await dbDel(i.id);await dbDel(-1000-i.id);await dbDel(-3000-i.id)}if(cur&&cur.cat===c){aud.pause();cur=null}}
 $("#setBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-t]");if(t){setTheme(t.dataset.t);$$("#seg button").forEach(b=>b.classList.toggle("on",b===t));return}
@@ -2789,6 +2833,8 @@ $("#setBody").addEventListener("click",async e=>{
   else if(k==="tsnd"){sfx.win();if(!cfg("sound"))toast("Les sons sont désactivés")}
   else if(k==="tvoice")sayTest()
   else if(k==="tvib"){if(!navigator.vibrate)toast("Vibration non prise en charge sur cet appareil");else if(!cfg("haptic"))toast("Le retour tactile est désactivé");else haptic("win")}
+  else if(k==="bkexp")bkExport()
+  else if(k==="bkimp")bkImport()
   else if(k==="clrtv"){const n=LS.get("mg.tv",[]).length;if(confirm("Vider la liste des "+n+" chaîne"+(n>1?"s":"")+" TV, avec ses playlists (favoris et récentes compris) ?")){if(P)P.destroy();LS.set("mg.tv",[]);LS.set("mg.tv.pl",[]);LS.set("mg.tv.last","");TV.cur="";TV.q="";TV.g="";TV.pl="";toast("Chaînes TV vidées");renderSettings();counts()}}
   else if(k.startsWith("clr:")){const c=k.slice(4);if(confirm("Vider cette catégorie ?")){await clearCat(c);toast("Catégorie vidée");renderSettings();counts()}}
   else if(k==="inst"){if(dp){dp.prompt();dp=null}else toast("Menu Chrome ⋮ › Installer l’application")}

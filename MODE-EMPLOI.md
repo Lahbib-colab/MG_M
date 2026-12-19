@@ -110,3 +110,6 @@ Quatre onglets : **Lecture** (titre en cours, commandes, volume, plein écran, z
 
 ### APK : signature fixe (APK 1.9)
 Pour mettre à jour l'APK par-dessus l'ancienne sans perdre le contenu, ajoutez dans GitHub › Settings › Secrets and variables › Actions les secrets `MG_KEYSTORE_B64` (contenu de mg_keystore_b64.txt) et `MG_KEY_PASSWORD`. Fichier produit : `app-release.apk`. Gardez une copie de la clé : la perdre oblige à désinstaller l'application.
+
+### Sauvegarde / restauration (build 79)
+Réglages › Stockage : « Sauvegarder » produit un texte (copier, fichier ou partage) contenant les liens de films/chaînes, playlists, profils et réglages. « Restaurer » le recolle ou charge le fichier ; les liens déjà présents ne sont pas dupliqués. Les fichiers importés depuis la tablette (films, livres, photos) ne sont pas inclus : à réimporter.
