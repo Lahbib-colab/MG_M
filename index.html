@@ -1285,7 +1285,8 @@ function bookCover(it,th){const e=th.get(it.id),m=META_CACHE.get(it.id)||{},p=bo
   return`<div class="cov poster book" style="${gradOf(h)}" data-cv="${it.id}">${art}${p>0&&p<98?`<i class="prog"><b style="width:${p}%"></b></i>`:""}${p>=98?'<span class="bkdone">Terminé</span>':""}</div>`}
 const listCover=(it,th)=>{const e=th.get(it.id),ty=kindOf(it);return`<div class="lt ${ty==="video"?"v":ty==="book"?"b":""}" data-cv="${it.id}" style="${gradOf(hue(it.name))}">${e&&e.blob?`<img loading="lazy" decoding="async" src="${blobUrl(e.blob)}" alt="">`:ty==="video"&&it.jaq?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(it.jaq)}" alt="" onerror="this.remove()">`:ty==="audio"?ICON.audio:ty==="book"?ICON.book:ICON[META[it.cat].ic]}</div>`}
 const photoCover=it=>`<div class="cov ph"><img loading="lazy" decoding="async" src="${blobUrl(it.blob)}" alt=""></div>`;
-const thumbMap=async()=>{const l=await dbAll("thumb");l.forEach(t=>{if(t.meta)META_CACHE.set(t.tid,t.meta);if(t.blob)TH.set(t.tid,t.blob)});return new Map(l.map(t=>[t.tid,{blob:t.blob,custom:!!t.custom,meta:t.meta}]))};
+const USERCOV=new Set();
+const thumbMap=async()=>{const l=await dbAll("thumb");l.forEach(t=>{if(t.user)USERCOV.add(t.tid)});l.forEach(t=>{if(t.meta)META_CACHE.set(t.tid,t.meta);if(t.blob)TH.set(t.tid,t.blob)});return new Map(l.map(t=>[t.tid,{blob:t.blob,custom:!!t.custom,meta:t.meta}]))};
 function genThumb(it){return new Promise(res=>{let done=0;const v=document.createElement("video"),u=URL.createObjectURL(it.blob);v.muted=true;v.preload="auto";v.src=u;
   const score=c=>{const t=document.createElement("canvas");t.width=48;t.height=27;const x=t.getContext("2d");x.drawImage(c,0,0,48,27);const d=x.getImageData(0,0,48,27).data;let m=0,q=0;const n=d.length/4;for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];m+=l;q+=l*l}m/=n;const sd=Math.sqrt(Math.max(0,q/n-m*m));return m<22||m>235?sd*.2:sd};
   const fin=async best=>{if(done)return;done=1;let b=null;if(best){try{b=await new Promise(r=>best.toBlob(r,"image/jpeg",.84));await dbPut({id:-1000-it.id,cat:"thumb",tid:it.id,name:"t",blob:b,custom:false});TH.set(it.id,b)}catch{b=null}}URL.revokeObjectURL(u);res(b)};
@@ -1327,7 +1328,7 @@ async function fillAudio(list){let ch=0;for(const it of list){await extractAudio
 function fillCovers(list,thumbs,ty){if(ty==="video")fillThumbs(list.filter(i=>i.blob&&!thumbs.has(i.id)));else if(ty==="audio")fillAudio(list.filter(i=>!thumbs.has(i.id)));else if(ty==="book"){const nb=list.filter(i=>!thumbs.has(i.id));fillBooks(nb.filter(i=>kindOf(i)==="book"));fillAudio(nb.filter(i=>kindOf(i)==="audio"))}}
 async function coverFor(id){if(TH.has(id))return TH.get(id);const r=await tx("readonly",s=>s.get(-1000-id)).catch(()=>null);if(r){if(r.meta)META_CACHE.set(id,r.meta);if(r.blob){TH.set(id,r.blob);return r.blob}}return null}
 let jaqFor=null;const pickJaq=it=>{jaqFor=it;$("#jaqIn").click()};
-$("#jaqIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!jaqFor)return;await dbPut({id:-1000-jaqFor.id,cat:"thumb",tid:jaqFor.id,name:"j",blob:f,custom:true});toast("Jaquette mise à jour");renderLib()};
+$("#jaqIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!jaqFor)return;await dbPut({id:-1000-jaqFor.id,cat:"thumb",tid:jaqFor.id,name:"j",blob:f,custom:true,user:true});toast("Jaquette mise à jour");renderLib()};
 const emptyMsg=m=>isKids()?"Aucun contenu autorisé pour l’instant.<br>Demandez à un adulte d’en ajouter.":m.e+'<br><br><button class="btn" data-demo>Charger des exemples</button>';
 function toggleKid(it){KOK.has(it.id)?KOK.delete(it.id):KOK.add(it.id);saveKok();haptic("sel");sfx.tick()}
 function openItemMenu(it,cfg){if(!it)return;const ex=(cfg.extra||[]).filter(x=>!x.only||x.only(it)),rows=ex.map((x,j)=>`<div class="mrow ${x.on&&x.on(it)?"on":""}" data-x="${j}"><span class="mi">${x.icon}</span><span class="mt"><b>${esc(x.lab?x.lab(it):x.label)}</b></span>${x.on?'<span class="rd"></span>':""}</div>`);
@@ -1715,12 +1716,13 @@ async function refreshStream(it,q){const say=q?()=>{}:toast;say("Recherche de la
       if(m){title=m.auto?"":m.title;cand=m}}}catch{/* page d'origine inaccessible */}
   if(!title&&it.url){try{const r=await MGP.fetchText(it.url,{direct:true,timeout:7000}),pl=MGP.parseM3U(r.data,it.url);if(pl.title&&!MGP.weakTitle(pl.title))title=pl.title}catch{/* playlist illisible */}}
   const used=new Map();(await dbAll("films")).forEach(f=>{if(f.jaq&&f.id!==it.id)used.set(f.jaq,(used.get(f.jaq)||0)+1)});
-  const c=cand?await pickCover(cand,used):{url:"",blob:null};let blob=c.blob;
-  if(!c.url&&!blob){blob=await frameThumb(it.url);if(blob)got.push("image tirée de la vidéo")}
+  const keepCov=q&&USERCOV.has(it.id);
+  const c=cand&&!keepCov?await pickCover(cand,used):{url:"",blob:null};let blob=c.blob;
+  if(!c.url&&!blob&&!keepCov&&!(q&&(TH.get(it.id)||it.jaq))){blob=await frameThumb(it.url);if(blob)got.push("image tirée de la vidéo")}
   const rec=(await dbAll("films")).find(f=>f.id===it.id);if(!rec)return say("Film introuvable");
   if(title){rec.name=title.replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)+".m3u8";got.push("titre")}
   if(c.url){rec.jaq=c.url;got.push("jaquette")}
-  if(title||c.url||blob){delete rec.tried;await dbPut(rec)}else if(q){rec.tried=Date.now();await dbPut(rec)}
+  if(title||c.url||blob){delete rec.tried;rec.ok=Date.now();await dbPut(rec)}else if(q){rec.tried=Date.now();await dbPut(rec)}
   if(blob){await dbPut({id:-1000-it.id,cat:"thumb",tid:it.id,name:"j",blob,custom:!!c.blob});TH.set(it.id,blob)}
   say(got.length?"Récupéré : "+[...new Set(got)].join(", "):"Rien trouvé : ni la page d'origine ni la vidéo ne donnent de jaquette ou de titre");if(!q||got.length)renderLib();return got.length>0}
 /* Récupération automatique : tout film en ligne sans jaquette (ou au titre trop vague) est complété en arrière-plan, sans action de l'utilisateur.
@@ -1729,7 +1731,7 @@ const AR={run:false,off:false};
 async function autoCovers(){if(AR.run||AR.off||!navigator.onLine||isKids())return;AR.run=true;
   try{const films=(await dbAll("films")).filter(f=>f.stream&&f.url&&!(f.tried&&Date.now()-f.tried<864e5));
     await thumbMap();
-    const todo=films.filter(f=>{const th=TH.get(f.id),weak=MGP.weakTitle(titleOf(f));return(!th&&!f.jaq)||weak}).slice(0,40);
+    const todo=films.filter(f=>!f.ok).slice(0,40);
     for(const it of todo){if(AR.off||!navigator.onLine)break;
       try{await refreshStream(it,true)}catch{/* on passe au suivant */}
       await new Promise(r=>setTimeout(r,500))}
@@ -2637,7 +2639,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=82;
+const APP_VER="4.0",APP_BUILD=83;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
