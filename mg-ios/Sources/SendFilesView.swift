@@ -131,7 +131,7 @@ struct SendFilesView: View {
     @ViewBuilder private var linksSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Ou par lien direct")
-            Text("Lien vers un fichier audio (mp3, m4a…) : la tablette le télécharge et l'ajoute à Musique. Les pages web (YouTube, Spotify…) ne sont pas prises en charge.")
+            Text("Lien vers un fichier audio (mp3, m4a…) : la tablette le télécharge et l'ajoute à Musique. Les liens SoundCloud (titre ou playlist) sont ajoutés à Musique et lus en ligne avec le lecteur SoundCloud. YouTube, Spotify… ne sont pas pris en charge.")
                 .font(.footnote).foregroundColor(.secondary)
             TextEditor(text: $links)
                 .frame(minHeight: 90)

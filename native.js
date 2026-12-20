@@ -234,7 +234,12 @@
         const u = urls[k], host = (() => { try { return new URL(u).hostname; } catch (_) { return "lien"; } })();
         reply({ type: "library", action: "addProgress", reqId: m.reqId, text: "Téléchargement " + (k + 1) + " / " + urls.length + " : " + host });
         try {
-          if (/youtu\.?be|dailymotion|vimeo|soundcloud|spotify|deezer/i.test(host)) throw new Error("page web, pas un fichier audio");
+          if (/(^|\.)(soundcloud\.com|snd\.sc)$/i.test(host)) {
+            if (typeof addSoundCloud !== "function") throw new Error("mettez la page de la tablette à jour");
+            const sc = await addSoundCloud([u]); out.n += sc.n; out.dup += sc.dup; out.titles.push(...sc.titles); out.bad.push(...sc.bad);
+            continue;
+          }
+          if (/youtu\.?be|dailymotion|vimeo|spotify|deezer/i.test(host)) throw new Error("page web, pas un fichier audio");
           const r = await MGP.fetchBlob(u, { timeout: 180000 });
           const b = r.data, ct = String(b.type || "");
           let name = cleanName(decodeURIComponent((new URL(u).pathname.split("/").pop() || "")));

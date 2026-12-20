@@ -1037,6 +1037,7 @@ body.tvfs{overflow:hidden}
 <section class="view" id="v-set"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="setTitle">Réglages</h2></div><div class="vb" id="setBody"></div></section>
 
 <div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><div class="vhud" id="vHud"><span class="vtt"><b id="vTitle"></b><small id="vSub"></small></span><span class="vlive" id="vLive">DIRECT</span></div><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><button class="nav p tvonly" id="chPrev" aria-label="Chaîne précédente"></button><button class="nav n tvonly" id="chNext" aria-label="Chaîne suivante"></button><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
+<div class="overlay" id="ovS"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="scF" title="SoundCloud" allow="autoplay; encrypted-media" style="width:min(94vw,1000px);height:min(82vh,460px);border:0;border-radius:18px;background:#111"></iframe></div>
 <div class="overlay" id="ovP"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nav p" id="pPrev" aria-label="Précédente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img id="pImg" alt=""><button class="nav n" id="pNext" aria-label="Suivante"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn" id="pPlay" style="position:absolute;bottom:4vh;z-index:3"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z" fill="currentColor"/></svg> Diaporama</button></div>
 
 <audio id="aud" preload="metadata"></audio>
@@ -1285,7 +1286,7 @@ const toggleHtml=(modes,c)=>'<div class="vms">'+VM.filter(v=>modes.includes(v[0]
 const bindToggle=(el,key,fn)=>el.querySelectorAll(".vm").forEach(b=>b.onclick=()=>{LS.set(key,b.dataset.vm);fn()});
 const META_CACHE=new Map(),TH=new Map();
 const titleOf=it=>{const m=META_CACHE.get(it.id);return m&&m.title?m.title:it.name.replace(/\.[^.]+$/,"").replace(/^Démo – /,"")};
-const szOf=it=>it.blob?sizeOf(it.blob.size):"Flux en ligne";
+const szOf=it=>it.sc?"SoundCloud":it.blob?sizeOf(it.blob.size):"Flux en ligne";
 const subOf=it=>{const m=META_CACHE.get(it.id);if(it.genre&&it.cat==="films")return esc(it.genre)+" · "+szOf(it)+(pos(it.id)>2?" · reprise à "+fmt(pos(it.id)):"");if(kindOf(it)==="book"){const p=bookPct(it.id);return(m&&m.artist?esc(m.artist)+" · ":"")+(p>=98?"Terminé":p>0?p+" %":szOf(it))}return(m&&m.artist?esc(m.artist)+" · ":"")+szOf(it)+(pos(it.id)>2&&it.cat!=="musique"&&it.cat!=="photos"?" · reprise à "+fmt(pos(it.id)):"")};
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 const gradOf=h=>`background:linear-gradient(145deg,hsl(${h},62%,40%),hsl(${(h+55)%360},66%,16%))`;
@@ -1382,7 +1383,7 @@ function showCards(body,list,mode,cfg){const k=cfg.kind,isCur=it=>cur&&cur.id===
   const st=Math.max(0,list.findIndex(i=>i.id===(cur?.id??last?.id)));requestAnimationFrame(()=>{if(!alive())return;go(st,false);upd()})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sizeOf=b=>b>1e9?(b/1e9).toFixed(1)+" Go":b>1e6?Math.round(b/1e6)+" Mo":Math.round(b/1e3)+" Ko";
-$("#libAdd").onclick=()=>{if(cat==="tv")return openTvAdd();if(cat==="films")return openFilmsAdd();const f=$("#fileIn");f.accept=META[cat].acc;f.click()};
+$("#libAdd").onclick=()=>{if(cat==="tv")return openTvAdd();if(cat==="films")return openFilmsAdd();if(cat==="musique")return openMusicAdd();const f=$("#fileIn");f.accept=META[cat].acc;f.click()};
 const LANG={fr:"Français",en:"English",es:"Español",de:"Deutsch",it:"Italiano",pt:"Português",nl:"Nederlands",ar:"Arabe"};
 const baseOf=n=>n.replace(/\.[^.]+$/,"").toLowerCase();
 const isSub=f=>/\.(srt|vtt)$/i.test(f.name);
@@ -1406,7 +1407,7 @@ $("#fileIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";i
 
 /* ---------- Lecteur audio ---------- */
 const aud=$("#aud"),pos=id=>LS.get(pk("pos.")+id,0);
-function playAudio(it){if(REMLOCK)return;cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
+function playAudio(it){if(REMLOCK)return;if(it.sc){openSoundCloud(it);return}cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
   aud.onloadedmetadata=()=>{if(cfg("resume")&&it.cat==="livres"&&pos(it.id)>2)aud.currentTime=pos(it.id)};aud.play().catch(()=>{});
   $("#mini").classList.add("on");$("#mInfo").textContent=titleOf(it);$("#mCov").innerHTML=ICON.audio;$$(".item,.card").forEach(e=>e.classList.toggle("cur",items[+e.dataset.i]?.id===it.id));
   coverFor(it.id).then(bl=>{if(cur!==it)return;if(covUrl)URL.revokeObjectURL(covUrl);covUrl=bl?URL.createObjectURL(bl):"";const m=META_CACHE.get(it.id)||{};$("#mInfo").innerHTML=`<b class="mq">${esc(titleOf(it))}</b>${m.artist?`<small class="mq">${esc(m.artist)}</small>`:""}`;$("#mCov").innerHTML=bl?`<img src="${covUrl}" alt="">`:ICON.audio;
@@ -1459,7 +1460,7 @@ $("#subIn").onchange=async e=>{const fs=[...e.target.files].filter(isSub);e.targ
   if(curFilm&&curFilm.id===f.id){await loadSubs(f);LS.set(pk("sub.")+f.id,"auto");applySub("auto");openCC()}else openSubs(f)};
 async function openSubs(it){const list=await subsOf(it.id);modal(`<h3>Sous-titres</h3><p class="msub">${esc(titleOf(it))}</p>${list.length?list.map(x=>`<div class="mrow" style="cursor:default"><span class="mt"><b>${esc(x.label)}</b><small>${esc(x.name)}</small></span><button class="x" data-ds="${x.id}" aria-label="Supprimer">${ICON.del}</button></div>`).join(""):'<p class="mempty">Aucun fichier de sous-titres. Ajoutez un fichier .srt ou .vtt, ou choisissez-le en même temps que le film.</p>'}<div class="mact"><button class="btn" data-add>Ajouter un fichier</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const prev=m.parentElement.onclick;m.parentElement.onclick=async e=>{prev(e);const d=e.target.closest("[data-ds]");if(d){await dbDel(+d.dataset.ds);openSubs(it);return}if(e.target.closest("[data-add]")){subFor=it;$("#subIn").click()}}})}
-function closeOv(){closeModal();tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
+function closeOv(){{const sc=$("#ovS");if(sc&&sc.classList.contains("on")){sc.classList.remove("on");$("#scF").removeAttribute("src")}}closeModal();tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
 $$("[data-ovx]").forEach(b=>b.onclick=()=>history.back());
 
 /* ---------- Lecteur de flux (chaînes TV, films en ligne), chaînes et import depuis un lien ---------- */
@@ -1662,6 +1663,26 @@ $("#m3uIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
   if(!r.items.length)return toast("Aucune chaîne trouvée dans ce fichier");
   openCatPick({title:"Catégories à importer",sub:"Fichier « "+f.name+" » · "+plural(r.items.length,"chaîne","chaînes"),cats:catCounts(r.items),onOk:async names=>{finishPlaylist({id:rid(),name:nm,type:"file",cats:names,updated:Date.now()},r.items.filter(i=>names.includes(i.group||"Sans catégorie")))}})};
 $("#tvPl").onclick=()=>openTvPlaylists();
+
+/* --- SoundCloud : titres ajoutés par lien, lus avec le lecteur officiel SoundCloud (aucun compte ni clé requis ; connexion Internet nécessaire) --- */
+const SC_RE=/^https?:\/\/(?:www\.|m\.)?(?:soundcloud\.com|on\.soundcloud\.com|snd\.sc)\//i;
+function openSoundCloud(it){if(REMLOCK)return;aud.pause();$("#scF").src="https://w.soundcloud.com/player/?url="+encodeURIComponent(it.url)+"&auto_play=true&hide_related=true&show_comments=false&visual=true";$("#ovS").classList.add("on");pushNav({o:1});toast("SoundCloud : "+titleOf(it))}
+async function addSoundCloud(urls,progress){const out={n:0,dup:0,titles:[],bad:[]},have=await dbAll("musique");
+  for(const u0 of urls){const u=String(u0).trim();if(!SC_RE.test(u)){out.bad.push(MGP.hostOf(u)+" : pas un lien SoundCloud");continue}
+    if(have.some(x=>x.sc&&x.url===u)){out.dup++;continue}
+    if(progress)progress("SoundCloud : "+u.replace(/^https?:\/\/(www\.)?/,"").slice(0,50));
+    try{const r=await MGP.fetchText("https://soundcloud.com/oembed?format=json&url="+encodeURIComponent(u),{timeout:12000}),j=JSON.parse(r.data);
+      const title=String(j.title||"Titre SoundCloud").replace(/\s+by\s+.+$/i,"").trim()||"Titre SoundCloud",artist=String(j.author_name||"").trim();
+      const name=(artist?artist+" - ":"")+title+".sc",id=await dbPut({cat:"musique",name:name.replace(/[\\/:*?"<>|]+/g," ").slice(0,140),sc:true,stream:true,url:u,type:"audio/soundcloud",added:Date.now()});
+      let blob=null;if(j.thumbnail_url){try{blob=(await MGP.fetchBlob(String(j.thumbnail_url).replace(/-(?:large|t\d+x\d+)\./,"-t500x500."),{timeout:12000})).data}catch{/* sans pochette */}}
+      const meta={title,artist,album:"SoundCloud",lyrics:""};await dbPut({id:-1000-id,cat:"thumb",tid:id,name:"t",blob,custom:!!blob,none:!blob,meta});META_CACHE.set(id,meta);if(blob)TH.set(id,blob);
+      have.push({sc:true,url:u});out.n++;out.titles.push(title.slice(0,80))}catch{out.bad.push(MGP.hostOf(u)+" : titre introuvable ou privé")}}
+  return out}
+function openMusicAdd(){modal(`<h3>Ajouter à Musique</h3><div class="menu"><div class="mrow" data-a="file"><span class="mi">${ICON.plus}</span><span class="mt"><b>Fichiers de la tablette</b><small>mp3, m4a, flac… avec pochettes et paroles .lrc</small></span></div><div class="mrow" data-a="sc"><span class="mi">${ICON.link}</span><span class="mt"><b>Depuis SoundCloud</b><small>Collez un lien de titre ou de playlist SoundCloud (lecture en ligne)</small></span></div></div><div class="mact"><button class="btn ghost" data-close>Annuler</button></div>`,m=>{
+  const prev=m.parentElement.onclick;m.parentElement.onclick=e=>{prev(e);const a=e.target.closest("[data-a]");if(!a)return;closeModal();if(a.dataset.a==="sc")openScAdd();else{const f=$("#fileIn");f.accept=META.musique.acc;f.click()}}})}
+function openScAdd(){modal(`<h3>Ajouter depuis SoundCloud</h3><p class="msub">Un lien par ligne (titre, album ou playlist). La lecture se fait avec le lecteur SoundCloud : une connexion Internet est nécessaire et SoundCloud peut afficher de la publicité.</p><textarea class="ptxt" id="scU" rows="4" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://soundcloud.com/artiste/titre" style="width:100%;resize:vertical"></textarea><p class="msub" id="scS"></p><div class="mact"><button class="btn" id="scGo">Ajouter</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
+  m.querySelector("#scGo").onclick=async()=>{const urls=m.querySelector("#scU").value.split(/\s+/).filter(x=>/^https?:\/\//i.test(x)),st=m.querySelector("#scS");if(!urls.length){st.textContent="Collez au moins un lien SoundCloud.";return}
+    st.textContent="Recherche…";const r=await addSoundCloud(urls,t=>st.textContent=t);st.textContent=(r.n?r.n+" ajouté"+(r.n>1?"s":"")+" : "+r.titles.join(", ")+". ":"")+(r.dup?r.dup+" déjà présent. ":"")+(r.bad.length?"Sans résultat : "+r.bad.join(" ; "):"");if(r.n){renderLib();toast(r.n+" titre"+(r.n>1?"s":"")+" SoundCloud ajouté"+(r.n>1?"s":""))}}})}
 
 /* --- films en ligne (m3u8) --- */
 function openFilmsAdd(){modal(`<h3>Ajouter à Films & Séries</h3><div class="menu"><div class="mrow" data-a="file"><span class="mi">${ICON.plus}</span><span class="mt"><b>Fichiers de la tablette</b><small>Vidéos, sous-titres et jaquettes</small></span></div><div class="mrow" data-a="link"><span class="mi">${ICON.link}</span><span class="mt"><b>Depuis un lien (m3u8)</b><small>Page web, liste M3U ou fichier m3u8 : vidéos et jaquettes extraites</small></span></div></div><div class="mact"><button class="btn ghost" data-close>Annuler</button></div>`,m=>{
@@ -2692,7 +2713,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=89;
+const APP_VER="4.0",APP_BUILD=90;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

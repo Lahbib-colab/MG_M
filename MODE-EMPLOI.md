@@ -139,3 +139,6 @@ Dans le lecteur de musique plein écran (paysage), un disque vinyle sort de derr
 
 ### Pochettes de musique automatiques (build 89)
 Comme pour les films, toute musique sans pochette intégrée au fichier voit sa pochette cherchée en arrière-plan à partir du titre et de l'artiste (étiquettes du fichier, sinon le nom « Artiste - Titre »), via iTunes puis Deezer. Une pochette n'est acceptée que si le titre (et l'artiste connu) correspondent. Une pochette déjà dans le fichier n'est jamais remplacée ; un échec n'est retenté qu'après 24 h. Menu ⋯ d'un morceau › « Récupérer la pochette » pour forcer.
+
+### SoundCloud (build 90)
+Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés depuis MG Remote, onglet Musique › Liens) : titre, artiste et pochette sont lus via l'oEmbed public de SoundCloud ; le morceau est ajouté à Musique et lu dans le lecteur officiel SoundCloud (iframe), qui s'affiche en plein écran. Sans compte ni clé d'API ; connexion Internet nécessaire, publicités possibles. Limites : pas de recherche ni de connexion à un compte SoundCloud (l'API est fermée aux nouvelles applications), pas de téléchargement ni de conversion mp3 des titres SoundCloud, pas de contrôle depuis MG Remote pendant la lecture SoundCloud ni de file de lecture avec les autres morceaux.
