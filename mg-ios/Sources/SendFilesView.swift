@@ -49,6 +49,8 @@ struct SendFilesView: View {
     @State private var showPhotos = false
     @State private var links = ""
     @State private var notice = ""
+    @AppStorage("mgConvertMp3") private var convert = true
+    @AppStorage("mgMp3Kbps") private var kbps = 192
 
     private let kinds: [(String, String)] = [("musique", "Musique"), ("livres", "Livres"), ("photos", "Photos")]
 
@@ -70,6 +72,7 @@ struct SendFilesView: View {
                     PillPicker(options: kinds, selection: $kind)
                     Text(help).font(.footnote).foregroundColor(.secondary)
 
+                    if kind == "musique" { convertCard }
                     if kind == "photos" {
                         BigButton(title: "Choisir des photos", symbol: "photo.on.rectangle", busy: false) { showPhotos = true }
                     } else {
@@ -102,10 +105,33 @@ struct SendFilesView: View {
         }
     }
 
+    private var convertCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $convert) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Convertir en mp3").font(.headline)
+                    Text("Les fichiers m4a, flac, wav, ogg… sont convertis par la tablette (encodeur LAME) avant d'être ajoutés. Les mp3 restent inchangés.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+            }
+            .tint(Theme.accent)
+            if convert {
+                Picker("Qualité", selection: $kbps) {
+                    Text("128 kb/s").tag(128)
+                    Text("192 kb/s").tag(192)
+                    Text("256 kb/s").tag(256)
+                    Text("320 kb/s").tag(320)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        .padding(16).glass(22)
+    }
+
     @ViewBuilder private var linksSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel("Ou par lien direct")
-            Text("Lien vers un fichier audio (mp3, m4a…) : la tablette le télécharge et l'ajoute à Musique. Les pages web (YouTube, Spotify…) ne sont pas converties.")
+            Text("Lien vers un fichier audio (mp3, m4a…) : la tablette le télécharge et l'ajoute à Musique. Les pages web (YouTube, Spotify…) ne sont pas prises en charge.")
                 .font(.footnote).foregroundColor(.secondary)
             TextEditor(text: $links)
                 .frame(minHeight: 90)
@@ -113,10 +139,11 @@ struct SendFilesView: View {
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .autocapitalization(.none).disableAutocorrection(true)
             BigButton(title: client.addBusy ? "Téléchargement en cours…" : "Envoyer les liens", symbol: "link", busy: client.addBusy) {
-                client.addAudioLinks(links)
+                client.addAudioLinks(links, convert: convert, kbps: kbps)
             }
             .disabled(SyncClient.extractURLs(links).isEmpty || client.addBusy)
             .opacity(SyncClient.extractURLs(links).isEmpty || client.addBusy ? 0.55 : 1)
+            if client.addBusy { ProgressView().tint(Theme.accent) }
             if client.addBusy && !client.addProgress.isEmpty { Text(client.addProgress).font(.footnote).foregroundColor(.secondary) }
             if let r = client.addResult {
                 VStack(alignment: .leading, spacing: 4) {
@@ -140,7 +167,7 @@ struct SendFilesView: View {
             let size = (try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             if size > UploadCenter.maxBytes { client.uploads.reject(cat: kind, name: u.lastPathComponent, reason: "trop volumineux (80 Mo maximum)"); continue }
             guard let d = try? Data(contentsOf: u) else { client.uploads.reject(cat: kind, name: u.lastPathComponent, reason: "fichier illisible"); continue }
-            client.uploads.enqueue(cat: kind, name: u.lastPathComponent, data: d)
+            client.uploads.enqueue(cat: kind, name: u.lastPathComponent, data: d, convert: convert, kbps: kbps)
         }
     }
 }
@@ -164,7 +191,14 @@ struct UploadList: View {
                             Text(j.name).font(.callout).lineLimit(1)
                             Spacer(minLength: 0)
                         }
-                        if case .sending(let p) = j.state { ProgressView(value: p).tint(Theme.accent) }
+                        if case .sending(let p) = j.state {
+                            ProgressView(value: p).tint(Theme.accent)
+                            Text("Envoi à la tablette · \(Int(p * 100)) %").font(.footnote).foregroundColor(.secondary)
+                        }
+                        if case .converting(let p, let t) = j.state {
+                            ProgressView(value: p).tint(Theme.green)
+                            Text("\(t) · \(Int(p * 100)) %").font(.footnote).foregroundColor(.secondary)
+                        }
                         if case .done(let t) = j.state { Text(t).font(.footnote).foregroundColor(.secondary) }
                         if case .failed(let e) = j.state { Text(e).font(.footnote).foregroundColor(Theme.orange) }
                         if case .waiting = j.state { Text("En attente").font(.footnote).foregroundColor(.secondary) }

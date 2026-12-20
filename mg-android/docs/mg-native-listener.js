@@ -126,6 +126,57 @@
     await dbPut({ cat: "photos", name, blob: file, type });
     return { title: name };
   }
+  /* ───────── Conversion en mp3 (encodeur LAME, lamejs) : décodage par le navigateur de la tablette, puis encodage par blocs avec progression ───────── */
+  const MP3_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  const MAX_CONVERT_SEC = 20 * 60;
+  async function loadLame() {
+    if (window.lamejs && window.lamejs.Mp3Encoder) return;
+    await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "lame.min.js"; s.onload = ok; s.onerror = () => ko(new Error("encodeur mp3 indisponible : mettez la page de la tablette à jour")); document.head.appendChild(s); });
+    if (!window.lamejs || !window.lamejs.Mp3Encoder) throw new Error("encodeur mp3 indisponible");
+  }
+  async function toMp3(file, kbps, onPct) {
+    kbps = [96, 128, 160, 192, 256, 320].includes(Number(kbps)) ? Number(kbps) : 192;
+    await loadLame();
+    onPct(0, "Lecture du fichier");
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("décodage audio indisponible sur cette tablette");
+    const ctx = new AC();
+    let buf;
+    try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
+    catch (_) { throw new Error("format audio non décodable par la tablette"); }
+    finally { try { ctx.close(); } catch (_) {} }
+    if (buf.duration > MAX_CONVERT_SEC) throw new Error("morceau trop long pour la conversion (20 min maximum)");
+    let chans = Math.min(2, buf.numberOfChannels), rate = buf.sampleRate, L = buf.getChannelData(0), R = chans > 1 ? buf.getChannelData(1) : null;
+    if (!MP3_RATES.includes(rate)) {   // fréquences rares (96 kHz…) : rééchantillonnage à 44,1 kHz
+      onPct(2, "Rééchantillonnage");
+      const off = new OfflineAudioContext(chans, Math.ceil(buf.duration * 44100), 44100), src = off.createBufferSource();
+      src.buffer = buf; src.connect(off.destination); src.start();
+      const rb = await off.startRendering(); rate = 44100; L = rb.getChannelData(0); R = chans > 1 ? rb.getChannelData(1) : null;
+    }
+    const enc = new window.lamejs.Mp3Encoder(chans, rate, kbps), parts = [], total = L.length, STEP = 1152 * 16;
+    const i16 = (f, a, b) => { const o = new Int16Array(b - a); for (let i = a; i < b; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i - a] = v < 0 ? v * 32768 : v * 32767; } return o; };
+    let lastYield = Date.now();
+    for (let p = 0; p < total; p += STEP) {
+      const e = Math.min(total, p + STEP), l = i16(L, p, e), d = chans > 1 ? enc.encodeBuffer(l, i16(R, p, e)) : enc.encodeBuffer(l);
+      if (d.length) parts.push(new Uint8Array(d));
+      if (Date.now() - lastYield > 120) { onPct(5 + Math.round(90 * e / total), "Conversion"); await new Promise((r) => setTimeout(r, 0)); lastYield = Date.now(); }
+    }
+    const tail = enc.flush(); if (tail.length) parts.push(new Uint8Array(tail));
+    onPct(98, "Finalisation");
+    return new Blob(parts, { type: "audio/mpeg" });
+  }
+  /* Convertit en mp3 si besoin (musique, format différent de mp3) ; garde les étiquettes (titre, artiste, pochette) du fichier d'origine. */
+  async function ingestAudio(name, blob, o, onPct) {
+    if (!(o && o.convert) || /\.mp3$/i.test(name)) return ingest("musique", name, blob);
+    const mp3 = await toMp3(new File([blob], name), o.kbps, onPct);
+    const out = name.replace(/\.[^.]+$/, "") + ".mp3";
+    const have = (await dbAll("musique")).find((i) => i.name === out && i.blob && i.blob.size === mp3.size);
+    if (have) return { dup: true, title: out };
+    const file = new File([mp3], out, { type: "audio/mpeg" });
+    const id = await dbPut({ cat: "musique", name: out, blob: file, type: "audio/mpeg" });
+    try { await extractAudio(id, new File([blob], name, { type: MIME[extOf(name)] || blob.type }), null, out); } catch (_) {}
+    return { title: out.replace(/\.[^.]+$/, ""), converted: true };
+  }
   function refreshLib(cat) { try { if (typeof renderLib === "function" && document.getElementById("v-lib").classList.contains("on")) renderLib(); if (typeof counts === "function") counts(); } catch (_) {} }
   async function recvUpload(m) {
     const r = (o) => reply(Object.assign({ type: "upload", id: m.id }, o));
@@ -138,7 +189,7 @@
         const bad = checkKind(cat, name); if (bad) throw new Error(bad);
         if (size <= 0 || size > UP.max) throw new Error("fichier trop volumineux (80 Mo maximum)");
         if (chunks <= 0 || chunks > 2000) throw new Error("envoi invalide");
-        UP.cur = { id: m.id, cat, name, size, chunks, parts: [], got: 0, t: Date.now() };
+        UP.cur = { id: m.id, cat, name, size, chunks, parts: [], got: 0, t: Date.now(), convert: !!m.convert && cat === "musique", kbps: m.kbps };
         return r({ action: "ready" });
       }
       const u = UP.cur;
@@ -153,11 +204,16 @@
         return r({ action: "ack", seq: m.seq });
       }
       if (m.action === "end") {
-        UP.cur = null;
+        u.t = Date.now() + 900000;   // conversion en cours : pas de nouvel envoi avant la fin
         if (u.got !== u.size || u.parts.length !== u.chunks) throw new Error("fichier incomplet (" + u.got + " / " + u.size + " octets)");
-        const res = await ingest(u.cat, u.name, new Blob(u.parts));
+        const blob = new Blob(u.parts);
+        let lastP = 0;
+        const res = u.cat === "musique"
+          ? await ingestAudio(u.name, blob, u, (pct, text) => { const n = Date.now(); if (n - lastP > 350 || pct >= 98) { lastP = n; r({ action: "convert", pct, text }); } })
+          : await ingest(u.cat, u.name, blob);
         refreshLib(u.cat);
-        return r({ action: "done", ok: true, dup: !!res.dup, title: res.title });
+        UP.cur = null;
+        return r({ action: "done", ok: true, dup: !!res.dup, title: res.title, converted: !!res.converted });
       }
       throw new Error("action inconnue");
     } catch (e) {
@@ -173,7 +229,7 @@
       if (typeof REMLOCK !== "undefined" && REMLOCK) throw new Error("contenu bloqué : touchez « Autoriser »");
       const urls = (Array.isArray(m.urls) ? m.urls : []).map(String).filter((u) => /^https?:\/\/\S{4,2000}$/i.test(u)).slice(0, 10);
       if (!urls.length) throw new Error("aucun lien reçu");
-      addBusy = true; out.total = urls.length;
+      addBusy = true; out.total = urls.length; let lastPr = 0;
       for (let k = 0; k < urls.length; k++) {
         const u = urls[k], host = (() => { try { return new URL(u).hostname; } catch (_) { return "lien"; } })();
         reply({ type: "library", action: "addProgress", reqId: m.reqId, text: "Téléchargement " + (k + 1) + " / " + urls.length + " : " + host });
@@ -184,7 +240,7 @@
           let name = cleanName(decodeURIComponent((new URL(u).pathname.split("/").pop() || "")));
           if (!AUDIO_RE.test(name)) { const e = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/flac": "flac", "audio/wav": "wav", "audio/x-wav": "wav" }[ct.split(";")[0]]; if (!e) throw new Error("ce n'est pas un fichier audio direct"); name = (name.replace(/\.[^.]*$/, "") || "Morceau " + Date.now()) + "." + e; }
           if (b.size > UP.max) throw new Error("fichier trop volumineux (80 Mo maximum)");
-          const res = await ingest("musique", name, b);
+          const res = await ingestAudio(name, b, m, (pct, text) => { const n = Date.now(); if (n - lastPr > 500) { lastPr = n; reply({ type: "library", action: "addProgress", reqId: m.reqId, text: text + " " + pct + " % : " + name.slice(0, 40) }); } });
           if (res.dup) out.dup++; else { out.n++; out.titles.push(res.title); }
         } catch (e) { let t = String((e && e.message) || e); if (/image/i.test(t)) t = "ce n'est pas un fichier audio direct"; out.bad.push(host + " : " + t.slice(0, 60)); }
       }

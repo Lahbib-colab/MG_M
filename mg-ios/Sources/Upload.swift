@@ -3,7 +3,7 @@ import UIKit
 
 /// Un fichier en cours d'envoi vers la tablette (musique, livre ePub ou photo).
 struct UploadJob: Identifiable {
-    enum State { case waiting, sending(Double), done(String), failed(String) }
+    enum State { case waiting, sending(Double), converting(Double, String), done(String), failed(String) }
     let id: String
     let name: String
     let cat: String
@@ -15,7 +15,7 @@ struct UploadJob: Identifiable {
 @MainActor
 final class UploadCenter: ObservableObject {
     @Published private(set) var jobs: [UploadJob] = []
-    private var queue: [(id: String, data: Data)] = []
+    private var queue: [(id: String, data: Data, convert: Bool, kbps: Int)] = []
     private var replies: [String: [String: Any]] = [:]
     private var running = false
     private var counter = 0
@@ -25,14 +25,14 @@ final class UploadCenter: ObservableObject {
 
     init(client: SyncClient) { self.client = client }
 
-    var busy: Bool { jobs.contains { if case .waiting = $0.state { return true }; if case .sending = $0.state { return true }; return false } }
+    var busy: Bool { jobs.contains { if case .waiting = $0.state { return true }; if case .sending = $0.state { return true }; if case .converting = $0.state { return true }; return false } }
 
     func clearFinished() {
         jobs.removeAll { if case .done = $0.state { return true }; if case .failed = $0.state { return true }; return false }
     }
 
     /// Ajoute un fichier à la file ; refuse tout de suite ce que la tablette n'acceptera pas.
-    func enqueue(cat: String, name: String, data: Data) {
+    func enqueue(cat: String, name: String, data: Data, convert: Bool = false, kbps: Int = 192) {
         counter += 1
         let id = "u\(Int(Date().timeIntervalSince1970))\(counter)"
         var job = UploadJob(id: id, name: name, cat: cat)
@@ -40,7 +40,7 @@ final class UploadCenter: ObservableObject {
         else if data.count > UploadCenter.maxBytes { job.state = .failed("trop volumineux (80 Mo maximum)") }
         jobs.append(job)
         if case .failed = job.state { return }
-        queue.append((id, data))
+        queue.append((id, data, convert && cat == "musique", kbps))
         if !running { Task { await run() } }
     }
 
@@ -55,6 +55,10 @@ final class UploadCenter: ObservableObject {
     /// Réponse de la tablette (message "upload").
     func handle(_ o: [String: Any]) {
         guard let id = o["id"] as? String else { return }
+        if (o["action"] as? String) == "convert" {
+            set(id, .converting(Double((o["pct"] as? Int) ?? Int((o["pct"] as? Double) ?? 0)) / 100, (o["text"] as? String) ?? "Conversion"))
+            return
+        }
         replies[id] = o
     }
 
@@ -74,21 +78,21 @@ final class UploadCenter: ObservableObject {
     private func run() async {
         running = true
         while !queue.isEmpty {
-            let (id, data) = queue.removeFirst()
+            let (id, data, convert, kbps) = queue.removeFirst()
             guard let job = jobs.first(where: { $0.id == id }) else { continue }
-            await send(job, data)
+            await send(job, data, convert: convert, kbps: kbps)
         }
         running = false
     }
 
-    private func send(_ job: UploadJob, _ data: Data) async {
+    private func send(_ job: UploadJob, _ data: Data, convert: Bool, kbps: Int) async {
         let id = job.id
         guard client.link == .connected else { set(id, .failed("non connecté à la tablette")); return }
         let n = (data.count + chunk - 1) / chunk
         set(id, .sending(0))
         replies[id] = nil
         client.sendToTablet(["type": "upload", "action": "begin", "id": id, "cat": job.cat, "name": job.name,
-                             "size": data.count, "chunks": n])
+                             "size": data.count, "chunks": n, "convert": convert, "kbps": kbps])
         guard let ready = await wait(id, ["ready", "error"], seconds: 20) else {
             set(id, .failed("la tablette ne répond pas (mettez la page et l'APK à jour)")); return
         }
@@ -103,9 +107,9 @@ final class UploadCenter: ObservableObject {
         }
         replies[id] = nil
         client.sendToTablet(["type": "upload", "action": "end", "id": id])
-        guard let done = await wait(id, ["done", "error"], seconds: 60) else { set(id, .failed("la tablette n'a pas confirmé")); return }
+        guard let done = await wait(id, ["done", "error"], seconds: convert ? 1200 : 60) else { set(id, .failed("la tablette n'a pas confirmé")); return }
         if (done["ok"] as? Bool) == true {
-            set(id, .done((done["dup"] as? Bool) == true ? "déjà présent" : ((done["title"] as? String) ?? "ajouté")))
+            set(id, .done((done["dup"] as? Bool) == true ? "déjà présent" : (((done["title"] as? String) ?? "ajouté") + ((done["converted"] as? Bool) == true ? " · converti en mp3" : ""))))
         } else {
             set(id, .failed((done["error"] as? String) ?? "échec"))
         }

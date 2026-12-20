@@ -546,7 +546,7 @@ final class SyncClient: ObservableObject {
     }
 
     /// Liens directs vers des fichiers audio : la tablette les télécharge et les ajoute à Musique.
-    func addAudioLinks(_ text: String) {
+    func addAudioLinks(_ text: String, convert: Bool = false, kbps: Int = 192) {
         guard link == .connected else { addResult = AddResult(ok: false, error: "Non connecté à la tablette."); return }
         let urls = SyncClient.extractURLs(text)
         guard !urls.isEmpty else { addResult = AddResult(ok: false, error: "Aucun lien http ou https dans le texte."); return }
@@ -556,7 +556,7 @@ final class SyncClient: ObservableObject {
         addBusy = true
         addResult = nil
         addProgress = "Envoi à la tablette…"
-        sendRaw(["type": "library", "action": "addAudioLinks", "urls": Array(urls.prefix(10)), "reqId": r, "to": "tablet1"])
+        sendRaw(["type": "library", "action": "addAudioLinks", "urls": Array(urls.prefix(10)), "reqId": r, "convert": convert, "kbps": kbps, "to": "tablet1"])
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 400_000_000_000)
             guard let self = self, self.addReq == r, self.addBusy else { return }

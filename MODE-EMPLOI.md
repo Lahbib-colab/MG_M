@@ -130,3 +130,6 @@ Si aucun profil adulte n'existe (profils tous en mode enfant, sauvegarde restaur
 
 ### Envoyer musique, livres et photos depuis MG Remote (build 86)
 Bibliothèque › bouton d'envoi (flèche vers le haut) : musique (mp3, m4a, aac, ogg, flac, wav), livres ePub sans DRM, photos jpeg/jpg/png (HEIC converti en jpeg), 80 Mo maximum par fichier, un envoi à la fois par morceaux de 192 Ko avec confirmation de la tablette. Liens directs vers un fichier audio : la tablette télécharge le fichier et l'ajoute à Musique. Aucune conversion en mp3 n'est faite (les pages YouTube, Spotify… ne sont pas prises en charge). Protocole : `upload {begin|chunk|end}` → `upload {ready|ack|done|error}` ; `library addAudioLinks`.
+
+### Conversion en mp3 (build 87)
+Dans l'envoi de musique de MG Remote, « Convertir en mp3 » (activé par défaut, 128 à 320 kb/s) : la tablette décode le fichier (m4a, aac, flac, wav, ogg…) puis l'encode en mp3 avec l'encodeur LAME (lamejs, licence LGPL, voir LICENSE-lamejs.txt), avec barre de progression sur l'iPhone. Titre, artiste et pochette sont repris du fichier d'origine. Les mp3 ne sont pas ré-encodés. Limites : 20 minutes par morceau, 80 Mo par fichier. Vaut aussi pour les liens directs vers un fichier audio. Les pages web (YouTube, Spotify…) ne sont pas converties.
