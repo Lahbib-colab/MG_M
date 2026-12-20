@@ -133,3 +133,6 @@ Bibliothèque › bouton d'envoi (flèche vers le haut) : musique (mp3, m4a, aac
 
 ### Conversion en mp3 (build 87)
 Dans l'envoi de musique de MG Remote, « Convertir en mp3 » (activé par défaut, 128 à 320 kb/s) : la tablette décode le fichier (m4a, aac, flac, wav, ogg…) puis l'encode en mp3 avec l'encodeur LAME (lamejs, licence LGPL, voir LICENSE-lamejs.txt), avec barre de progression sur l'iPhone. Titre, artiste et pochette sont repris du fichier d'origine. Les mp3 ne sont pas ré-encodés. Limites : 20 minutes par morceau, 80 Mo par fichier. Vaut aussi pour les liens directs vers un fichier audio. Les pages web (YouTube, Spotify…) ne sont pas converties.
+
+### Disque vinyle (build 88)
+Dans le lecteur de musique plein écran (paysage), un disque vinyle sort de derrière la pochette et tourne pendant la lecture ; en pause il s'arrête et se rentre à moitié. L'étiquette centrale reprend la pochette. Désactivé en portrait, en mode économie et si l'animation réduite est demandée au système.
