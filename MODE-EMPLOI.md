@@ -113,3 +113,6 @@ Pour mettre à jour l'APK par-dessus l'ancienne sans perdre le contenu, ajoutez 
 
 ### Sauvegarde / restauration (build 79)
 Réglages › Stockage : « Sauvegarder » produit un texte (copier, fichier ou partage) contenant les liens de films/chaînes, playlists, profils et réglages. « Restaurer » le recolle ou charge le fichier ; les liens déjà présents ne sont pas dupliqués. Les fichiers importés depuis la tablette (films, livres, photos) ne sont pas inclus : à réimporter.
+
+### Lecteur : ouverture en fondu (build 80, APK 1.9.1)
+Le lecteur s'ouvre en fondu et la vidéo apparaît progressivement dès que l'image est prête. Le grand triangle « lecture » par défaut d'Android (affiché avant la première image) est supprimé : affiche transparente côté page (effet immédiat) et `getDefaultVideoPoster` côté APK.

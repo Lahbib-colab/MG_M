@@ -258,6 +258,12 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 .overlay.on{display:flex}
 .overlay video{width:100%;height:100%;background:#000}
 .overlay img{max-width:100%;max-height:100%;object-fit:contain}
+/* Ouverture douce du lecteur ; la vidéo apparaît en fondu dès que l'image est prête (plus de pictogramme « lecture » par défaut d'Android) */
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+#ovV.on{animation:ovIn .45s ease both}
+#ovV #vid{opacity:0;transition:opacity .7s ease}
+#ovV.vready #vid{opacity:1}
+@media (prefers-reduced-motion:reduce){#ovV.on{animation:none}#ovV #vid{transition:none}}
 .overlay .close,.overlay .nav{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:30px;z-index:3;border:1px solid var(--line)}
 .overlay .close{top:max(2vh,12px);right:2.4vw}
 .overlay .nav.p{left:2vw}.overlay .nav.n{right:2vw}
@@ -1402,7 +1408,11 @@ if("mediaSession"in navigator){const ms=navigator.mediaSession;ms.setActionHandl
 
 /* ---------- Vidéo ---------- */
 const vid=$("#vid");
-function playVideo(src,live,it,o){if(REMLOCK)return;o=o||{};aud.pause();if(vidUrl&&vidUrl!==src)URL.revokeObjectURL(vidUrl);const viaP=!/^blob:/.test(src);vidUrl=viaP?"":src;
+/* Affiche transparente : empêche la WebView Android d'afficher son grand triangle « lecture » par défaut */
+vid.poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+let vReadyT=0;const vReady=()=>{clearTimeout(vReadyT);$("#ovV").classList.add("vready")};
+["playing","loadeddata","error"].forEach(ev=>vid.addEventListener(ev,()=>{if(ev==="loadeddata"&&vid.paused&&vid.readyState<2)return;vReady()}));
+function playVideo(src,live,it,o){if(REMLOCK)return;o=o||{};{const ov0=$("#ovV");ov0.classList.remove("vready");clearTimeout(vReadyT);vReadyT=setTimeout(vReady,7000)}aud.pause();if(vidUrl&&vidUrl!==src)URL.revokeObjectURL(vidUrl);const viaP=!/^blob:/.test(src);vidUrl=viaP?"":src;
   vid.onloadedmetadata=()=>{if(cfg("resume")&&it&&pos(it.id)>2&&pos(it.id)<vid.duration-5)vid.currentTime=pos(it.id)};vid.ontimeupdate=()=>{if(it&&Math.floor(vid.currentTime)%5===0){LS.set(pk("pos.")+it.id,vid.currentTime);if(isFinite(vid.duration))LS.set("mg.dur."+it.id,vid.duration)}};vid.onended=()=>{if(it)LS.set(pk("pos.")+it.id,0)};
   if(it)setLast(it);vid.querySelectorAll("track").forEach(t=>t.remove());curFilm=null;curSubs=[];if(it&&!live)loadSubs(it);
   const ov=$("#ovV"),was=ov.classList.contains("on"),inl=!!o.inline&&ov.parentElement&&ov.parentElement.id==="tvMain";ov.classList.add("on");ov.classList.toggle("tv",!!o.tv);ov.classList.toggle("inl",inl);ov.classList.toggle("auto",viaP);ov.classList.remove("idle");if(!was&&!inl)pushNav({o:1});
@@ -2612,7 +2622,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=79;
+const APP_VER="4.0",APP_BUILD=80;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

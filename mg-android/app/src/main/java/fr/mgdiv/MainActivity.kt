@@ -132,6 +132,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         web.webChromeClient = object : WebChromeClient() {
+            /** Supprime le grand triangle « lecture » affiché par défaut par la WebView avant la première image. */
+            override fun getDefaultVideoPoster(): Bitmap? =
+                Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
             override fun onShowFileChooser(
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,
