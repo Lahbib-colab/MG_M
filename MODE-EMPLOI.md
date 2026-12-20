@@ -124,3 +124,6 @@ Les adresses/serveurs des flux en ligne ne sont plus affichés dans la section F
 Tout film en ligne sans jaquette (ou au titre trop vague : « HD », etc.) est complété en arrière-plan, au démarrage et à l'ouverture de la bibliothèque : page d'origine, liste M3U, Wikipédia, puis image tirée de la vidéo. Un échec n'est retenté qu'après 24 h ; une jaquette choisie à la main n'est jamais remplacée. Le menu ⋯ › « Récupérer jaquette et titre » reste disponible pour forcer.
 
 Build 83 : la vérification automatique concerne tous les films en ligne pas encore vérifiés (même avec une jaquette et un titre d'apparence correcte), avec la même méthode que « Récupérer jaquette et titre ». Une jaquette choisie à la main est conservée.
+
+### Toujours un profil adulte (build 85)
+Si aucun profil adulte n'existe (profils tous en mode enfant, sauvegarde restaurée…), un profil « Adulte » est recréé automatiquement au démarrage, sans être activé : le bouton cadenas (ou la remote) le déverrouille avec le code adulte. Il est aussi impossible de passer le dernier profil adulte en mode enfant.

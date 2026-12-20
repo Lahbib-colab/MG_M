@@ -1104,6 +1104,9 @@ const PCOL=["#2f8bff","#ff7a59","#2fbf8a","#a56bff","#ffb020","#ec4899"];
 let PROF=LS.get("mg.profiles",null)||[{id:"p1",name:"Passager gauche",color:PCOL[0],kids:false,limit:0},{id:"p2",name:"Passager droit",color:PCOL[1],kids:false,limit:0}];
 let PID=LS.get("mg.pid","p1");if(!PROF.some(x=>x.id===PID))PID=PROF[0].id;
 const saveProf=()=>{LS.set("mg.profiles",PROF);LS.set("mg.pid",PID)};
+/* Sécurité : il doit toujours exister un profil adulte, sinon les réglages restent verrouillés à jamais.
+   S'il n'y en a plus (sauvegarde restaurée, profils tous passés en mode enfant), un profil « Adulte » est recréé SANS être activé : le code adulte reste demandé pour y accéder. */
+if(!PROF.some(x=>!x.kids)){let i=1;while(PROF.some(x=>x.id==="a"+i))i++;PROF.push({id:"a"+i,name:"Adulte",color:"#7c8aa5",kids:false,limit:0});saveProf()}
 const prof=()=>PROF.find(x=>x.id===PID),isKids=()=>!!prof().kids;
 const pk=k=>PID==="p1"?"mg."+k:"mg."+PID+"."+k;
 const KOK=new Set(LS.get("mg.kidsok",[])),vis=it=>!isKids()||KOK.has(it.id),saveKok=()=>LS.set("mg.kidsok",[...KOK]);
@@ -2364,7 +2367,7 @@ function openProfEditor(id){const nw=!id,p=nw?{id:"p"+Date.now().toString(36).sl
    const prev=m.parentElement.onclick;m.parentElement.onclick=async e=>{prev(e);
     const c=e.target.closest("[data-c]");if(c){p.color=c.dataset.c;m.querySelectorAll(".swt").forEach(b=>b.classList.toggle("on",b===c));return}
     const l=e.target.closest("[data-l]");if(l){p.limit=+l.dataset.l;m.querySelectorAll("#plimseg button").forEach(b=>b.classList.toggle("on",b===l));return}
-    if(e.target.closest("#pkid")){const on=!p.kids;if(on&&!(await ensurePin()))return;p.kids=on;m.querySelector("#pkid").classList.toggle("on",on);m.querySelector("#plim").style.display=on?"":"none";return}
+    if(e.target.closest("#pkid")){const on=!p.kids;if(on&&!(await ensurePin()))return;if(on&&!PROF.some(x=>x.id!==p.id&&!x.kids)){toast("Gardez au moins un profil adulte");return}p.kids=on;m.querySelector("#pkid").classList.toggle("on",on);m.querySelector("#plim").style.display=on?"":"none";return}
     if(e.target.closest("[data-del]")){if(!confirm("Supprimer ce profil ?"))return;PROF=PROF.filter(x=>x.id!==p.id);if(PID===p.id){PID=PROF[0].id;last=LS.get(pk("last"),null);aud.pause();cur=null}saveProf();closeModal();applyProfileUI();counts();renderShelf();if($("#v-set").classList.contains("on"))renderSettings();return}
     if(e.target.closest("[data-save]")){p.name=m.querySelector("#pnm").value.trim()||"Passager "+(PROF.length+(nw?1:0));const i=PROF.findIndex(x=>x.id===p.id);if(i<0)PROF.push(p);else PROF[i]=p;saveProf();closeModal();applyProfileUI();checkTime();
       if(p.id===PID&&p.kids){toast("Mode enfant activé");history.back()}else{renderSettings();toast("Profil enregistré")}}}})}
@@ -2639,7 +2642,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=84;
+const APP_VER="4.0",APP_BUILD=85;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
