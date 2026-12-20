@@ -92,6 +92,109 @@
     finally { addBusy = false; }
     reply(out);
   }
+  /* ───────── Réception de fichiers envoyés par la remote : musique, livres ePub, photos ─────────
+     upload/begin {id,cat,name,mime,size,chunks} → upload/ready ; upload/chunk {id,seq,data(base64)} → upload/ack ;
+     upload/end {id} → upload/done {ok,title,dup,error}. Un seul envoi à la fois, 80 Mo maximum par fichier. */
+  const UP = { cur: null, max: 80 * 1024 * 1024 };
+  const AUDIO_RE = /\.(mp3|m4a|aac|ogg|oga|opus|flac|wav)$/i, IMG_RE = /\.(jpe?g|png|gif|webp|heic)$/i;
+  const MIME = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", flac: "audio/flac", wav: "audio/wav", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", epub: "application/epub+zip" };
+  const cleanName = (n) => String(n || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+  const extOf = (n) => (String(n).match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+  function checkKind(cat, name) {
+    if (cat === "musique") return AUDIO_RE.test(name) ? "" : "format audio non pris en charge (mp3, m4a, aac, ogg, flac, wav)";
+    if (cat === "livres") return /\.epub$/i.test(name) ? "" : "seuls les livres ePub (.epub) sont acceptés";
+    if (cat === "photos") return /\.(jpe?g|png|gif|webp)$/i.test(name) ? "" : "photos acceptées : jpeg, jpg, png";
+    return "catégorie inconnue";
+  }
+  async function ingest(cat, name, blob) {
+    const type = MIME[extOf(name)] || blob.type || "application/octet-stream";
+    const file = new File([blob], name, { type });
+    const have = (await dbAll(cat)).find((i) => i.name === name && i.blob && i.blob.size === file.size);
+    if (have) return { dup: true, title: name };
+    if (cat === "livres") {
+      let info;
+      try { info = await readEpub(file); } catch (e) { throw new Error(e && e.drm ? "livre protégé (DRM), non lisible" : "fichier ePub illisible"); }
+      const id = await dbPut({ cat: "livres", name, blob: file, type: "application/epub+zip" });
+      await saveBookMeta(id, info);
+      return { title: String(info.title || name).slice(0, 80) };
+    }
+    if (cat === "musique") {
+      const id = await dbPut({ cat: "musique", name, blob: file, type });
+      try { await extractAudio(id, file, null, name); } catch (_) {}
+      return { title: name.replace(/\.[^.]+$/, "") };
+    }
+    await dbPut({ cat: "photos", name, blob: file, type });
+    return { title: name };
+  }
+  function refreshLib(cat) { try { if (typeof renderLib === "function" && document.getElementById("v-lib").classList.contains("on")) renderLib(); if (typeof counts === "function") counts(); } catch (_) {} }
+  async function recvUpload(m) {
+    const r = (o) => reply(Object.assign({ type: "upload", id: m.id }, o));
+    try {
+      if (m.action === "begin") {
+        if (typeof REMLOCK !== "undefined" && REMLOCK) throw new Error("contenu bloqué : touchez « Autoriser » sur la tablette");
+        if (typeof dbPut !== "function") throw new Error("mettez la page de la tablette à jour");
+        if (UP.cur && Date.now() - UP.cur.t < 60000) throw new Error("un envoi est déjà en cours");
+        const name = cleanName(m.name), cat = String(m.cat), size = Number(m.size) || 0, chunks = Number(m.chunks) || 0;
+        const bad = checkKind(cat, name); if (bad) throw new Error(bad);
+        if (size <= 0 || size > UP.max) throw new Error("fichier trop volumineux (80 Mo maximum)");
+        if (chunks <= 0 || chunks > 2000) throw new Error("envoi invalide");
+        UP.cur = { id: m.id, cat, name, size, chunks, parts: [], got: 0, t: Date.now() };
+        return r({ action: "ready" });
+      }
+      const u = UP.cur;
+      if (!u || u.id !== m.id) throw new Error("envoi inconnu : recommencez");
+      u.t = Date.now();
+      if (m.action === "chunk") {
+        if (m.seq !== u.parts.length) throw new Error("morceau manquant");
+        const bin = atob(String(m.data || "")), a = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        u.parts.push(a); u.got += a.length;
+        if (u.got > u.size + 4) throw new Error("taille dépassée");
+        return r({ action: "ack", seq: m.seq });
+      }
+      if (m.action === "end") {
+        UP.cur = null;
+        if (u.got !== u.size || u.parts.length !== u.chunks) throw new Error("fichier incomplet (" + u.got + " / " + u.size + " octets)");
+        const res = await ingest(u.cat, u.name, new Blob(u.parts));
+        refreshLib(u.cat);
+        return r({ action: "done", ok: true, dup: !!res.dup, title: res.title });
+      }
+      throw new Error("action inconnue");
+    } catch (e) {
+      if (UP.cur && UP.cur.id === m.id) UP.cur = null;
+      r({ action: m.action === "end" ? "done" : "error", ok: false, error: String((e && e.message) || e) });
+    }
+  }
+  /* Liens directs vers un fichier audio : la tablette le télécharge et l'ajoute à Musique (pas de conversion : les pages web comme YouTube ne sont pas prises en charge). */
+  async function libAddAudio(m) {
+    const out = { type: "library", action: "added", reqId: m.reqId, ok: false, n: 0, dup: 0, total: 0, titles: [], bad: [], check: 0, error: "" };
+    try {
+      if (addBusy) throw new Error("un ajout est déjà en cours sur la tablette");
+      if (typeof REMLOCK !== "undefined" && REMLOCK) throw new Error("contenu bloqué : touchez « Autoriser »");
+      const urls = (Array.isArray(m.urls) ? m.urls : []).map(String).filter((u) => /^https?:\/\/\S{4,2000}$/i.test(u)).slice(0, 10);
+      if (!urls.length) throw new Error("aucun lien reçu");
+      addBusy = true; out.total = urls.length;
+      for (let k = 0; k < urls.length; k++) {
+        const u = urls[k], host = (() => { try { return new URL(u).hostname; } catch (_) { return "lien"; } })();
+        reply({ type: "library", action: "addProgress", reqId: m.reqId, text: "Téléchargement " + (k + 1) + " / " + urls.length + " : " + host });
+        try {
+          if (/youtu\.?be|dailymotion|vimeo|soundcloud|spotify|deezer/i.test(host)) throw new Error("page web, pas un fichier audio");
+          const r = await MGP.fetchBlob(u, { timeout: 180000 });
+          const b = r.data, ct = String(b.type || "");
+          let name = cleanName(decodeURIComponent((new URL(u).pathname.split("/").pop() || "")));
+          if (!AUDIO_RE.test(name)) { const e = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/flac": "flac", "audio/wav": "wav", "audio/x-wav": "wav" }[ct.split(";")[0]]; if (!e) throw new Error("ce n'est pas un fichier audio direct"); name = (name.replace(/\.[^.]*$/, "") || "Morceau " + Date.now()) + "." + e; }
+          if (b.size > UP.max) throw new Error("fichier trop volumineux (80 Mo maximum)");
+          const res = await ingest("musique", name, b);
+          if (res.dup) out.dup++; else { out.n++; out.titles.push(res.title); }
+        } catch (e) { let t = String((e && e.message) || e); if (/image/i.test(t)) t = "ce n'est pas un fichier audio direct"; out.bad.push(host + " : " + t.slice(0, 60)); }
+      }
+      refreshLib("musique");
+      out.ok = true;
+      if (!out.n && !out.dup) out.error = "aucun fichier audio ajouté";
+    } catch (e) { out.error = String((e && e.message) || e); }
+    finally { addBusy = false; }
+    reply(out);
+  }
   async function libPlay(m) {
     const out = { type: "library", action: "played", cat: m.cat, id: m.id, reqId: m.reqId, ok: false, error: "" };
     try {
@@ -125,7 +228,8 @@
   const tvActive = () => { try { const sp = document.getElementById("tvSplit"); return !!sp && sp.classList.contains("on") && typeof TV !== "undefined" && !!TV.cur; } catch (_) { return false; } };
   const handlers = {
     /* ── bibliothèque ── */
-    async library(m) { if (m.action === "play") return libPlay(m); if (m.action === "addLinks") return libAddLinks(m); return libList(m); },
+    async library(m) { if (m.action === "play") return libPlay(m); if (m.action === "addLinks") return libAddLinks(m); if (m.action === "addAudioLinks") return libAddAudio(m); return libList(m); },
+    async upload(m) { return recvUpload(m); },
 
     /* ── navigation dans les menus de la tablette ── */
     async nav(m) {
@@ -273,7 +377,7 @@
     if (!m || typeof m.type !== "string") return;
     const h = handlers[m.type];
     if (!h) return log("type inconnu :", m.type);
-    Promise.resolve().then(() => h(m)).catch((e) => log("échec", m.type, e)).then(() => { if (m.type !== "presence") setTimeout(pushState, 350); });
+    Promise.resolve().then(() => h(m)).catch((e) => log("échec", m.type, e)).then(() => { if (m.type !== "presence" && m.type !== "upload") setTimeout(pushState, 350); });
   };
 
   /* ── état de la tablette publié toutes les 2 s (et juste après une commande) : lecteur, batterie, volume, verrou ── */

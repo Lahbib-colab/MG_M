@@ -127,3 +127,6 @@ Build 83 : la vérification automatique concerne tous les films en ligne pas enc
 
 ### Toujours un profil adulte (build 85)
 Si aucun profil adulte n'existe (profils tous en mode enfant, sauvegarde restaurée…), un profil « Adulte » est recréé automatiquement au démarrage, sans être activé : le bouton cadenas (ou la remote) le déverrouille avec le code adulte. Il est aussi impossible de passer le dernier profil adulte en mode enfant.
+
+### Envoyer musique, livres et photos depuis MG Remote (build 86)
+Bibliothèque › bouton d'envoi (flèche vers le haut) : musique (mp3, m4a, aac, ogg, flac, wav), livres ePub sans DRM, photos jpeg/jpg/png (HEIC converti en jpeg), 80 Mo maximum par fichier, un envoi à la fois par morceaux de 192 Ko avec confirmation de la tablette. Liens directs vers un fichier audio : la tablette télécharge le fichier et l'ajoute à Musique. Aucune conversion en mp3 n'est faite (les pages YouTube, Spotify… ne sont pas prises en charge). Protocole : `upload {begin|chunk|end}` → `upload {ready|ack|done|error}` ; `library addAudioLinks`.

@@ -78,6 +78,8 @@ final class SyncClient: ObservableObject {
     @Published private(set) var addProgress = ""
     @Published private(set) var addResult: AddResult?
     private var addReq = ""
+    /// Envoi de fichiers (musique, livres ePub, photos) vers la tablette.
+    private(set) lazy var uploads = UploadCenter(client: self)
     @Published private(set) var libPlaying = ""
     /// Retour de la dernière demande de changement de profil (enfant / adulte).
     @Published private(set) var profileMsg = ""
@@ -292,6 +294,8 @@ final class SyncClient: ObservableObject {
             applyState(o)
         case "library":
             handleLibrary(o)
+        case "upload":
+            uploads.handle(o)
         case "profile":
             profileBusy = false
             let ok = (o["ok"] as? Bool) ?? false
@@ -532,6 +536,34 @@ final class SyncClient: ObservableObject {
         feedback = ""
         note("→ \((obj["type"] as? String) ?? "?") \((obj["action"] as? String) ?? (obj["to"] as? String) ?? "")")
         sendRaw(o)
+    }
+
+    /// Message adressé à la tablette 1 (utilisé par l'envoi de fichiers).
+    func sendToTablet(_ obj: [String: Any]) {
+        var o = obj
+        o["to"] = "tablet1"
+        sendRaw(o)
+    }
+
+    /// Liens directs vers des fichiers audio : la tablette les télécharge et les ajoute à Musique.
+    func addAudioLinks(_ text: String) {
+        guard link == .connected else { addResult = AddResult(ok: false, error: "Non connecté à la tablette."); return }
+        let urls = SyncClient.extractURLs(text)
+        guard !urls.isEmpty else { addResult = AddResult(ok: false, error: "Aucun lien http ou https dans le texte."); return }
+        seq += 1
+        let r = "m\(seq)"
+        addReq = r
+        addBusy = true
+        addResult = nil
+        addProgress = "Envoi à la tablette…"
+        sendRaw(["type": "library", "action": "addAudioLinks", "urls": Array(urls.prefix(10)), "reqId": r, "to": "tablet1"])
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 400_000_000_000)
+            guard let self = self, self.addReq == r, self.addBusy else { return }
+            self.addBusy = false
+            self.addProgress = ""
+            self.addResult = AddResult(ok: false, error: "La tablette n'a pas répondu. Mettez la page de la tablette à jour puis réessayez.")
+        }
     }
 
     private func sendRaw(_ obj: [String: Any]) {

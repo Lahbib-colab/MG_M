@@ -8,6 +8,7 @@ struct LibraryTab: View {
     @State private var genre = ""
     @State private var byGenre = true
     @State private var showAdd = false
+    @State private var showSend = false
 
     private let cats: [(String, String)] = [("films", "Films"), ("musique", "Musique"), ("tv", "Chaînes TV")]
 
@@ -52,6 +53,7 @@ struct LibraryTab: View {
             VStack(spacing: 12) {
                 PageTitle("Bibliothèque") {
                     HStack(spacing: 10) {
+                        iconButton("square.and.arrow.up", "Envoyer des fichiers") { showSend = true }
                         iconButton("plus", "Ajouter par lien") { showAdd = true }
                         iconButton("arrow.clockwise", "Actualiser") { client.requestLibrary(cat) }
                     }
@@ -69,6 +71,7 @@ struct LibraryTab: View {
             .padding(.horizontal, 20).padding(.top, 12)
         }
         .sheet(isPresented: $showAdd) { AddLinksView(client: client) }
+        .sheet(isPresented: $showSend) { SendFilesView(client: client) }
         .onAppear { if client.library[cat] == nil { client.requestLibrary(cat) } }
         .onChange(of: cat) { c in
             genre = ""
