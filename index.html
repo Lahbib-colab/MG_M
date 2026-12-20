@@ -1707,7 +1707,7 @@ function frameThumb(url,ms){return new Promise(res=>{let done=0;const v=document
   v.onseeked=grab;v.onloadeddata=()=>{if(!isFinite(v.duration)||v.duration<=1)setTimeout(grab,400)};v.src=url;v.load()})}
 async function fillStreamCovers(list){let n=0;for(const[id,x]of list.slice(0,12)){const b=await frameThumb(x.url);if(b){await dbPut({id:-1000-id,cat:"thumb",tid:id,name:"j",blob:b});TH.set(id,b);n++}}return n}
 /* Menu d'un film en ligne : retrouve la jaquette et le titre depuis la page d'origine, sinon une image de la vidéo. */
-async function refreshStream(it){toast("Recherche de la jaquette et du titre…");let title="",cand=null,got=[];
+async function refreshStream(it,q){const say=q?()=>{}:toast;say("Recherche de la jaquette et du titre…");let title="",cand=null,got=[];
   try{if(it.src){const r=await MGP.fetchText(it.src),x=MGP.extract(r.data,{url:r.finalUrl||it.src,contentType:r.ct});
       if(!x.items.length&&x.frames&&x.frames.length)for(const f of x.frames){try{const g=await MGP.fetchText(f);x.items.push(...MGP.extract(g.data,{url:g.finalUrl||f,contentType:g.ct}).items)}catch{/* page liée inaccessible */}}
       let all=MGP.finalize(x.items),m=all.find(i=>i.url===it.url)||(all.length===1?all[0]:null);
@@ -1717,11 +1717,25 @@ async function refreshStream(it){toast("Recherche de la jaquette et du titre…"
   const used=new Map();(await dbAll("films")).forEach(f=>{if(f.jaq&&f.id!==it.id)used.set(f.jaq,(used.get(f.jaq)||0)+1)});
   const c=cand?await pickCover(cand,used):{url:"",blob:null};let blob=c.blob;
   if(!c.url&&!blob){blob=await frameThumb(it.url);if(blob)got.push("image tirée de la vidéo")}
-  const rec=(await dbAll("films")).find(f=>f.id===it.id);if(!rec)return toast("Film introuvable");
+  const rec=(await dbAll("films")).find(f=>f.id===it.id);if(!rec)return say("Film introuvable");
   if(title){rec.name=title.replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120)+".m3u8";got.push("titre")}
   if(c.url){rec.jaq=c.url;got.push("jaquette")}
-  if(title||c.url)await dbPut(rec);if(blob){await dbPut({id:-1000-it.id,cat:"thumb",tid:it.id,name:"j",blob,custom:!!c.blob});TH.set(it.id,blob)}
-  toast(got.length?"Récupéré : "+[...new Set(got)].join(", "):"Rien trouvé : ni la page d'origine ni la vidéo ne donnent de jaquette ou de titre");renderLib()}
+  if(title||c.url||blob){delete rec.tried;await dbPut(rec)}else if(q){rec.tried=Date.now();await dbPut(rec)}
+  if(blob){await dbPut({id:-1000-it.id,cat:"thumb",tid:it.id,name:"j",blob,custom:!!c.blob});TH.set(it.id,blob)}
+  say(got.length?"Récupéré : "+[...new Set(got)].join(", "):"Rien trouvé : ni la page d'origine ni la vidéo ne donnent de jaquette ou de titre");if(!q||got.length)renderLib();return got.length>0}
+/* Récupération automatique : tout film en ligne sans jaquette (ou au titre trop vague) est complété en arrière-plan, sans action de l'utilisateur.
+   Un échec n'est retenté qu'au bout de 24 h ; une jaquette choisie à la main n'est jamais remplacée. */
+const AR={run:false,off:false};
+async function autoCovers(){if(AR.run||AR.off||!navigator.onLine||isKids())return;AR.run=true;
+  try{const films=(await dbAll("films")).filter(f=>f.stream&&f.url&&!(f.tried&&Date.now()-f.tried<864e5));
+    await thumbMap();
+    const todo=films.filter(f=>{const th=TH.get(f.id),weak=MGP.weakTitle(titleOf(f));return(!th&&!f.jaq)||weak}).slice(0,40);
+    for(const it of todo){if(AR.off||!navigator.onLine)break;
+      try{await refreshStream(it,true)}catch{/* on passe au suivant */}
+      await new Promise(r=>setTimeout(r,500))}
+  }catch{/* arrière-plan : jamais bloquant */}finally{AR.run=false}}
+{const _rl=renderLib;renderLib=async function(...a){const r=await _rl.apply(this,a);setTimeout(autoCovers,800);return r}}
+setTimeout(autoCovers,4000);
 
 /* --- fenêtre « extraire depuis un lien » (films et chaînes) --- */
 function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=false,lastCand=null,lastDiag="";
@@ -2623,7 +2637,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=81;
+const APP_VER="4.0",APP_BUILD=82;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

@@ -119,3 +119,6 @@ Le lecteur s'ouvre en fondu et la vidéo apparaît progressivement dès que l'im
 
 ### Adresses de flux masquées (build 81)
 Les adresses/serveurs des flux en ligne ne sont plus affichés dans la section Films, ni dans le lecteur (sous-titre, messages d'erreur, menu « Copier l'adresse », liste des chaînes). La copie de l'adresse reste possible dans le menu du lecteur.
+
+### Jaquette et titre automatiques (build 82)
+Tout film en ligne sans jaquette (ou au titre trop vague : « HD », etc.) est complété en arrière-plan, au démarrage et à l'ouverture de la bibliothèque : page d'origine, liste M3U, Wikipédia, puis image tirée de la vidéo. Un échec n'est retenté qu'après 24 h ; une jaquette choisie à la main n'est jamais remplacée. Le menu ⋯ › « Récupérer jaquette et titre » reste disponible pour forcer.
