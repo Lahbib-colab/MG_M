@@ -1230,7 +1230,7 @@ async function renderLib(){
     const cfg={kind:ty==="image"?"photo":ty,thumbs,title:titleOf,sub:subOf,cover:ty==="image"?photoCover:coverOf,open:ty==="image"?(it=>openPhoto(items.indexOf(it))):openItem,del:isKids()?null:it=>delItem(it.id),
     playLabel:ty==="image"?()=>"Plein écran":ty==="video"?it=>pos(it.id)>2?"▶ Reprendre":"▶ Lecture":ty==="book"?it=>kindOf(it)==="book"?(bookPct(it.id)>0?"§ Reprendre":"§ Lire"):"▶ Lecture":()=>"▶ Lecture"};
   if(ty==="audio")cfg.openFlow=it=>{openItem(it);if(cfg2("immersive"))setTimeout(()=>openNP(flowRect()),40)};
-  if(!isKids()){const kx={label:"Enfants",lab:it=>KOK.has(it.id)?"Autorisé aux enfants":"Autoriser aux enfants",icon:ICON.kid,on:it=>KOK.has(it.id),fn:toggleKid};cfg.extra=ty==="video"?[kx,{label:"Genre",icon:ICON.tabs,fn:pickGenre},{label:"Jaquette",icon:ICON.img,fn:pickJaq},{label:"Sous-titres",icon:ICON.cc,grid:false,fn:openSubs},{label:"Récupérer jaquette et titre",icon:ICON.link,only:it=>!!it.stream,fn:refreshStream}]:[kx]}
+  if(!isKids()){const kx={label:"Enfants",lab:it=>KOK.has(it.id)?"Autorisé aux enfants":"Autoriser aux enfants",icon:ICON.kid,on:it=>KOK.has(it.id),fn:toggleKid};cfg.extra=ty==="video"?[kx,{label:"Genre",icon:ICON.tabs,fn:pickGenre},{label:"Jaquette",icon:ICON.img,fn:pickJaq},{label:"Sous-titres",icon:ICON.cc,grid:false,fn:openSubs},{label:"Récupérer jaquette et titre",icon:ICON.link,only:it=>!!it.stream,fn:refreshStream}]:ty==="audio"?[kx,{label:"Récupérer la pochette",icon:ICON.img,fn:refreshMusic}]:[kx]}
   if(mode==="list"){
     body.innerHTML=`<div class="list">${items.map((it,i)=>`<div class="item ${cur&&cur.id===it.id?"cur":""}" data-i="${i}">${listCover(it,thumbs)}<div class="nm"><span class="mq">${esc(titleOf(it))}</span><span class="sub mq">${subOf(it)}</span></div>${(cfg.del||(cfg.extra&&cfg.extra.length))?`<button class="x more" data-more="1" aria-label="Plus d’options">${ICON.dots}</button>`:""}</div>`).join("")}</div>`;
     $$("#libBody .item").forEach(e=>e.onclick=ev=>{const it=items[+e.dataset.i];ev.target.closest("[data-more]")?openItemMenu(it,cfg):openItem(it)});fillCovers(items,thumbs,ty);if(genreHdr)genreHdr(body,".list>.item");return}
@@ -1741,6 +1741,42 @@ async function refreshStream(it,q){const say=q?()=>{}:toast;say("Recherche de la
   say(got.length?"Récupéré : "+[...new Set(got)].join(", "):"Rien trouvé : ni la page d'origine ni la vidéo ne donnent de jaquette ou de titre");if(!q||got.length)renderLib();return got.length>0}
 /* Récupération automatique : tout film en ligne sans jaquette (ou au titre trop vague) est complété en arrière-plan, sans action de l'utilisateur.
    Un échec n'est retenté qu'au bout de 24 h ; une jaquette choisie à la main n'est jamais remplacée. */
+/* ---------- Pochettes de musique retrouvées par le titre (iTunes, puis Deezer) ---------- */
+const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function musicQuery(it){const m=META_CACHE.get(it.id)||{};let title=(m.title||"").trim(),artist=(m.artist||"").trim(),whole="";
+  const n=it.name.replace(/\.[^.]+$/,"").replace(/_+/g," ").replace(/\[[^\]]*\]/g," ").replace(/\((?:official|lyrics?|audio|video|clip|hd|hq|remaster)[^)]*\)/gi," ").replace(/^\d{1,3}[\s.\-_)]+/,"").replace(/\s+/g," ").trim();
+  whole=[artist,title].filter(Boolean).join(" ")||n;
+  if(!title){const p=n.split(/\s+[-–—]\s+|-(?=\S)/);if(p.length>=2&&!artist){artist=p[0].trim();title=p.slice(1).join(" ").trim()}else title=n}
+  return{title,artist,whole}}
+function musicMatch(q,track,art){const t=nrm(track),a=nrm(art),qt=nrm(q.title),qa=nrm(q.artist),qw=nrm(q.whole);if(!t)return false;
+  const tOK=t===qt||(qt.length>2&&(t.includes(qt)||qt.includes(t)));
+  if(qa)return tOK&&(a.includes(qa)||qa.includes(a));
+  return(tOK||qw.includes(t))&&(!a||qw.includes(a)||a.includes(qw)||tOK&&qt.split(" ").length>1)}
+async function findMusicCover(q0){for(const q of q0.artist?[q0,{title:q0.whole,artist:"",whole:q0.whole}]:[q0]){const u=await findMusicCover1(q);if(u)return u}return ""}
+async function findMusicCover1(q){const terms=[...new Set([[q.artist,q.title].filter(Boolean).join(" "),q.whole].filter(x=>x.trim().length>1))];
+  for(const term of terms){
+    try{const r=await MGP.fetchText("https://itunes.apple.com/search?media=music&entity=song&limit=10&country=FR&term="+encodeURIComponent(term),{timeout:9000});
+      for(const x of(JSON.parse(r.data).results||[]))if(x.artworkUrl100&&musicMatch(q,x.trackName,x.artistName))return x.artworkUrl100.replace(/\/\d+x\d+bb\./,"/600x600bb.")}catch{/* service indisponible */}
+    try{const r=await MGP.fetchText("https://api.deezer.com/search?limit=10&q="+encodeURIComponent(term),{timeout:9000});
+      for(const x of(JSON.parse(r.data).data||[]))if(x.album&&musicMatch(q,x.title,x.artist&&x.artist.name))return x.album.cover_xl||x.album.cover_big}catch{/* service indisponible */}}
+  return ""}
+async function refreshMusic(it,q){const say=q?()=>{}:toast;say("Recherche de la pochette…");
+  let rec=await tx("readonly",s=>s.get(-1000-it.id)).catch(()=>null);
+  if(!rec)rec={id:-1000-it.id,cat:"thumb",tid:it.id,name:"t",blob:null,none:true,meta:META_CACHE.get(it.id)||{}};
+  if(q&&rec.blob)return false;                       // une pochette intégrée au fichier n'est jamais remplacée
+  let ok=false;
+  try{const url=await findMusicCover(musicQuery(it));
+    if(url){const r=await MGP.fetchBlob(url,{timeout:12000});if(r&&r.data&&r.data.size>2000&&!(await imgLooksEmpty(r.data))){rec.blob=r.data;rec.none=false;rec.custom=true;ok=true}}}catch{/* pochette introuvable */}
+  if(ok){delete rec.cvt;rec.cvok=Date.now();await dbPut(rec);TH.set(it.id,rec.blob);say("Pochette trouvée");if(!q&&cat==="musique")renderLib()}
+  else{rec.cvt=Date.now();await dbPut(rec);say("Aucune pochette trouvée pour ce titre")}
+  return ok}
+async function autoMusic(){let any=false;
+  const l=(await dbAll("musique")).filter(i=>i.blob);await thumbMap();
+  let n=0;for(const it of l){if(AR.off||!navigator.onLine||n>=30)break;
+    const rec=await tx("readonly",s=>s.get(-1000-it.id)).catch(()=>null);if(rec&&(rec.blob||rec.cvok||(rec.cvt&&Date.now()-rec.cvt<864e5)))continue;
+    if(!rec)continue;                                 // étiquettes pas encore lues : passage suivant
+    n++;try{if(await refreshMusic(it,true))any=true}catch{/* suivant */}await new Promise(r=>setTimeout(r,600))}
+  if(any&&cat==="musique"&&$("#v-lib").classList.contains("on"))renderLib()}
 const AR={run:false,off:false};
 async function autoCovers(){if(AR.run||AR.off||!navigator.onLine||isKids())return;AR.run=true;
   try{const films=(await dbAll("films")).filter(f=>f.stream&&f.url&&!(f.tried&&Date.now()-f.tried<864e5));
@@ -1749,6 +1785,7 @@ async function autoCovers(){if(AR.run||AR.off||!navigator.onLine||isKids())retur
     for(const it of todo){if(AR.off||!navigator.onLine)break;
       try{await refreshStream(it,true)}catch{/* on passe au suivant */}
       await new Promise(r=>setTimeout(r,500))}
+    await autoMusic()
   }catch{/* arrière-plan : jamais bloquant */}finally{AR.run=false}}
 {const _rl=renderLib;renderLib=async function(...a){const r=await _rl.apply(this,a);setTimeout(autoCovers,800);return r}}
 setTimeout(autoCovers,4000);
@@ -2655,7 +2692,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=88;
+const APP_VER="4.0",APP_BUILD=89;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

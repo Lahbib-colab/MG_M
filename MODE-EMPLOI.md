@@ -136,3 +136,6 @@ Dans l'envoi de musique de MG Remote, « Convertir en mp3 » (activé par défau
 
 ### Disque vinyle (build 88)
 Dans le lecteur de musique plein écran (paysage), un disque vinyle sort de derrière la pochette et tourne pendant la lecture ; en pause il s'arrête et se rentre à moitié. L'étiquette centrale reprend la pochette. Désactivé en portrait, en mode économie et si l'animation réduite est demandée au système.
+
+### Pochettes de musique automatiques (build 89)
+Comme pour les films, toute musique sans pochette intégrée au fichier voit sa pochette cherchée en arrière-plan à partir du titre et de l'artiste (étiquettes du fichier, sinon le nom « Artiste - Titre »), via iTunes puis Deezer. Une pochette n'est acceptée que si le titre (et l'artiste connu) correspondent. Une pochette déjà dans le fichier n'est jamais remplacée ; un échec n'est retenté qu'après 24 h. Menu ⋯ d'un morceau › « Récupérer la pochette » pour forcer.
