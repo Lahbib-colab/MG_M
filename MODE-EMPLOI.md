@@ -116,3 +116,6 @@ Réglages › Stockage : « Sauvegarder » produit un texte (copier, fichier ou 
 
 ### Lecteur : ouverture en fondu (build 80, APK 1.9.1)
 Le lecteur s'ouvre en fondu et la vidéo apparaît progressivement dès que l'image est prête. Le grand triangle « lecture » par défaut d'Android (affiché avant la première image) est supprimé : affiche transparente côté page (effet immédiat) et `getDefaultVideoPoster` côté APK.
+
+### Adresses de flux masquées (build 81)
+Les adresses/serveurs des flux en ligne ne sont plus affichés dans la section Films, ni dans le lecteur (sous-titre, messages d'erreur, menu « Copier l'adresse », liste des chaînes). La copie de l'adresse reste possible dans le menu du lecteur.
