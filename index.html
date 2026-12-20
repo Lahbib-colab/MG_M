@@ -1666,14 +1666,20 @@ $("#tvPl").onclick=()=>openTvPlaylists();
 
 /* --- SoundCloud : titres ajoutés par lien, lus avec le lecteur officiel SoundCloud (aucun compte ni clé requis ; connexion Internet nécessaire) --- */
 const SC_RE=/^https?:\/\/(?:www\.|m\.)?(?:soundcloud\.com|on\.soundcloud\.com|snd\.sc)\//i;
-function openSoundCloud(it){if(REMLOCK)return;aud.pause();$("#scF").src="https://w.soundcloud.com/player/?url="+encodeURIComponent(it.url)+"&auto_play=true&hide_related=true&show_comments=false&visual=true";$("#ovS").classList.add("on");pushNav({o:1});toast("SoundCloud : "+titleOf(it))}
+/* Le lecteur SoundCloud n'accepte que l'adresse « canonique » (sans suivi ?si=…, ni lien court on.soundcloud.com) : on la déduit de l'oEmbed et on la mémorise. */
+const scClean=u=>{try{const x=new URL(u);x.search="";x.hash="";return x.toString().replace(/\/$/,"")}catch{return u}};
+function scCanon(html,fallback){const m=/player\/?\?[^"']*?url=([^&"']+)/i.exec(String(html||""));if(m){try{return decodeURIComponent(m[1])}catch{/* adresse illisible */}}return scClean(fallback)}
+async function scResolve(it){if(it.scUrl)return it.scUrl;let u=scClean(it.url);
+  try{const r=await MGP.fetchText("https://soundcloud.com/oembed?format=json&url="+encodeURIComponent(it.url),{timeout:12000});u=scCanon(JSON.parse(r.data).html,it.url)}catch{/* hors ligne : adresse nettoyée */}
+  try{const rec=(await dbAll("musique")).find(x=>x.id===it.id);if(rec){rec.scUrl=u;await dbPut(rec)}}catch{/* tant pis */}it.scUrl=u;return u}
+async function openSoundCloud(it){if(REMLOCK)return;aud.pause();toast("SoundCloud : "+titleOf(it));const u=await scResolve(it);$("#scF").src="https://w.soundcloud.com/player/?url="+encodeURIComponent(u)+"&auto_play=true&hide_related=true&show_comments=false&visual=true";$("#ovS").classList.add("on");pushNav({o:1})}
 async function addSoundCloud(urls,progress){const out={n:0,dup:0,titles:[],bad:[]},have=await dbAll("musique");
   for(const u0 of urls){const u=String(u0).trim();if(!SC_RE.test(u)){out.bad.push(MGP.hostOf(u)+" : pas un lien SoundCloud");continue}
-    if(have.some(x=>x.sc&&x.url===u)){out.dup++;continue}
+    if(have.some(x=>x.sc&&scClean(x.url)===scClean(u))){out.dup++;continue}
     if(progress)progress("SoundCloud : "+u.replace(/^https?:\/\/(www\.)?/,"").slice(0,50));
     try{const r=await MGP.fetchText("https://soundcloud.com/oembed?format=json&url="+encodeURIComponent(u),{timeout:12000}),j=JSON.parse(r.data);
       const title=String(j.title||"Titre SoundCloud").replace(/\s+by\s+.+$/i,"").trim()||"Titre SoundCloud",artist=String(j.author_name||"").trim();
-      const name=(artist?artist+" - ":"")+title+".sc",id=await dbPut({cat:"musique",name:name.replace(/[\\/:*?"<>|]+/g," ").slice(0,140),sc:true,stream:true,url:u,type:"audio/soundcloud",added:Date.now()});
+      const name=(artist?artist+" - ":"")+title+".sc",id=await dbPut({cat:"musique",name:name.replace(/[\\/:*?"<>|]+/g," ").slice(0,140),sc:true,stream:true,url:u,scUrl:scCanon(j.html,u),type:"audio/soundcloud",added:Date.now()});
       let blob=null;if(j.thumbnail_url){try{blob=(await MGP.fetchBlob(String(j.thumbnail_url).replace(/-(?:large|t\d+x\d+)\./,"-t500x500."),{timeout:12000})).data}catch{/* sans pochette */}}
       const meta={title,artist,album:"SoundCloud",lyrics:""};await dbPut({id:-1000-id,cat:"thumb",tid:id,name:"t",blob,custom:!!blob,none:!blob,meta});META_CACHE.set(id,meta);if(blob)TH.set(id,blob);
       have.push({sc:true,url:u});out.n++;out.titles.push(title.slice(0,80))}catch{out.bad.push(MGP.hostOf(u)+" : titre introuvable ou privé")}}
@@ -2713,7 +2719,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=90;
+const APP_VER="4.0",APP_BUILD=91;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
