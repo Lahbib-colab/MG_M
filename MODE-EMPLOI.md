@@ -260,3 +260,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Les boutons sous-titres / réglages (et agrandir / liste des chaînes en TV) sont maintenant rangés à l'intérieur du bandeau, en haut à droite : ils suivent toujours le bandeau, quelle que soit la taille de l'écran.
 - Film : le titre occupe toujours sa propre ligne (même s'il est court, comme « Dasher »), la barre de progression est toujours sur la ligne du dessous, avec la durée totale visible.
 - Testé en simulation (1280×800, 960×600, 390×800 ; titre court, titre long ; film et chaîne), pas sur la tablette.
+
+## Chaînes TV : liste simplifiée
+
+- Plus de pastilles de catégories : seul reste un sélecteur compact Toutes / Favoris / Récentes (masqué s'il n'y a ni favori ni chaîne récente). La liste gagne toute la hauteur. La recherche et les playlists permettent toujours de retrouver une chaîne.
+- Un seul bouton de repli : le bouton rond « < » à côté de la recherche (plus grand, en verre, avec reflet). Le doublon ☰ sur l'image n'apparaît plus tant que la liste est ouverte ; il revient quand la liste est repliée (et en plein écran / petit écran) pour la rouvrir.
+- Testé en simulation seulement (Chromium 1280×800).

@@ -1172,6 +1172,16 @@ html:not([data-theme=light]) .hubt.on .hi{color:#fff}
 .tile{border:1px solid var(--lg-edge);box-shadow:var(--lg-hi),0 16px 40px rgba(0,0,0,.34)}
 #toast{background:var(--lg-fill),var(--lg-card);border:1px solid var(--lg-edge);border-radius:999px;box-shadow:var(--lg-hi),0 12px 34px rgba(0,0,0,.45);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur)}
 .apt .api{box-shadow:var(--lg-hi),0 8px 22px rgba(0,0,0,.35)}
+
+/* liste des chaînes : plus de pastilles de catégories, un seul bouton de repli */
+.tvside .tvg[hidden]{display:none}
+.tvside .tvg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:2px 14px 10px;padding:4px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--lg-edge);box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.tvside .tvg button{min-height:36px;padding:6px 10px;border:1px solid transparent;background:transparent;backdrop-filter:none;font-size:14px;font-weight:600;text-align:center}
+.tvside .tvg button.on{background:var(--lg-acc);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--lg-accsh);color:#fff}
+#tvCol{display:grid}#tvCol,#tvTog,#tvTog2{place-items:center;width:46px;height:46px;border-radius:50%;flex:none;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08)),rgba(20,32,64,.45);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);transition:transform .15s}
+#tvCol:active,#tvTog:active,#tvTog2:active{transform:scale(.9)}
+#tvCol .ico{width:24px;height:24px;stroke-width:2.2}
+@media (min-width:900px){#tvSplit:not(.col):not(.fs) #tvTog{display:none!important}}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1776,9 +1786,9 @@ const tvRow=c=>`<div class="item tvi ${TV.cur===c.id?"cur":""}" data-id="${c.id}
 function tvFilter(all){const q=TV.q.trim().toLowerCase();let l=all.filter(c=>(!TV.pl||(c.pl||"_")===TV.pl)&&(!TV.g||(TV.g==="★"?c.fav:TV.g==="⏱"?c.ts:c.group===TV.g))&&(!q||(c.name+" "+(c.group||"")).toLowerCase().includes(q)));if(TV.g==="⏱")l=l.sort((a,b)=>b.ts-a.ts).slice(0,12);return l}
 /* Puces de filtre : Toutes, Favoris, Récentes et un groupe par catégorie. Reconstruites quand les favoris ou les groupes changent. */
 function tvChips(){const box=$("#tvGroups");if(!box)return;const all=tvAll(),groups=[...new Set(all.map(c=>c.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
-  if(TV.g==="★"&&!all.some(c=>c.fav)||TV.g==="⏱"&&!all.some(c=>c.ts)||TV.g&&TV.g!=="★"&&TV.g!=="⏱"&&!groups.includes(TV.g))TV.g="";
+  if(TV.g==="★"&&!all.some(c=>c.fav)||TV.g==="⏱"&&!all.some(c=>c.ts)||TV.g&&TV.g!=="★"&&TV.g!=="⏱")TV.g="";
   const chip=(k,t)=>`<button class="${TV.g===k?"on":""}" data-g="${esc(k)}">${esc(t)}</button>`;
-  box.innerHTML=chip("","Toutes")+(all.some(c=>c.fav)?chip("★","★ Favoris"):"")+(all.some(c=>c.ts)?chip("⏱","Récentes"):"")+groups.map(g=>chip(g,g)).join("")}
+  const hasF=all.some(c=>c.fav),hasR=all.some(c=>c.ts);box.hidden=!(hasF||hasR);box.innerHTML=(hasF||hasR)?chip("","Toutes")+(hasF?chip("★","★ Favoris"):"")+(hasR?chip("⏱","Récentes"):""):""}
 function tvListRefresh(){const all=tvAll(),l=tvFilter(all),box=$("#tvList");if(!box)return;TV.view=l;
   box.innerHTML=l.length?`<div class="list">${l.slice(0,TV.lim).map(tvRow).join("")}</div>${l.length>TV.lim?`<button class="btn ghost tvmore" data-more>Afficher plus (${l.length-TV.lim})</button>`:""}`:`<p class="mempty" style="padding:26px 14px;text-align:center">${all.length?(TV.g==="★"?"Touchez l\u2019étoile d\u2019une chaîne pour la retrouver ici.":"Aucun résultat."):'Aucune chaîne pour l\u2019instant.</p><button class="btn" data-addpl style="margin:0 auto;display:flex">'+ICON.plus+" Ajouter une playlist</button><p>"}</p>`;
   $("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel()}
@@ -3152,7 +3162,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=116;
+const APP_VER="4.0",APP_BUILD=117;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
