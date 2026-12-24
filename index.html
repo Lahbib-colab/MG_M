@@ -333,7 +333,7 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 #splash{position:fixed;inset:0;z-index:2000;background:#03050a;color:#fff;overflow:hidden;transition:opacity .8s ease,visibility .8s}
 #splash.out{opacity:0;visibility:hidden}
 #splash *{animation-play-state:paused}#splash.go *{animation-play-state:running}
-#splash .sp-ph{--w:max(100vw,150vh);--fx:.56;--fy:.44;position:absolute;width:var(--w);aspect-ratio:3/2;left:calc(50% - (var(--fx) - .5)*var(--w));top:calc(50% - (var(--fy) - .5)*var(--w)/1.5);transform:translate(-50%,-50%)}
+#splash .sp-ph{--w:calc(max(100vw,150vh,150dvh) + 2px);--fx:.56;--fy:.44;position:absolute;width:var(--w);aspect-ratio:3/2;left:calc(50% + clamp((100% - var(--w))/2,(.5 - var(--fx))*var(--w),(var(--w) - 100%)/2));top:calc(50% + clamp((100% - var(--w)/1.5)/2,(.5 - var(--fy))*var(--w)/1.5,(var(--w)/1.5 - 100%)/2));transform:translate(-50%,-50%)}
 #splash .sp-kb{position:absolute;inset:0;will-change:transform;transform-origin:calc(var(--fx)*100%) calc(var(--fy)*100%);animation:ss-kb 8s cubic-bezier(.2,.6,.2,1) both,ss-photo 1.5s ease-out backwards}
 #splash .sp-kb img{display:block;width:100%;height:100%}
 #splash .sp-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -2794,7 +2794,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=92;
+const APP_VER="4.0",APP_BUILD=93;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3641,16 +3641,16 @@ function unlockSpeech(){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0
 function splashGo(){const sp=$("#splash");if(!sp)return;const still=reduce||cfg("motion"),T=still?2200:SAFE.total,t0=performance.now();
   if(still)sp.classList.add("still");requestAnimationFrame(()=>sp.classList.add("go"));
   const voiceWanted=!!cfg("voice")&&"speechSynthesis"in window&&"SpeechSynthesisUtterance"in window;
-  let tlDone=false,speechDone=!voiceWanted,closed=false,started=false;const h=$("#spHint");
+  let tlDone=false,speechDone=!voiceWanted,closed=false,started=false,tapped=false;const h=$("#spHint");
   const close=()=>{if(closed)return;closed=true;try{speechSynthesis.cancel()}catch{}removeEventListener("pointerdown",tapVoice,true);sp.classList.add("out");setTimeout(()=>sp.remove(),800)};
   const maybeClose=()=>{if(tlDone&&speechDone)close()};
-  const tapVoice=e=>{if(e.target.closest&&e.target.closest("#spSkip"))return;removeEventListener("pointerdown",tapVoice,true);if(closed||started||!voiceWanted)return;h&&h.classList.remove("on");speechDone=false;try{speechSynthesis.cancel();const u=mkUtt(SAFE.lines.join(" "));u.onstart=()=>{started=true};u.onend=u.onerror=()=>{speechDone=true;maybeClose()};speechSynthesis.speak(u)}catch{speechDone=true}};
+  const tapVoice=e=>{if(e.target.closest&&e.target.closest("#spSkip"))return;removeEventListener("pointerdown",tapVoice,true);if(closed||started||!voiceWanted)return;tapped=true;h&&h.classList.remove("on");speechDone=false;try{speechSynthesis.cancel();const u=mkUtt(SAFE.lines.join(" "));u.onstart=()=>{started=true};u.onend=u.onerror=()=>{speechDone=true;maybeClose()};speechSynthesis.speak(u)}catch{speechDone=true}};
   $("#spSkip").onclick=e=>{e.stopPropagation();close()};
   // sons : carillon discret, puis clic de la boucle
   if(cfg("sound")&&!still){const a=A(),play=()=>{if(closed)return;sfx.chime2();setTimeout(()=>{if(!closed&&A().state==="running")sfx.buckle()},3200-(performance.now()-t0))};
     if(a.state==="running")play();else{const once=()=>{removeEventListener("pointerdown",once,true);a.resume().then(()=>{if(!closed&&A().state==="running")setTimeout(()=>{if(!closed&&A().state==="running")sfx.buckle()},Math.max(0,3200-(performance.now()-t0)))}).catch(()=>{})};addEventListener("pointerdown",once,true);a.resume().then(play).catch(()=>{})}}
   // voix
-  if(voiceWanted){const speakTimed=()=>{SAFE.lines.forEach((l,i)=>setTimeout(()=>{if(closed)return;try{const u=mkUtt(l);if(i===0)u.onstart=()=>{started=true};if(i===SAFE.lines.length-1){u.onend=()=>{speechDone=true;maybeClose()};u.onerror=()=>{speechDone=true;maybeClose()}}speechSynthesis.speak(u)}catch{speechDone=true}},Math.max(0,SAFE.at[i]-(performance.now()-t0))))};
+  if(voiceWanted){const speakTimed=()=>{SAFE.lines.forEach((l,i)=>setTimeout(()=>{if(closed||tapped)return;try{const u=mkUtt(l);u.onstart=()=>{started=true;h&&h.classList.remove("on")};if(i===SAFE.lines.length-1){u.onend=()=>{speechDone=true;maybeClose()};u.onerror=()=>{if(tapped)return;speechDone=true;maybeClose()}}speechSynthesis.speak(u)}catch{speechDone=true}},Math.max(0,SAFE.at[i]-(performance.now()-t0))))};
     let fired=0;const go=()=>{if(fired)return;fired=1;speakTimed()};if(voices().length)go();else{try{speechSynthesis.onvoiceschanged=go}catch{}setTimeout(go,450)}
     addEventListener("pointerdown",tapVoice,true);
     setTimeout(()=>{if(!started&&!closed&&h)h.classList.add("on")},SAFE.at[0]+1400)}

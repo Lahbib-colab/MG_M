@@ -148,3 +148,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Playlist M3U : le guide XMLTV est lu automatiquement via l’adresse `url-tvg` / `x-tvg-url` de la playlist (fichiers `.xml` ou `.xml.gz`), puis réduit aux chaînes de la playlist (association par `tvg-id`, sinon par nom). Il est gardé sur la tablette et relu toutes les 6 h. Pour une playlist sans guide : Playlists › bouton **EPG** › collez l’adresse XMLTV.
 - Playlist Xtream : les programmes de la chaîne sont demandés au serveur à chaque sélection (rafraîchis toutes les 5 min).
 - Testé uniquement en simulation (guides factices, gzip compris), jamais avec de vrais serveurs de guide ni sur la tablette.
+
+## Écran de démarrage (splash) – correctifs
+- L'image remplit maintenant tout l'écran quelle que soit la tablette ou l'orientation (plus de bandes noires en haut ou à droite) ; le cadrage reste centré sur le visage.
+- Consigne vocale : un appui sur l'écran ne provoque plus de répétition de l'annonce (les phrases programmées sont annulées dès que la voix est lancée à la main), et l'invitation « Touchez l'écran pour activer la voix » disparaît dès que la voix démarre.
+- Testé en simulation (Chromium, synthèse vocale simulée) ; pas sur la vraie tablette.
