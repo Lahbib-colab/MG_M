@@ -236,3 +236,7 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Réglages : groupes en cartes de verre, entrée active du menu latéral en verre avec icône lumineuse.
 - Listes (.item), pastilles, barre du bas, mini-lecteur, notifications et tuiles d'accueil : même matière. Thème clair adapté.
 - Aucune fonction modifiée : uniquement du style. Testé en simulation (Chromium 1280×800, thèmes sombre et clair), pas sur une vraie tablette.
+
+## Lecteur de films : boutons alignés dans le bandeau
+
+- Le bandeau a maintenant une hauteur fixe (avec ou sans sous-titre sous le titre) et les boutons sous-titres / réglages sont centrés sur la ligne du titre, à l'intérieur du bandeau. Fond du bandeau plus sombre pour rester lisible sur les scènes claires.

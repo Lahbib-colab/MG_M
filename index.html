@@ -1036,7 +1036,7 @@ body.tvfs{overflow:hidden}
 .vprog{display:none}
 #ovV.vp .vhud,#ovV.vp.tv .vhud{flex-wrap:wrap;row-gap:8px;bottom:18px;padding-top:12px;padding-bottom:12px}
 #ovV.vp .vprog{display:flex;flex:0 0 100%;order:5;align-items:center;gap:10px;margin-right:-150px;pointer-events:auto}
-#ovV.vp .cc.qb{bottom:86px}#ovV.vp #ccBtn{bottom:86px}
+#ovV.vp .vhud,#ovV.vp.tv .vhud{min-height:124px;align-content:flex-start;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(6,10,24,.66)}#ovV.vp .vtt{min-height:52px;justify-content:center}#ovV.vp .cc.qb,#ovV.vp #ccBtn{bottom:80px}
 #ovV.vp .msg:not(.big){bottom:170px}
 .vprog button{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;padding:0}
 .vprog button svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -3131,7 +3131,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=112;
+const APP_VER="4.0",APP_BUILD=113;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
