@@ -1306,8 +1306,8 @@ html[data-theme=light] .epbar{background:rgba(20,50,110,.14)}
 
 /* ranger les chaînes dans l'ordre souhaité */
 #tvOrd{width:42px;height:42px}#tvOrd.act{background:linear-gradient(180deg,#5aa6ff,#1f78f0);border-color:rgba(255,255,255,.5)}
-.ordbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 6px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(10,18,40,.7);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.ordbar span{flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.8)}.ordbar b{letter-spacing:-2px}
+.ordbar{flex-wrap:wrap;position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 6px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(10,18,40,.7);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ordbar span{flex:1 1 100%;min-width:0;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.8)}.ordbar b{letter-spacing:-2px}
 .ordbar .btn{padding:.45em .9em;font-size:13px;min-height:0;white-space:nowrap}
 .tvi.ord{touch-action:pan-y;padding-left:4px}
 .tvi.ord .grip{flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--mut);touch-action:none;cursor:grab;border-radius:12px}
@@ -1950,6 +1950,15 @@ function openChPick(){const all=tvAll();let q="";const rows=()=>{const l=all.fil
 const tvRow=c=>`<div class="item tvi ${TV.cur===c.id?"cur":""}" data-id="${c.id}"><span class="tvl">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i>${ICON.tv}</i></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><div class="nm"><span class="mq">${esc(c.name)}</span><span class="sub mq">${esc(c.group||"Chaîne en direct")}</span>${(()=>{const n=epgNowNext(c);return n&&n.now?`<span class="ep mq">${hm(n.now[0])} · ${esc(n.now[2])}</span>`:""})()}</div><button class="x fav ${c.fav?"on":""}" data-f aria-label="Favori">${c.fav?ICON.starOn:ICON.star}</button><button class="x" data-e aria-label="Modifier">${ICON.dots}</button></div>`;
 /* ordre personnalisé : liste d'identifiants mémorisée à part (survit à la mise à jour des playlists) ; les nouvelles chaînes vont à la fin */
 function tvSorted(a){const o=LS.get("mg.tv.order",[]);if(!o.length)return a;const m=new Map(o.map((id,i)=>[id,i]));return a.map((c,i)=>[c,i]).sort((x,y)=>(m.has(x[0].id)?m.get(x[0].id):1e9+x[1])-(m.has(y[0].id)?m.get(y[0].id):1e9+y[1])).map(x=>x[0])}
+/* ordre de Free (liste officielle du 25 août 2026) : numéro -> noms reconnus (sans accents, sans HD/FHD/1080p…) */
+const FREE_ORDER=[[1,"tf1"],[2,"france 2|france2"],[3,"france 3|france3"],[4,"france 4"],[5,"france 5"],[6,"m6"],[7,"arte"],[8,"lcp|la chaine parlementaire|lcp public senat|public senat"],[9,"w9"],[10,"tmc"],[11,"tfx"],[12,"gulli"],[13,"bfm tv|bfmtv"],[14,"cnews|c news"],[15,"lci"],[16,"franceinfo|france info|franceinfo tv"],[17,"cstar|c star"],[18,"t18"],[19,"novo19|novo 19"],[20,"tf1 series films|tf1 series et films"],[21,"l equipe|la chaine l equipe|lequipe|equipe"],[22,"6ter"],[23,"rmc story"],[24,"rmc decouverte"],[25,"rmc life"],[27,"tv5 monde|tv5monde|tv5"],[28,"paris premiere"],[29,"rtl9|rtl 9"],[32,"free tv la chaine|free tv"],[33,"free cine"],[34,"hbo max"],[35,"eurosport 1|eurosport1"],[36,"bein sports 1|bein sport 1"],[37,"bein sports 2|bein sport 2"],[38,"bein sports 3|bein sport 3"],[39,"ligue 1 plus|ligue 1"],[40,"canal plus|canal"],[42,"canal plus sport 360"],[43,"canal plus foot"],[44,"canal plus sport"],[45,"canal plus box office"],[46,"canal plus grand ecran"],[47,"canal plus cinema|canal plus cinemas"],[48,"canal plus docs"],[49,"canal plus kids"],[50,"disney channel"],[51,"boomerang"],[52,"ab1"],[53,"teva"],[54,"tv breizh"],[55,"tlc"],[56,"national geographic|nat geo"]];
+const FREE_MAP=new Map();FREE_ORDER.forEach(([n,names])=>names.split("|").forEach(k=>FREE_MAP.set(k,n)));
+const freeNorm=n=>String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\+/g," plus ").replace(/&/g," et ").replace(/[^a-z0-9 ]+/g," ").replace(/\b(hd|fhd|uhd|sd|4k|vf|multi|\d{3,4}p)\b/g," ").replace(/^\s*fr\s+/,"").replace(/\s+/g," ").trim();
+const freeRank=c=>{const r=FREE_MAP.get(freeNorm(c.name));return r===undefined?null:r};
+function tvOrdFree(){const full=tvSorted(tvAll()),ranked=full.map((c,i)=>[c,i,freeRank(c)]);const n=ranked.filter(x=>x[2]!==null).length;
+  if(!n){toast("Aucune chaîne reconnue : les noms doivent être ceux de Free (TF1, France 2, M6…)");return}
+  ranked.sort((a,b)=>(a[2]===null?1e6:a[2])-(b[2]===null?1e6:b[2])||a[1]-b[1]);LS.set("mg.tv.order",ranked.map(x=>x[0].id));
+  toast("Ordre de Free appliqué : "+plural(n,"chaîne reconnue","chaînes reconnues")+" ("+(full.length-n)+" à la suite)");haptic("sel");tvListRefresh()}
 function tvOrdSave(vis){const full=tvSorted(tvAll()).map(c=>c.id),set=new Set(vis);let k=0;LS.set("mg.tv.order",full.map(id=>set.has(id)?vis[k++]:id))}
 const tvRowOrd=c=>`<div class="item tvi ord ${TV.cur===c.id?"cur":""}" data-id="${c.id}"><span class="grip" aria-label="Glisser pour déplacer"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></svg></span><span class="tvl">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i>${ICON.tv}</i></span><div class="nm"><span class="mq">${esc(c.name)}</span><span class="sub mq">${esc(c.group||"Chaîne en direct")}</span></div><button class="x mv" data-up aria-label="Monter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="x mv" data-dn aria-label="Descendre"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
 function tvFilter(all){const q=TV.q.trim().toLowerCase();let l=all.filter(c=>(!TV.pl||(c.pl||"_")===TV.pl)&&(!TV.g||(TV.g==="★"?c.fav:TV.g==="⏱"?c.ts:c.group===TV.g))&&(!q||(c.name+" "+(c.group||"")).toLowerCase().includes(q)));if(TV.g==="⏱")l=l.sort((a,b)=>b.ts-a.ts).slice(0,12);else l=tvSorted(l);return l}
@@ -1959,7 +1968,7 @@ function tvChips(){const box=$("#tvGroups");if(!box)return;const all=tvAll(),gro
   const chip=(k,t)=>`<button class="${TV.g===k?"on":""}" data-g="${esc(k)}">${esc(t)}</button>`;
   const hasF=all.some(c=>c.fav),hasR=all.some(c=>c.ts);box.hidden=!(hasF||hasR);box.innerHTML=(hasF||hasR)?chip("","Toutes")+(hasF?chip("★","★ Favoris"):"")+(hasR?chip("⏱","Récentes"):""):""}
 function tvListRefresh(){const all=tvAll(),l=tvFilter(all),box=$("#tvList");if(!box)return;TV.view=l;
-  if(TV.ord&&l.length){box.innerHTML=`<div class="ordbar"><span>Glissez <b>⋮⋮</b> ou utilisez ▲ ▼</span><button class="btn ghost" data-ordreset type="button">Ordre d’origine</button><button class="btn" data-orddone type="button">Terminé</button></div><div class="list ordl">${l.map(tvRowOrd).join("")}</div>`;$("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel();return}
+  if(TV.ord&&l.length){box.innerHTML=`<div class="ordbar"><span>Glissez <b>⋮⋮</b> ou utilisez ▲ ▼</span><button class="btn ghost" data-ordfree type="button">Ordre Free</button><button class="btn ghost" data-ordreset type="button">Ordre d’origine</button><button class="btn" data-orddone type="button">Terminé</button></div><div class="list ordl">${l.map(tvRowOrd).join("")}</div>`;$("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel();return}
   box.innerHTML=l.length?`<div class="list">${l.slice(0,TV.lim).map(tvRow).join("")}</div>${l.length>TV.lim?`<button class="btn ghost tvmore" data-more>Afficher plus (${l.length-TV.lim})</button>`:""}`:`<p class="mempty" style="padding:26px 14px;text-align:center">${all.length?(TV.g==="★"?"Touchez l\u2019étoile d\u2019une chaîne pour la retrouver ici.":"Aucun résultat."):'Aucune chaîne pour l\u2019instant.</p><button class="btn" data-addpl style="margin:0 auto;display:flex">'+ICON.plus+" Ajouter une playlist</button><p>"}</p>`;
   $("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel()}
 /* Onglet Chaînes TV : liste à gauche (repliable, comme dans IPTVX), lecteur à droite. Le lecteur #ovV est déplacé dans #tvMain tant que l'onglet est ouvert. */
@@ -2000,6 +2009,7 @@ $("#tvQ").oninput=e=>{TV.q=e.target.value;TV.lim=300;tvListRefresh()};
 $("#tvGroups").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;TV.g=b.dataset.g;TV.lim=300;$$("#tvGroups button").forEach(x=>x.classList.toggle("on",x===b));tvListRefresh()};
 $("#tvList").onclick=e=>{if(TV.ord){const row=e.target.closest(".item[data-id]");
   if(e.target.closest("[data-orddone]"))return tvOrdMode(false);
+  if(e.target.closest("[data-ordfree]")){tvOrdFree();return}
   if(e.target.closest("[data-ordreset]")){LS.set("mg.tv.order",[]);haptic("sel");toast("Ordre d’origine rétabli");tvListRefresh();return}
   if(row&&(e.target.closest("[data-up]")||e.target.closest("[data-dn]"))){const up=!!e.target.closest("[data-up]"),sib=up?row.previousElementSibling:row.nextElementSibling;if(sib){up?row.parentNode.insertBefore(row,sib):row.parentNode.insertBefore(sib,row);tvOrdCommit();haptic("sel");row.scrollIntoView({block:"nearest",behavior:"smooth"})}}
   return}
@@ -3359,7 +3369,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=129;
+const APP_VER="4.0",APP_BUILD=130;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

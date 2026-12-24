@@ -344,3 +344,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Chaque catégorie a une icône (Action, Aventure, Animation, Comédie, Drame, Fantastique, Science-fiction, Horreur, Thriller, Policier, Romance, Guerre, Western, Documentaire, Famille, Musical, Historique, Biopic, Tous, Sans genre) et sa puce de verre individuelle ; la catégorie active est en bleu brillant avec son compteur.
 - « Par genre » est un bouton rond (icône calques). « Revérifier » est un bouton rond avec une icône d'actualisation (plus d'émoji) ; s'il reste des films sans genre, un bouton « Détecter » avec le nombre s'affiche à la place.
 - Thèmes sombre et clair. Fonctionnement des filtres inchangé. Testé en simulation.
+
+## Ordre des chaînes de Free
+
+- Mode rangement des chaînes TV (bouton ⇅) → bouton « Ordre Free » : classe les chaînes reconnues selon la numérotation de Free (liste officielle du 25 août 2026 : 1 TF1, 2 France 2, 3 France 3, 4 France 4, 5 France 5, 6 M6, 7 Arte, 8 LCP, 9 W9, 10 TMC, 11 TFX, 12 Gulli, 13 BFM TV, 14 CNews, 15 LCI, 16 franceinfo, 17 CStar, 18 T18, 19 NOVO19, 20 TF1 Séries Films, 21 L'Équipe, 22 6ter, 23 RMC Story, 24 RMC Découverte, 25 RMC Life, 27 TV5 Monde, 28 Paris Première, 29 RTL9, puis Free Ciné, HBO Max, Eurosport, beIN SPORTS, Ligue 1+, CANAL+ et déclinaisons, Disney Channel, Boomerang, AB1, Téva, TV Breizh, TLC, National Geographic).
+- Reconnaissance par le nom, sans tenir compte des accents ni de HD / FHD / 1080p / « FR: » : « BFM TV (1080p) » est reconnue comme BFM TV. Les chaînes non reconnues (régionales France 3, NRJ 12, C8, radios…) restent à la suite, dans leur ordre actuel.
+- Ensuite on peut encore ajuster à la main ; « Ordre d'origine » revient à l'ordre de la playlist.
+- Source : liste des chaînes Free du 25 août 2026. Testé en simulation avec des noms de chaînes fictifs ; la reconnaissance dépend du nom exact dans votre playlist.
