@@ -170,3 +170,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Musique › **Radios** ouvre une vue en grille ou en liste (même présentation que la musique) : chaque radio a sa pochette (le logo fourni par l'annuaire, sinon une pastille de couleur avec ses initiales). Le bouton « Ma musique » ramène à la bibliothèque.
 - Pendant une radio, les boutons **Suivant / Précédent** du lecteur (mini-lecteur, plein écran, télécommande) passent à la radio suivante / précédente de la liste affichée.
 - Le bouton « Charger des exemples » (écrans vides et Réglages) est supprimé, et les contenus « Démo – … » déjà créés (photos, musique, livres, film de test, chaînes de démonstration) sont supprimés automatiquement une seule fois.
+
+## Radios : pochettes, lecteur plein écran, fondu
+- Chaque radio a une pochette soignée aux couleurs de la station (dégradé, ondes, initiales). Si l'annuaire fournit un logo, il est posé sur une pastille blanche au centre de la pochette.
+- Le lecteur plein écran affiche la radio comme un titre : pochette, disque vinyle qui tourne avec la pochette en étiquette, fond coloré, mention « EN DIRECT » à la place de la barre de progression (pas de paroles, d'avance rapide ni de vitesse). Suivant / Précédent y changent de radio.
+- Fondu enchaîné : le passage radio → radio, radio → musique ou musique → radio baisse le son (0,25 s), change de source puis remonte le son progressivement ; la pochette et le titre du mini-lecteur apparaissent avec une animation. Le passage musique → musique est inchangé.
