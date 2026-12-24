@@ -1017,6 +1017,38 @@ body.tvfs{overflow:hidden}
 .tvside .tvl{background:#fff}.tvside .tvl img{background:#fff;padding:4px}
 .tvside .tvl i{color:#5b6b8c}
 @media (max-width:700px){#ovV.inl .vhud{left:2.4vw;right:2.4vw}}
+/* ---------- Lecteur TV : bandeau titre en bas + boutons verre ---------- */
+#ovV.tv .vhud,#ovV.tv.inl .vhud{top:auto;left:14px;right:14px;bottom:56px;min-height:72px;padding:8px 226px 8px 22px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(8,14,30,.42);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 40px rgba(0,0,0,.4);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);text-shadow:none;justify-content:space-between}
+#ovV.tv .vhud b{font-size:clamp(18px,2.3vw,28px);letter-spacing:.005em}
+#ovV.tv .vhud small{font-size:clamp(12px,1.35vw,15px);color:rgba(225,234,255,.8)}
+#ovV.tv .vlive{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,60,70,.9);color:#fff;font-weight:700;letter-spacing:.1em;font-size:11px;box-shadow:0 4px 14px rgba(255,50,60,.5)}
+#ovV.tv .cc.fsb,#ovV.tv .cc.zl,#ovV.tv .cc.qb,#ovV.tv #ccBtn{top:auto;bottom:70px;width:48px;height:48px;font-size:24px;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:4}
+#ovV.tv .cc.fsb,#ovV.tv .cc.zl{right:28px}#ovV.tv .cc.qb{right:86px}#ovV.tv #ccBtn{right:144px}
+#ovV.tv .cc:active{transform:scale(.92);background:rgba(255,255,255,.3)}
+#ovV.tv #epg{top:max(2vh,12px)}
+#ovV.tv .chbar{top:calc(50% - 44px)}
+#ovV.tv .msg:not(.big){bottom:142px}@media (max-width:700px){#ovV.tv .msg:not(.big){bottom:200px;max-width:90%}}
+#ovV.tv.idle .cc.fsb,#ovV.tv.idle .cc.zl,#ovV.tv.idle .cc.qb{opacity:0;pointer-events:none}
+@media (max-width:700px){#ovV.tv .vhud,#ovV.tv.inl .vhud{bottom:126px;padding-right:18px}}
+
+/* ---------- Liste des chaînes : Liquid Glass ---------- */
+.tvside,#tvSplit.fs .tvside,#tvSplit.fs.col .tvside{background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1)),rgba(12,20,40,.38);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 40px rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(32px) saturate(1.9);-webkit-backdrop-filter:blur(32px) saturate(1.9);border-radius:30px}
+#tvSplit.fs .tvside{border-radius:0 30px 30px 0}
+.tvside .tvsh{padding:14px 14px 6px}
+.tvside .tvq{border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.25);padding-left:18px}
+.tvside .tvsh .x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);display:grid;place-items:center;flex:none}
+.tvside .tvg{padding:6px 14px 10px}
+.tvside .tvg button,.tvside .tvg .chip{border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.tvside .tvg .on{background:linear-gradient(135deg,rgba(80,150,255,.85),rgba(120,100,255,.8));border-color:rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(70,110,255,.45)}
+#tvList{padding:2px 12px 16px}
+.tvside .list{gap:8px}
+.tvside .item{padding:9px 12px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,background .2s}
+.tvside .item:active{transform:scale(.975)}
+.tvside .tvl{width:48px;height:48px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tvside .tvi.cur{background:linear-gradient(135deg,rgba(60,140,255,.5),rgba(120,90,255,.38));border-color:rgba(190,215,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px rgba(100,160,255,.35),0 8px 26px rgba(60,110,255,.45)}
+.tvside .tvi .nm{font-weight:600}
+#tvList::-webkit-scrollbar{width:0}
+
 
 .tvpl{display:flex;align-items:center;gap:8px;margin:10px 10px 0;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:var(--txt);font-size:15px;text-align:left;flex:none}.tvpl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvpl small{color:var(--mut)}.tvpl .ico{font-size:20px;color:var(--acc2)}
 .cpr{display:flex;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}.cpr .cpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cpr small{color:var(--mut)}.cpr input{width:22px;height:22px;accent-color:var(--acc);flex:none}.lires.cpl{max-height:44vh}
@@ -3002,7 +3034,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=108;
+const APP_VER="4.0",APP_BUILD=109;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

@@ -207,3 +207,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Plateaux plus grands sur tablette (plafonds relevés pour morpion, memory, puissance 4, 2048, snake, démineur, simon, taquin, pierre-feuille-ciseaux).
 - Menu pause commun redessiné comme celui du casse-briques : tuiles de stats (score, record, mode), « Reprendre », Recommencer / Règles / Changer de mode / Retour aux jeux, difficulté en sélecteur animé quand elle existe, interrupteurs Effets sonores et Vibrations. « Recommencer » et « Changer de mode » demandent toujours une confirmation en cours de partie.
 - Testé uniquement en simulation (Chromium 1280×800 et 1024×600), pas sur une vraie tablette.
+
+## Lecteur Chaînes TV : bandeau titre, boutons en verre, liste Liquid Glass
+
+- Le titre de la chaîne (et le programme en cours) est dans un bandeau semi-transparent flouté en bas du lecteur, avec la pastille DIRECT.
+- Boutons en bas à droite, dans le bandeau : sous-titres, réglages, agrandir (plein écran) ; en plein écran, le bouton « liste des chaînes » prend la place d'« agrandir ».
+- Le guide « En ce moment / Ensuite » remonte en haut du lecteur ; les messages d'état s'affichent au-dessus du bandeau.
+- Liste des chaînes : panneau en verre dépoli (flou + saturation, reflets, bordure lumineuse), cartes arrondies, chaîne en cours en bleu lumineux, recherche et filtres en pilules.
+- Testé uniquement en simulation (Chromium 1280×800, 1024×600, 390×800), avec des flux factices, pas sur une vraie tablette.
