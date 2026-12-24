@@ -416,3 +416,7 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Testé en simulation (chaîne puis radio) ; pas sur la tablette.
 
 - Reprise vérifiée : un film reprend à sa position (barre de progression visible sur le bouton), la musique reprend ou se met en pause, la chaîne TV et la radio se relancent. Le mode enfant ne propose pas la reprise d'une chaîne ou d'une radio. Testé en simulation ; pas sur la tablette.
+
+## « Profitez du voyage » reste fixe
+
+- La zone du bouton « Reprendre » garde sa place même quand elle est masquée pendant une lecture : le titre de l'accueil ne descend plus quand une musique ou une radio démarre. Position du titre mesurée en simulation (4 tailles d'écran, avant/après affichage du bouton, changement de source, lecture) : aucun déplacement. Pas testé sur la tablette.

@@ -1364,6 +1364,9 @@ html[data-theme=light] #appsBody .apinfo{background:rgba(255,255,255,.78);border
 .resume[data-k=tv] .t2::before,.resume[data-k=radio] .t2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff453a;margin-right:7px;box-shadow:0 0 0 3px rgba(255,69,58,.22);vertical-align:1px}
 .resume[data-k=tv] .t2,.resume[data-k=radio] .t2{display:block}
 .resume.hp .bar{display:block}
+
+/* le titre « Profitez du voyage » ne bouge pas : la zone Reprendre garde sa place même masquée */
+.shelf.playing{display:flex!important;visibility:hidden;pointer-events:none}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3477,7 +3480,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=141;
+const APP_VER="4.0",APP_BUILD=142;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
