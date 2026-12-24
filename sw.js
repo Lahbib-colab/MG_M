@@ -1,9 +1,9 @@
-const V = "mg-media-v98";
+const V = "mg-media-v99";
 // Fichiers INDISPENSABLES : tout ou rien. S'il en manque un, la nouvelle version n'est pas installée (l'ancienne continue de marcher)
 // et elle est retentée à la vérification suivante.
 const CORE = ["./", "./index.html", "./sync.js", "./player.js", "./native.js", "./manifest.webmanifest"];
 // Fichiers FACULTATIFS (icônes, images de fond) : gardés s'ils sont là ; leur absence ne bloque jamais une mise à jour.
-const EXTRA = ["./lame.min.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/logo-mg.png", "./icons/maskable-192.png", "./icons/monochrome-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-48.png", "./icons/shortcut-96.png", "./icons/bg-habitacle.webp", "./icons/bg-habitacle-flou.webp"];
+const EXTRA = ["./lame.min.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/logo-mg.png", "./icons/maskable-192.png", "./icons/monochrome-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-48.png", "./icons/shortcut-96.png", "./icons/radio/france-inter.jpg", "./icons/radio/rtl.jpg", "./icons/radio/nrj.jpg", "./icons/radio/radio-nova.jpg", "./icons/radio/europe-1.jpg", "./icons/radio/fun-radio.jpg", "./icons/radio/franceinfo.jpg", "./icons/radio/skyrock.jpg", "./icons/bg-habitacle.webp", "./icons/bg-habitacle-flou.webp"];
 const get = u => fetch(new Request(u, { cache: "reload" })).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r; });
 // Les fichiers sont toujours redemandés au réseau (cache: "reload") : sinon un hébergement qui garde les fichiers quelques minutes
 // (GitHub Pages : 10 min) ferait copier d'anciens fichiers dans le cache de la nouvelle version.

@@ -175,3 +175,6 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Chaque radio a une pochette soignée aux couleurs de la station (dégradé, ondes, initiales). Si l'annuaire fournit un logo, il est posé sur une pastille blanche au centre de la pochette.
 - Le lecteur plein écran affiche la radio comme un titre : pochette, disque vinyle qui tourne avec la pochette en étiquette, fond coloré, mention « EN DIRECT » à la place de la barre de progression (pas de paroles, d'avance rapide ni de vitesse). Suivant / Précédent y changent de radio.
 - Fondu enchaîné : le passage radio → radio, radio → musique ou musique → radio baisse le son (0,25 s), change de source puis remonte le son progressivement ; la pochette et le titre du mini-lecteur apparaissent avec une animation. Le passage musique → musique est inchangé.
+
+## Pochettes de radio personnalisées
+- Les pochettes fournies sont dans `icons/radio/` : France Inter, franceinfo, RTL, NRJ, Radio Nova, Europe 1, Fun Radio, Skyrock. Elles sont associées par le nom de la station (France Inter, franceinfo, RTL, NRJ, Nova / Radio Nova, Europe 1, Fun Radio, Skyrock) et remplacent le logo de l'annuaire et la pochette générée, dans la grille, le mini-lecteur et le lecteur plein écran (avec le vinyle). Les autres radios gardent la pochette générée.
