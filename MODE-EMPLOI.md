@@ -330,3 +330,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - La pastille « DIRECT » est alignée sur cette rangée de boutons.
 - Le menu du guide est une fenêtre de verre : logo et nom de la chaîne, « En ce moment » en surbrillance avec barre de progression, séparateurs « Aujourd'hui / Demain », heure, titre, description (2 lignes) et durée de chaque programme.
 - Testé en simulation avec de fausses données ; pas avec le vrai guide sur la tablette.
+
+## Ranger les chaînes TV dans l'ordre souhaité
+
+- Chaînes TV → bouton ⇅ à côté de la recherche : mode « rangement ». Chaque chaîne a une poignée ⋮⋮ (glisser-déposer) et des boutons ▲ ▼. « Terminé » quitte le mode ; « Ordre d'origine » efface l'ordre personnalisé.
+- L'ordre est mémorisé à part : il survit à la mise à jour des playlists ; les nouvelles chaînes arrivent en fin de liste.
+- Le zapping (chaîne précédente / suivante) suit cet ordre. Quand une catégorie ou une recherche est affichée, seul l'ordre des chaînes visibles change entre elles.
+- La vue « Récentes » reste triée par dernière lecture.
+- Testé en simulation (souris), pas au doigt sur la tablette.

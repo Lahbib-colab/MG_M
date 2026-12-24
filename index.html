@@ -1178,7 +1178,7 @@ html:not([data-theme=light]) .hubt.on .hi{color:#fff}
 .tvside .tvg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:2px 14px 10px;padding:4px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--lg-edge);box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
 .tvside .tvg button{min-height:36px;padding:6px 10px;border:1px solid transparent;background:transparent;backdrop-filter:none;font-size:14px;font-weight:600;text-align:center}
 .tvside .tvg button.on{background:var(--lg-acc);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--lg-accsh);color:#fff}
-#tvCol{display:grid}#tvCol,#tvTog,#tvTog2{place-items:center;width:46px;height:46px;border-radius:50%;flex:none;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08)),rgba(20,32,64,.45);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);transition:transform .15s}
+#tvCol,#tvOrd{display:grid}#tvCol,#tvTog,#tvTog2,#tvOrd{place-items:center;width:46px;height:46px;border-radius:50%;flex:none;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08)),rgba(20,32,64,.45);border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(16px) saturate(1.7);-webkit-backdrop-filter:blur(16px) saturate(1.7);transition:transform .15s}
 #tvCol:active,#tvTog:active,#tvTog2:active{transform:scale(.9)}
 #tvCol .ico{width:24px;height:24px;stroke-width:2.2}
 @media (min-width:900px){#tvSplit:not(.col):not(.fs) #tvTog{display:none!important}}
@@ -1305,6 +1305,19 @@ html[data-theme=light] .card.cur .cn{color:var(--acc)}
 html[data-theme=light] .epbar{background:rgba(20,50,110,.14)}
 #ovV.tv .vhud .vlive{position:absolute;top:26px;right:206px;margin:0}
 #ovV.tv.hasEpg .vhud .vlive{right:264px;margin:0}
+
+/* ranger les chaînes dans l'ordre souhaité */
+#tvOrd{width:42px;height:42px}#tvOrd.act{background:linear-gradient(180deg,#5aa6ff,#1f78f0);border-color:rgba(255,255,255,.5)}
+.ordbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 6px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(10,18,40,.7);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ordbar span{flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.8)}.ordbar b{letter-spacing:-2px}
+.ordbar .btn{padding:.45em .9em;font-size:13px;min-height:0;white-space:nowrap}
+.tvi.ord{touch-action:pan-y;padding-left:4px}
+.tvi.ord .grip{flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--mut);touch-action:none;cursor:grab;border-radius:12px}
+.tvi.ord .grip .ico{font-size:22px}
+.tvi.ord .x.mv{opacity:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line)}
+.tvi.ord .x.mv .ico{font-size:20px}
+.tvi.ord.drag{position:relative;z-index:4;transform:scale(1.02);background:linear-gradient(135deg,rgba(60,140,255,.5),rgba(120,90,255,.38));border-color:rgba(190,215,255,.7);box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+html[data-theme=light] .ordbar{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.7));border-color:#fff}html[data-theme=light] .ordbar span{color:var(--txt2)}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1393,7 +1406,7 @@ html[data-theme=light] .epbar{background:rgba(20,50,110,.14)}
 
 <!-- Écrans -->
 <section class="view" id="v-lib"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="libTitle"></h2><span id="libExtra"></span><button class="btn ghost" id="libRadio" style="display:none"></button><button class="btn" id="libAdd">+ Ajouter</button></div><div class="gchips" id="libGenre"></div><div class="vb" id="libBody"></div>
-<div class="tvsplit" id="tvSplit"><aside class="tvside" id="tvSide"><button class="tvpl" id="tvPl" aria-label="Playlists"></button><div class="tvsh"><input class="ptxt tvq" id="tvQ" type="search" placeholder="Rechercher une chaîne…" autocomplete="off"><button class="x" id="tvCol" aria-label="Replier la liste des chaînes"></button></div><div class="tvg" id="tvGroups"></div><div id="tvList"></div></aside><div class="tvscrim" id="tvScrim"></div><section class="tvmain" id="tvMain"><div class="tvedge" id="tvEdge"></div><button class="tvtog" id="tvTog2" aria-label="Afficher la liste des chaînes"></button><div id="tvEmpty"></div></section></div>
+<div class="tvsplit" id="tvSplit"><aside class="tvside" id="tvSide"><button class="tvpl" id="tvPl" aria-label="Playlists"></button><div class="tvsh"><input class="ptxt tvq" id="tvQ" type="search" placeholder="Rechercher une chaîne…" autocomplete="off"><button class="x" id="tvOrd" aria-label="Ranger les chaînes dans l’ordre souhaité"></button><button class="x" id="tvCol" aria-label="Replier la liste des chaînes"></button></div><div class="tvg" id="tvGroups"></div><div id="tvList"></div></aside><div class="tvscrim" id="tvScrim"></div><section class="tvmain" id="tvMain"><div class="tvedge" id="tvEdge"></div><button class="tvtog" id="tvTog2" aria-label="Afficher la liste des chaînes"></button><div id="tvEmpty"></div></section></div>
 </section>
 <section class="view" id="v-games"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="gTitle">Jeux</h2><span id="gExtra"></span></div><div class="vb" id="gBody"></div></section>
 <section class="view" id="v-apps"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2>Applications</h2><button class="btn ghost" id="appsEdit">Modifier</button><button class="btn" id="appsAdd"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bt"> Ajouter</span></button></div><div class="vb" id="appsBody"></div></section>
@@ -1932,13 +1945,18 @@ function openChPick(){const all=tvAll();let q="";const rows=()=>{const l=all.fil
     m.querySelector("#cpQ").oninput=e=>{q=e.target.value.trim().toLowerCase();m.querySelector("#cpL").innerHTML=rows()};
     const prev=m.parentElement.onclick;m.parentElement.onclick=e=>{prev(e);const r=e.target.closest("[data-c]");if(r){const c=all.find(x=>x.id===r.dataset.c);closeModal();if(c)tvPlay(c,TV.view&&TV.view.length?TV.view:all)}}})}
 const tvRow=c=>`<div class="item tvi ${TV.cur===c.id?"cur":""}" data-id="${c.id}"><span class="tvl">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i>${ICON.tv}</i></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><div class="nm"><span class="mq">${esc(c.name)}</span><span class="sub mq">${esc(c.group||"Chaîne en direct")}</span>${(()=>{const n=epgNowNext(c);return n&&n.now?`<span class="ep mq">${hm(n.now[0])} · ${esc(n.now[2])}</span>`:""})()}</div><button class="x fav ${c.fav?"on":""}" data-f aria-label="Favori">${c.fav?ICON.starOn:ICON.star}</button><button class="x" data-e aria-label="Modifier">${ICON.dots}</button></div>`;
-function tvFilter(all){const q=TV.q.trim().toLowerCase();let l=all.filter(c=>(!TV.pl||(c.pl||"_")===TV.pl)&&(!TV.g||(TV.g==="★"?c.fav:TV.g==="⏱"?c.ts:c.group===TV.g))&&(!q||(c.name+" "+(c.group||"")).toLowerCase().includes(q)));if(TV.g==="⏱")l=l.sort((a,b)=>b.ts-a.ts).slice(0,12);return l}
+/* ordre personnalisé : liste d'identifiants mémorisée à part (survit à la mise à jour des playlists) ; les nouvelles chaînes vont à la fin */
+function tvSorted(a){const o=LS.get("mg.tv.order",[]);if(!o.length)return a;const m=new Map(o.map((id,i)=>[id,i]));return a.map((c,i)=>[c,i]).sort((x,y)=>(m.has(x[0].id)?m.get(x[0].id):1e9+x[1])-(m.has(y[0].id)?m.get(y[0].id):1e9+y[1])).map(x=>x[0])}
+function tvOrdSave(vis){const full=tvSorted(tvAll()).map(c=>c.id),set=new Set(vis);let k=0;LS.set("mg.tv.order",full.map(id=>set.has(id)?vis[k++]:id))}
+const tvRowOrd=c=>`<div class="item tvi ord ${TV.cur===c.id?"cur":""}" data-id="${c.id}"><span class="grip" aria-label="Glisser pour déplacer"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></svg></span><span class="tvl">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i>${ICON.tv}</i></span><div class="nm"><span class="mq">${esc(c.name)}</span><span class="sub mq">${esc(c.group||"Chaîne en direct")}</span></div><button class="x mv" data-up aria-label="Monter"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="x mv" data-dn aria-label="Descendre"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
+function tvFilter(all){const q=TV.q.trim().toLowerCase();let l=all.filter(c=>(!TV.pl||(c.pl||"_")===TV.pl)&&(!TV.g||(TV.g==="★"?c.fav:TV.g==="⏱"?c.ts:c.group===TV.g))&&(!q||(c.name+" "+(c.group||"")).toLowerCase().includes(q)));if(TV.g==="⏱")l=l.sort((a,b)=>b.ts-a.ts).slice(0,12);else l=tvSorted(l);return l}
 /* Puces de filtre : Toutes, Favoris, Récentes et un groupe par catégorie. Reconstruites quand les favoris ou les groupes changent. */
 function tvChips(){const box=$("#tvGroups");if(!box)return;const all=tvAll(),groups=[...new Set(all.map(c=>c.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
   if(TV.g==="★"&&!all.some(c=>c.fav)||TV.g==="⏱"&&!all.some(c=>c.ts)||TV.g&&TV.g!=="★"&&TV.g!=="⏱")TV.g="";
   const chip=(k,t)=>`<button class="${TV.g===k?"on":""}" data-g="${esc(k)}">${esc(t)}</button>`;
   const hasF=all.some(c=>c.fav),hasR=all.some(c=>c.ts);box.hidden=!(hasF||hasR);box.innerHTML=(hasF||hasR)?chip("","Toutes")+(hasF?chip("★","★ Favoris"):"")+(hasR?chip("⏱","Récentes"):""):""}
 function tvListRefresh(){const all=tvAll(),l=tvFilter(all),box=$("#tvList");if(!box)return;TV.view=l;
+  if(TV.ord&&l.length){box.innerHTML=`<div class="ordbar"><span>Glissez <b>⋮⋮</b> ou utilisez ▲ ▼</span><button class="btn ghost" data-ordreset type="button">Ordre d’origine</button><button class="btn" data-orddone type="button">Terminé</button></div><div class="list ordl">${l.map(tvRowOrd).join("")}</div>`;$("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel();return}
   box.innerHTML=l.length?`<div class="list">${l.slice(0,TV.lim).map(tvRow).join("")}</div>${l.length>TV.lim?`<button class="btn ghost tvmore" data-more>Afficher plus (${l.length-TV.lim})</button>`:""}`:`<p class="mempty" style="padding:26px 14px;text-align:center">${all.length?(TV.g==="★"?"Touchez l\u2019étoile d\u2019une chaîne pour la retrouver ici.":"Aucun résultat."):'Aucune chaîne pour l\u2019instant.</p><button class="btn" data-addpl style="margin:0 auto;display:flex">'+ICON.plus+" Ajouter une playlist</button><p>"}</p>`;
   $("#tvQ").placeholder="Rechercher parmi "+l.length+" chaîne"+(l.length>1?"s":"")+"…";tvPlLabel()}
 /* Onglet Chaînes TV : liste à gauche (repliable, comme dans IPTVX), lecteur à droite. Le lecteur #ovV est déplacé dans #tvMain tant que l'onglet est ouvert. */
@@ -1965,9 +1983,24 @@ function tvEmpty(){const a=tvAll(),last=a.find(c=>c.id===LS.get("mg.tv.last","")
 function renderTv(m,body){const sp=$("#tvSplit");$("#libExtra").innerHTML="";$("#libAdd").style.display=isKids()?"none":"";body.style.display="none";sp.classList.add("on");tvMount();
   sp.classList.toggle("col",!narrowTv()&&!!LS.get("mg.tv.col",false));$("#tvQ").value=TV.q;tvChips();tvListRefresh();tvEmpty();
   if(narrowTv()&&tvAll().length&&!$("#ovV").classList.contains("on"))sp.classList.add("open")}
+function tvOrdCommit(){const ids=$$("#tvList .item[data-id]").map(r=>r.dataset.id);tvOrdSave(ids);const a=tvAll();TV.view=ids.map(id=>a.find(c=>c.id===id)).filter(Boolean)}
+function tvOrdMode(on){TV.ord=on===undefined?!TV.ord:!!on;$("#tvOrd").classList.toggle("act",TV.ord);$("#tvSide").classList.toggle("ordering",TV.ord);if(TV.ord){TV.q=TV.q;TV.lim=1e9}else TV.lim=300;tvListRefresh();haptic("sel")}
+$("#tvOrd").innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M8 4v16M8 4L4.500 7.500M8 4l3.500 3.500M16 20V4M16 20l-3.500-3.500M16 20l3.500-3.500"/></svg>';$("#tvOrd").onclick=()=>tvOrdMode();
+(()=>{let d=null;const sc=el=>{while(el&&el!==document.body){const o=getComputedStyle(el).overflowY;if((o==="auto"||o==="scroll")&&el.scrollHeight>el.clientHeight)return el;el=el.parentElement}return null};
+  const L=$("#tvList");L.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(!g||!TV.ord)return;const row=g.closest(".item");e.preventDefault();d={row,id:e.pointerId,sc:sc(row)};row.classList.add("drag");try{g.setPointerCapture(e.pointerId)}catch{}haptic("tap")});
+  L.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;e.preventDefault();const y=e.clientY,row=d.row,par=row.parentNode;
+    if(d.sc){const r=d.sc.getBoundingClientRect();if(y<r.top+56)d.sc.scrollTop-=14;else if(y>r.bottom-56)d.sc.scrollTop+=14}
+    const sibs=[...par.children].filter(x=>x!==row&&x.matches(".item"));let before=null;for(const s of sibs){const r=s.getBoundingClientRect();if(y<r.top+r.height/2){before=s;break}}
+    if(before){if(row.nextElementSibling!==before)par.insertBefore(row,before)}else if(par.lastElementChild!==row)par.appendChild(row)});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;d.row.classList.remove("drag");d=null;tvOrdCommit()};L.addEventListener("pointerup",end);L.addEventListener("pointercancel",end)})();
 $("#tvQ").oninput=e=>{TV.q=e.target.value;TV.lim=300;tvListRefresh()};
 $("#tvGroups").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;TV.g=b.dataset.g;TV.lim=300;$$("#tvGroups button").forEach(x=>x.classList.toggle("on",x===b));tvListRefresh()};
-$("#tvList").onclick=e=>{if(e.target.closest("[data-addpl]")){openTvAdd();return}if(e.target.closest("[data-more]")){TV.lim+=300;tvListRefresh();return}
+$("#tvList").onclick=e=>{if(TV.ord){const row=e.target.closest(".item[data-id]");
+  if(e.target.closest("[data-orddone]"))return tvOrdMode(false);
+  if(e.target.closest("[data-ordreset]")){LS.set("mg.tv.order",[]);haptic("sel");toast("Ordre d’origine rétabli");tvListRefresh();return}
+  if(row&&(e.target.closest("[data-up]")||e.target.closest("[data-dn]"))){const up=!!e.target.closest("[data-up]"),sib=up?row.previousElementSibling:row.nextElementSibling;if(sib){up?row.parentNode.insertBefore(row,sib):row.parentNode.insertBefore(sib,row);tvOrdCommit();haptic("sel");row.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+  return}
+  if(e.target.closest("[data-addpl]")){openTvAdd();return}if(e.target.closest("[data-more]")){TV.lim+=300;tvListRefresh();return}
   const row=e.target.closest(".item[data-id]");if(!row)return;const a=tvAll(),c=a.find(x=>x.id===row.dataset.id);if(!c)return;
   if(e.target.closest("[data-f]")){c.fav=!c.fav;tvSave(a);const b=e.target.closest("[data-f]");b.classList.toggle("on",c.fav);b.innerHTML=c.fav?ICON.starOn:ICON.star;haptic("sel");tvChips();if(TV.g==="★")tvListRefresh();return}
   if(e.target.closest("[data-e]")){tvEdit(c);return}
@@ -3323,7 +3356,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=127;
+const APP_VER="4.0",APP_BUILD=128;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
