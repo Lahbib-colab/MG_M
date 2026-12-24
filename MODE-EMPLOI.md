@@ -288,3 +288,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Les catégories (genres) sont dans une barre de verre en pilule : puces transparentes, catégorie active en bleu brillant, compteur en pastille, bouton « Par genre » violet, « Détecter les genres » en pointillés.
 - Défilement horizontal avec fondu aux bords ; adapté aux thèmes sombre et clair. Fonctionnement inchangé.
 - Vérifié en simulation seulement.
+
+## Sélection des jaquettes (radios, musique, films)
+
+- Le cadre bleu épais (coupé par endroits) est remplacé par : liseré blanc de verre à l'intérieur de la jaquette, halo bleu doux, dégradé bleu en bas, petit badge de verre avec barres animées « en lecture », titre en couleur d'accent, légère élévation.
+- Animation coupée en mode économie / animations réduites. Vérifié en simulation seulement.

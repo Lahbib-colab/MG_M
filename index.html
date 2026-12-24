@@ -1254,6 +1254,17 @@ html[data-theme=light] .gchips button[data-by].on{background:linear-gradient(135
 html[data-theme=light] .gchips button[data-det]{background:transparent;border-color:rgba(31,120,240,.4)}
 html[data-theme=light] .gchips .sep{background:rgba(30,60,120,.18)}
 html[data-eco] .gchips{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,34,60,.85)}html[data-eco][data-theme=light] .gchips{background:rgba(255,255,255,.92)}
+
+/* ===== Sélection d'une jaquette : liseré de verre, halo doux, badge « en lecture » ===== */
+.card.cur{transform:translateY(-2px)}
+.card.cur .cov{box-shadow:0 14px 30px -10px rgba(31,120,240,.65),0 8px 22px rgba(0,0,0,.4)}
+.card .cov::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 0 0 3px rgba(31,120,240,.35),inset 0 -70px 60px -48px rgba(20,90,230,.75)}
+.card.cur .cov::after{opacity:1}
+.card.cur .cov::before{content:"";position:absolute;left:10px;bottom:10px;z-index:2;width:34px;height:34px;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.35);backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6);background:linear-gradient(#fff,#fff) 10px 100%/3px 8px no-repeat,linear-gradient(#fff,#fff) 15px 100%/3px 8px no-repeat,linear-gradient(#fff,#fff) 20px 100%/3px 8px no-repeat,rgba(31,120,240,.55);background-position:10px 24px,15px 24px,20px 24px,0 0;animation:covEq 1s ease-in-out infinite}
+@keyframes covEq{0%,100%{background-size:3px 6px,3px 14px,3px 9px,auto}33%{background-size:3px 14px,3px 7px,3px 12px,auto}66%{background-size:3px 9px,3px 12px,3px 6px,auto}}
+.card.cur .cn{color:color-mix(in srgb,var(--acc) 80%,#fff 20%);font-weight:600}
+html[data-theme=light] .card.cur .cn{color:var(--acc)}
+html[data-eco] .card.cur .cov::before,html[data-motion=reduce] .card.cur .cov::before{animation:none;background-size:3px 10px,3px 14px,3px 8px,auto}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3258,7 +3269,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=120;
+const APP_VER="4.0",APP_BUILD=121;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
