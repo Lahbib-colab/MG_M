@@ -1780,7 +1780,7 @@ function openMusicAdd(){modal(`<h3>Ajouter à Musique</h3><div class="menu"><div
 ICON.radio='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.600 5.600a9 9 0 0 0 0 12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></svg>';
 const RADIO_BR=[[/france inter/i,"#e3001b","#5a0010"],[/franceinfo/i,"#f2002d","#0a2a7a"],[/france culture/i,"#7a2bb0","#240a45"],[/france musique/i,"#e6007e","#4a0a3a"],[/fip.*electro|fip.*électro/i,"#00c2ff","#3a0a7a"],[/fip.*culte/i,"#ffb000","#7a1a20"],[/^fip$|\bfip\b/i,"#e6007e","#2a0a5a"],[/mouv/i,"#00d08a","#06303a"],[/jazz/i,"#2a6df4","#0a1a40"],[/nrj/i,"#ffd000","#c8002a"],[/rtl/i,"#e30613","#3a0006"],[/skyrock/i,"#111","#e30613"],[/rmc/i,"#ffcc00","#0a3a8a"],[/europe 1/i,"#1d4fd8","#0a1440"]];
 /* Pochettes fournies (icons/radio/…) : prioritaires sur les logos de l’annuaire et sur les pochettes générées. */
-const RADIO_COV=[[/^france\s?inter$/i,"france-inter"],[/^rtl(\s?fr)?$/i,"rtl"],[/^nrj(\s?(fr|france|paris))?$/i,"nrj"],[/^(radio\s)?nova$/i,"radio-nova"],[/^europe\s?1$/i,"europe-1"],[/^fun\s?radio(\s?fr)?$/i,"fun-radio"],[/^france\s?info(\s?fr)?$/i,"franceinfo"],[/^skyrock(\s?fr)?$/i,"skyrock"]];
+const RADIO_COV=[[/^france\s?inter$/i,"france-inter"],[/^rtl(\s?fr)?$/i,"rtl"],[/^nrj(\s?(fr|france|paris))?$/i,"nrj"],[/^(radio\s)?nova$/i,"radio-nova"],[/^europe\s?1$/i,"europe-1"],[/^fun\s?radio(\s?fr)?$/i,"fun-radio"],[/^france\s?info(\s?fr)?$/i,"franceinfo"],[/^skyrock(\s?fr)?$/i,"skyrock"],[/^rfm(\s?fr)?$/i,"rfm"],[/^nostalgie(\s?(fr|france))?$/i,"nostalgie"],[/^rmc(\s?(fr|info))?$/i,"rmc"],[/^france\s?culture$/i,"france-culture"],[/^radio\s?orient$/i,"radio-orient"]];
 const radioCustom=st=>{const c=RADIO_COV.find(x=>x[0].test(String(st.name||"").trim()));return c?"icons/radio/"+c[1]+".jpg":""};
 const RADIO_ART=new Map();
 function radioArt(st){const cu=radioCustom(st);if(cu)return cu;const k=st.name;if(RADIO_ART.has(k))return RADIO_ART.get(k);let c1,c2;const b=RADIO_BR.find(x=>x[0].test(st.name));if(b){c1=b[1];c2=b[2]}else{const h=hue(st.name);c1=`hsl(${h},68%,46%)`;c2=`hsl(${(h+50)%360},70%,14%)`}
@@ -2876,7 +2876,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=99;
+const APP_VER="4.0",APP_BUILD=100;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
