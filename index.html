@@ -1234,6 +1234,26 @@ html[data-theme=light] .grow{background:rgba(255,255,255,.7);border-color:rgba(2
 html[data-theme=light] .tvmain{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.9);box-shadow:inset 0 1.5px 0 #fff,0 10px 30px -14px rgba(30,60,120,.3)}
 html[data-theme=light] .tvside{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 14px 34px -14px rgba(30,60,120,.35)}
 html[data-theme=light] #tvEmpty{color:var(--mut)}
+
+/* ===== Catégories (genres) des films : Liquid Glass ===== */
+.gchips{align-items:center;gap:6px;padding:6px;margin:2px 0 12px;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(10,16,34,.38);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.gchips button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--txt2);font-size:15px;font-weight:500;letter-spacing:.01em;scroll-snap-align:center;transition:background .25s,color .25s,box-shadow .25s,transform .2s}
+.gchips button:active{transform:scale(.95)}
+.gchips button small{margin:0;opacity:1;min-width:22px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600;color:var(--mut)}
+.gchips button.on{color:#fff;background:linear-gradient(180deg,#5aa6ff,#1f78f0);border-color:rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(31,120,240,.5),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,40,120,.25)}
+.gchips button.on small{background:rgba(255,255,255,.28);color:#fff}
+.gchips button[data-by]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+.gchips button[data-by].on{background:linear-gradient(135deg,#7a6bff,#4b7bff)}
+.gchips button[data-det]{color:var(--acc2);background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.28)}
+.gchips .sep{width:1px;height:22px;align-self:center;margin:0 4px;background:rgba(255,255,255,.2)}
+html[data-theme=light] .gchips{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.6));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 10px 26px -10px rgba(30,60,120,.3)}
+html[data-theme=light] .gchips button small{background:rgba(20,50,110,.1)}
+html[data-theme=light] .gchips button.on small{background:rgba(255,255,255,.3)}
+html[data-theme=light] .gchips button[data-by]{background:rgba(20,50,110,.07);border-color:transparent}
+html[data-theme=light] .gchips button[data-by].on{background:linear-gradient(135deg,#7a6bff,#4b7bff)}
+html[data-theme=light] .gchips button[data-det]{background:transparent;border-color:rgba(31,120,240,.4)}
+html[data-theme=light] .gchips .sep{background:rgba(30,60,120,.18)}
+html[data-eco] .gchips{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,34,60,.85)}html[data-eco][data-theme=light] .gchips{background:rgba(255,255,255,.92)}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3238,7 +3258,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=119;
+const APP_VER="4.0",APP_BUILD=120;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

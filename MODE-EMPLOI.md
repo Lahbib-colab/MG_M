@@ -282,3 +282,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Jeux : bandeau « À la une » et cartes en verre clair teinté à la couleur du jeu ; boutons « Jouer » bleus.
 - Sélecteurs (segments) et champs de recherche allégés, plus lisibles ; panneaux Chaînes TV en verre blanc ; fond des fenêtres plus clair.
 - Le thème sombre n'est pas modifié. Vérifié en simulation (Chromium 1280×800), pas sur la tablette.
+
+## Catégories de l'onglet Films en Liquid Glass
+
+- Les catégories (genres) sont dans une barre de verre en pilule : puces transparentes, catégorie active en bleu brillant, compteur en pastille, bouton « Par genre » violet, « Détecter les genres » en pointillés.
+- Défilement horizontal avec fondu aux bords ; adapté aux thèmes sombre et clair. Fonctionnement inchangé.
+- Vérifié en simulation seulement.
