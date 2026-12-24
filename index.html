@@ -1026,6 +1026,13 @@ body.tvfs{overflow:hidden}
 #ovV .cc.qb{right:28px}#ovV #ccBtn{right:86px}#ovV.tv .cc.fsb,#ovV.tv .cc.zl{right:28px}#ovV.tv .cc.qb{right:86px}#ovV.tv #ccBtn{right:144px}#ovV.tv .vhud,#ovV.tv.inl .vhud{padding-right:226px}
 #ovV .cc:active{transform:scale(.92);background:rgba(255,255,255,.3)}
 #ovV.tv #epg{top:max(2vh,12px)}
+#vid::-webkit-media-controls-overlay-play-button{display:none!important}
+#ovV.tv .vhud,#ovV.tv.inl .vhud{bottom:18px}
+#ovV.tv .cc.fsb,#ovV.tv .cc.zl,#ovV.tv .cc.qb,#ovV.tv #ccBtn{bottom:32px}
+#ovV.tv .msg:not(.big){bottom:104px}
+#ovV.tv .chbar{top:calc(50% - 30px)}
+.tvside .tvg{display:flex;flex-wrap:wrap;gap:7px;overflow-x:hidden;overflow-y:auto;max-height:112px;padding:6px 14px 10px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent)}
+.tvside .tvg button{flex:0 1 auto;max-width:100%;padding:6px 14px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;min-height:32px}
 #ovV #vid{transition:opacity .7s ease,filter .35s ease}#ovV.rcn #vid{filter:brightness(.4) blur(3px)}
 #ovV #vMsg.msg[data-k=rc]{bottom:auto;top:calc(50% + 62px);background:rgba(8,14,30,.5);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border-radius:999px;padding:8px 18px;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 #ovV.tv .chbar{top:calc(50% - 44px)}
@@ -1694,7 +1701,7 @@ const hostOf=u=>MGP.hostOf(u);
 const vpFmt=t=>{if(!isFinite(t)||t<0)t=0;t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0")};
 const VPI={play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6"/><text x="12" y="16.5" font-size="7" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">10</text></svg>',fwd:'<svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6"/><text x="12" y="16.5" font-size="7" text-anchor="middle" stroke="none" fill="currentColor" font-weight="700">10</text></svg>'};
 let vpDrag=false;
-function vpMode(){const ov=$("#ovV");if(!ov)return;const tv=ov.classList.contains("tv"),d=vid.duration,vp=!tv&&!P.live&&d!==Infinity;ov.classList.toggle("vp",vp);vid.controls=!vp;if(vp)vpPaint()}
+function vpMode(){const ov=$("#ovV");if(!ov)return;const tv=ov.classList.contains("tv"),d=vid.duration,vp=!tv&&!P.live&&d!==Infinity;ov.classList.toggle("vp",vp);vid.controls=!vp&&!tv;if(vp)vpPaint()}
 function vpPaint(){const d=vid.duration,ok=isFinite(d)&&d>0,sk=$("#vpSeek");if(!sk)return;if(!vpDrag){const r=ok?vid.currentTime/d:0;sk.value=Math.round(r*1000);sk.style.setProperty("--p",(r*100)+"%")}
   let b=0;try{const bf=vid.buffered;for(let i=0;i<bf.length;i++)if(bf.start(i)<=vid.currentTime+.5&&bf.end(i)>=b)b=bf.end(i)}catch{}
   sk.style.setProperty("--b",(ok?Math.max(b/d,+sk.value/1000)*100:0)+"%");$("#vpCur").textContent=vpFmt(vpDrag?+sk.value/1000*d:vid.currentTime);$("#vpDur").textContent=ok?vpFmt(d):"0:00";$("#vpPlay").innerHTML=vid.paused?VPI.play:VPI.pause}
@@ -1705,7 +1712,7 @@ function vpPaint(){const d=vid.duration,ok=isFinite(d)&&d>0,sk=$("#vpSeek");if(!
  $("#vpPlay").onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
  $("#vpBack").onclick=()=>{vid.currentTime=Math.max(0,vid.currentTime-10)};$("#vpFwd").onclick=()=>{if(isFinite(vid.duration))vid.currentTime=Math.min(vid.duration,vid.currentTime+10)};
  let wasIdle=false;vid.addEventListener("pointerdown",()=>{wasIdle=$("#ovV").classList.contains("idle")},true);
- vid.addEventListener("click",()=>{const ov=$("#ovV");if(!ov.classList.contains("vp")||wasIdle)return;vid.paused?vid.play().catch(()=>{}):vid.pause()})}
+ vid.addEventListener("click",()=>{const ov=$("#ovV");if(!(ov.classList.contains("vp")||ov.classList.contains("tv"))||wasIdle)return;vid.paused?vid.play().catch(()=>{}):vid.pause()})}
 /* --- affichage par-dessus la vidéo --- */
 function vHudSet(){const o=vCtx.o||{},it=vCtx.it,t=o.title||(it?titleOf(it):""),sub=o.sub||"";
   $("#vTitle").textContent=t;$("#vSub").textContent=sub;$("#vLive").style.display=P.live?"flex":"none";vpMode();$("#vHud").style.display=t||P.live||$("#ovV").classList.contains("vp")?"":"none"}
@@ -1772,7 +1779,7 @@ function tvSide(show,temp){const sp=$("#tvSplit");if(narrowTv())sp.classList.tog
 /* Le panneau se replie seul quelques secondes après la dernière interaction (comme Free TV) ; la poignée à gauche, un balayage ou le bouton ☰ le rouvrent. */
 var tvTm=0;
 function tvIsOpen(){const sp=$("#tvSplit");return narrowTv()?sp.classList.contains("open"):!sp.classList.contains("col")}
-function tvArm(){clearTimeout(tvTm);const sp=$("#tvSplit");if(!sp||!sp.classList.contains("on")||!TV.cur||!tvIsOpen())return;
+function tvArm(){clearTimeout(tvTm);const sp=$("#tvSplit");if(!sp||!sp.classList.contains("on")||!TV.cur||!tvIsOpen())return;if(!narrowTv()&&!sp.classList.contains("fs"))return;
   tvTm=setTimeout(()=>{const side=$("#tvSide");if(!tvIsOpen()||!$("#ovV").classList.contains("on"))return;if(document.activeElement===$("#tvQ")||(matchMedia("(hover:hover)").matches&&side.matches(":hover"))||$("#mdl").classList.contains("on"))return tvArm();tvSide(false,true)},sp.classList.contains("fs")?5000:6000)}
 /* Plein écran : vrai plein écran si le navigateur le permet, sinon (WebView Android…) plein écran de secours en CSS. */
 function tvIsFs(){return $("#tvSplit").classList.contains("fs")}
@@ -3133,7 +3140,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=114;
+const APP_VER="4.0",APP_BUILD=115;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

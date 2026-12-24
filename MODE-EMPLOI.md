@@ -247,3 +247,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Correctif (player.js) : le rechargement programmé est annulé si la lecture reprend, et il est ignoré si le flux est déjà en train de jouer. Un flux réellement coupé est toujours rechargé.
 - Affichage : un seul indicateur, le logo MG animé avec le message « Connexion perdue… » en pilule de verre juste dessous ; l'image derrière est assombrie et floutée pendant le chargement.
 - Testé en simulation (flux de test local : coupure simulée sur flux sain = aucun rechargement ; flux en pause = rechargement) ; jamais sur de vrais flux TV.
+
+## Chaînes TV : sans bouton play, catégories sur plusieurs lignes, liste qui reste ouverte
+
+- La barre native du lecteur (et son gros bouton play au centre) est retirée pour les chaînes : un toucher sur l'image met en pause / relance (si l'interface est masquée, le premier toucher la ré-affiche seulement). Le bandeau descend tout en bas.
+- Catégories : les pastilles passent à la ligne (plusieurs lignes, défilement vertical si besoin) au lieu d'être coupées sur la droite.
+- La liste des chaînes reste ouverte tant que le lecteur n'est pas en plein écran ; elle se replie seule uniquement en plein écran (et en mode téléphone, où elle est un tiroir).
+- Testé en simulation seulement (Chromium 1280×800), pas sur une vraie tablette.
