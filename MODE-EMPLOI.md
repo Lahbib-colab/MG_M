@@ -221,3 +221,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Titre (et année / durée) dans un bandeau semi-transparent flouté en bas, au-dessus de la barre de lecture.
 - Boutons sous-titres et réglages en verre, en bas à droite du bandeau ; messages d'état au-dessus du bandeau.
 - Testé uniquement en simulation (Chromium 1280×800, 1024×600, 390×800), flux factice.
+
+## Lecteur de films : barre de progression dans le bandeau
+
+- La barre de lecture native est remplacée (films et vidéos à durée connue) par une barre intégrée sous le titre : reculer 10 s, lecture/pause, temps écoulé, curseur de position avec zone déjà chargée, durée, avancer 10 s.
+- Toucher la vidéo met en pause / relance (si l'interface est masquée, le premier toucher la ré-affiche seulement). Le plein écran n'a plus de bouton dédié dans les films : l'application est déjà en plein écran.
+- Chaînes TV et flux en direct : inchangés (barre native conservée).
+- Testé uniquement en simulation (Chromium, vidéo de test avec serveur à plages d'octets) : lecture/pause, ±10 s, déplacement sur la barre. Pas testé sur une vraie tablette.
