@@ -377,3 +377,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Pour modifier ou supprimer une chaîne : appui long (environ 0,6 s) sur sa ligne.
 - La mention de qualité est masquée dans les noms affichés (« TF1 (1080p) » → « TF1 », « M6 HD » → « M6 », « Arte [FHD] » → « Arte ») : liste, bandeau, sélecteur de chaînes, guide et bouton « Reprendre ». Le nom d'origine est conservé (recherche, regroupement des versions, modification). La pastille « HD · 3 versions » reste affichée quand une chaîne existe en plusieurs qualités.
 - Testé en simulation (clic souris maintenu pour l'appui long) ; pas au doigt sur la tablette.
+
+## Correction : sens des flèches de changement de chaîne
+
+- Flèche du haut = chaîne suivante, flèche du bas = chaîne précédente (comme sur une télécommande). Même sens pour les touches clavier / télécommande : ↑, Page haut, « Chaîne + » = suivante ; ↓, Page bas, « Chaîne − » = précédente.
+- Testé en simulation (clics sur les deux flèches).
