@@ -194,3 +194,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Fin de partie** : panneau « Perdu ! » ou « Nouveau record ! » avec score, niveau, combo max, briques cassées, temps de jeu, et bouton Rejouer.
 - **Combo** : enchaîner les briques sans toucher la raquette augmente le multiplicateur de points (jusqu'à ×5, affiché en haut à droite). Une traînée lumineuse suit la bille (désactivée en mode économie d'énergie).
 - Les règles du jeu, les niveaux et les bonus ne changent pas ; seuls le combo (points) et la traînée sont nouveaux.
+
+## Casse-briques : affichage tablette et menu pause premium
+
+- Zone de jeu agrandie (format 16:10, jusqu'à ~1280 px de large) : la barre de titre du jeu est supprimée, le score, les vies, le niveau, les billes et le record sont en pastilles flottantes dans le jeu, le bouton ⏸ est en haut à gauche.
+- Menu pause redessiné : en-tête avec pastille de difficulté, 4 tuiles de stats, bouton « Reprendre » dégradé, tuiles Recommencer / Bonus / Retour aux jeux, sélecteur de difficulté animé, vrais interrupteurs « Effets sonores » et « Vibrations ».
+- Testé uniquement en simulation (Chromium 1280×800 et 1024×600), pas sur une vraie tablette.
