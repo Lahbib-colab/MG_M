@@ -228,3 +228,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Toucher la vidéo met en pause / relance (si l'interface est masquée, le premier toucher la ré-affiche seulement). Le plein écran n'a plus de bouton dédié dans les films : l'application est déjà en plein écran.
 - Chaînes TV et flux en direct : inchangés (barre native conservée).
 - Testé uniquement en simulation (Chromium, vidéo de test avec serveur à plages d'octets) : lecture/pause, ±10 s, déplacement sur la barre. Pas testé sur une vraie tablette.
+
+## Habillage Liquid Glass commun
+
+- Fenêtres et menus (ajout, options, centre de contrôle) : verre dépoli avec reflet en haut, bordure lumineuse et ombre profonde ; lignes de menu en capsules de verre avec icônes en tuiles.
+- Boutons : principal en dégradé de la couleur d'accent avec reflet, secondaire en verre ; sélecteurs (segments) en verre avec pastille active lumineuse ; champs de saisie en creux avec halo à la sélection.
+- Réglages : groupes en cartes de verre, entrée active du menu latéral en verre avec icône lumineuse.
+- Listes (.item), pastilles, barre du bas, mini-lecteur, notifications et tuiles d'accueil : même matière. Thème clair adapté.
+- Aucune fonction modifiée : uniquement du style. Testé en simulation (Chromium 1280×800, thèmes sombre et clair), pas sur une vraie tablette.
