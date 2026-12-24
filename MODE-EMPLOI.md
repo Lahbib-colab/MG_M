@@ -395,3 +395,7 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Le bouton « Écran arrière » est masqué (le maintien de l'écran allumé reste inchangé).
 - Le bouton « Applications » est mis en évidence quand l'écran Applications est ouvert ; un second appui revient à l'écran précédent.
 - Testé en simulation (chaîne, zapping, pause, musique pendant la TV, film, bascule Applications) ; pas sur la tablette.
+
+## Bouton Accueil en double supprimé
+
+- Le bouton « Accueil » de l'en-tête des écrans (Films, Chaînes TV, Jeux, Applications, Réglages) est masqué : le bouton Accueil de la barre du bas fait le même travail. Testé en simulation ; pas sur la tablette.
