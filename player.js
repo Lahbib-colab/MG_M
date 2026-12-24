@@ -722,7 +722,7 @@
     this._on("loadedmetadata", () => { this._applyLive(); if (this._pendingSeek && isFinite(v.duration) && !this.live) { try { v.currentTime = Math.min(this._pendingSeek, Math.max(0, v.duration - 3)); } catch { /* ignoré */ } } this._pendingSeek = 0; });
     this._on("waiting", () => { clearTimeout(this._w); this._w = setTimeout(() => { if (!v.paused && v.readyState < 3) this._set("buffering"); }, 700); });
     this._on("stalled", () => { clearTimeout(this._w); this._w = setTimeout(() => { if (!v.paused && v.readyState < 3) this._set("buffering"); }, 1200); });
-    this._on("playing", () => { clearTimeout(this._w); this.playedOnce = true; this._set("playing"); clearTimeout(this._ok); this._ok = setTimeout(() => { this.attempt = 0; }, 6000); });
+    this._on("playing", () => { clearTimeout(this._w); clearTimeout(this._rt); this.playedOnce = true; this._set("playing"); clearTimeout(this._ok); this._ok = setTimeout(() => { this.attempt = 0; }, 6000); });
     this._on("canplay", () => { if (!v.paused && this.state !== "playing") this._set("playing"); });
     this._on("pause", () => { if (!v.ended && this.state !== "error" && this.state !== "reconnecting") this._set("paused"); });
     this._on("ended", () => { if (this.live) this._again("Le direct s'est arrêté."); else this._set("ended"); });
@@ -759,9 +759,10 @@
     if (this.attempt >= max) { this._set("error", { fatal: true, title: this.playedOnce ? "Le flux s'est interrompu" : "Impossible de lire ce flux", detail: reason + ((this.live || this.hint) ? " Vérifiez l'adresse et la connexion." : ""), code }); return; }
     const delay = DELAYS[Math.min(this.attempt, DELAYS.length - 1)]; this.attempt++;
     this._set("reconnecting", { n: this.attempt, of: max, delay, reason });
-    this._t.push(setTimeout(() => this._reload(), delay));
+    clearTimeout(this._rt); this._rt = setTimeout(() => this._reload(), delay); this._t.push(this._rt);
   };
-  Player.prototype._reload = function () { const t = this.v.currentTime; this.startAt = !this.live && t > 2 ? t : (this.startAt || 0); this._attach(); if (this.probeLive === undefined || !this.levels) this._probe(this.url, this._id); };
+  Player.prototype._healthy = function () { const v = this.v; return !v.paused && !v.error && v.readyState >= 3 && !v.ended; };
+  Player.prototype._reload = function () { clearTimeout(this._rt); if (this._healthy()) { this._set("playing"); return; }  const t = this.v.currentTime; this.startAt = !this.live && t > 2 ? t : (this.startAt || 0); this._attach(); if (this.probeLive === undefined || !this.levels) this._probe(this.url, this._id); };
   Player.prototype._watch = function () {
     const v = this.v; if (this.state !== "playing" && this.state !== "buffering") { this.stall = 0; return; }
     if (v.paused) { this.stall = 0; return; }

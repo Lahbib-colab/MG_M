@@ -1026,6 +1026,8 @@ body.tvfs{overflow:hidden}
 #ovV .cc.qb{right:28px}#ovV #ccBtn{right:86px}#ovV.tv .cc.fsb,#ovV.tv .cc.zl{right:28px}#ovV.tv .cc.qb{right:86px}#ovV.tv #ccBtn{right:144px}#ovV.tv .vhud,#ovV.tv.inl .vhud{padding-right:226px}
 #ovV .cc:active{transform:scale(.92);background:rgba(255,255,255,.3)}
 #ovV.tv #epg{top:max(2vh,12px)}
+#ovV #vid{transition:opacity .7s ease,filter .35s ease}#ovV.rcn #vid{filter:brightness(.4) blur(3px)}
+#ovV #vMsg.msg[data-k=rc]{bottom:auto;top:calc(50% + 62px);background:rgba(8,14,30,.5);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border-radius:999px;padding:8px 18px;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 #ovV.tv .chbar{top:calc(50% - 44px)}
 #ovV .msg:not(.big){bottom:142px}@media (max-width:700px){#ovV .msg:not(.big){bottom:200px;max-width:90%}}
 #ovV.idle .cc.fsb,#ovV.idle .cc.zl,#ovV.idle .cc.qb{opacity:0;pointer-events:none}
@@ -1708,7 +1710,7 @@ function vpPaint(){const d=vid.duration,ok=isFinite(d)&&d>0,sk=$("#vpSeek");if(!
 function vHudSet(){const o=vCtx.o||{},it=vCtx.it,t=o.title||(it?titleOf(it):""),sub=o.sub||"";
   $("#vTitle").textContent=t;$("#vSub").textContent=sub;$("#vLive").style.display=P.live?"flex":"none";vpMode();$("#vHud").style.display=t||P.live||$("#ovV").classList.contains("vp")?"":"none"}
 function vState(s,x){const sp=$("#vSpin"),m=$("#vMsg"),ov=$("#ovV");
-  sp.classList.toggle("on",s==="loading"||s==="buffering"||s==="reconnecting");
+  sp.classList.toggle("on",s==="loading"||s==="buffering"||s==="reconnecting");ov.classList.toggle("rcn",s==="loading"||s==="reconnecting");
   if(s==="playing"||s==="paused"||s==="ended"||s==="loading"){if(s!=="loading"||m.dataset.k!=="err"){m.style.display="none";m.dataset.k=""}}
   if(s==="paused"||s==="ended")ov.classList.remove("idle");
   if(s==="reconnecting"){m.className="msg";m.dataset.k="rc";m.textContent="Connexion perdue : nouvelle tentative ("+x.n+"/"+x.of+")…";m.style.display="block"}
@@ -3131,7 +3133,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=113;
+const APP_VER="4.0",APP_BUILD=114;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

@@ -240,3 +240,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 ## Lecteur de films : boutons alignés dans le bandeau
 
 - Le bandeau a maintenant une hauteur fixe (avec ou sans sous-titre sous le titre) et les boutons sous-titres / réglages sont centrés sur la ligne du titre, à l'intérieur du bandeau. Fond du bandeau plus sombre pour rester lisible sur les scènes claires.
+
+## Chaînes TV : fin du double chargement
+
+- Cause : après une coupure brève, le lecteur programmait un rechargement du flux ; si l'image reprenait d'elle-même entre-temps, il rechargeait quand même, d'où un second chargement.
+- Correctif (player.js) : le rechargement programmé est annulé si la lecture reprend, et il est ignoré si le flux est déjà en train de jouer. Un flux réellement coupé est toujours rechargé.
+- Affichage : un seul indicateur, le logo MG animé avec le message « Connexion perdue… » en pilule de verre juste dessous ; l'image derrière est assombrie et floutée pendant le chargement.
+- Testé en simulation (flux de test local : coupure simulée sur flux sain = aucun rechargement ; flux en pause = rechargement) ; jamais sur de vrais flux TV.
