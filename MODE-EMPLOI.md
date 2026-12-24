@@ -165,3 +165,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Un appui lance la radio dans le mini-lecteur (mode « Radio en direct », sans barre de progression). Internet est nécessaire. Si l'annuaire est injoignable, seules les radios Radio France intégrées restent listées.
 - Les radios ne sont pas ajoutées à la bibliothèque et ne se mettent pas en file avec les titres.
 - Testé en simulation (annuaire factice) ; flux réels et annuaire jamais joints depuis l'environnement de test.
+
+## Radios : affichage comme la musique, suppression des exemples
+- Musique › **Radios** ouvre une vue en grille ou en liste (même présentation que la musique) : chaque radio a sa pochette (le logo fourni par l'annuaire, sinon une pastille de couleur avec ses initiales). Le bouton « Ma musique » ramène à la bibliothèque.
+- Pendant une radio, les boutons **Suivant / Précédent** du lecteur (mini-lecteur, plein écran, télécommande) passent à la radio suivante / précédente de la liste affichée.
+- Le bouton « Charger des exemples » (écrans vides et Réglages) est supprimé, et les contenus « Démo – … » déjà créés (photos, musique, livres, film de test, chaînes de démonstration) sont supprimés automatiquement une seule fois.
