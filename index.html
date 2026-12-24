@@ -1267,6 +1267,20 @@ html[data-theme=light] .card.cur .cn{color:var(--acc)}
 #vLogo{display:none;flex:none;width:60px;height:60px;border-radius:18px;align-items:center;justify-content:center;padding:7px;background:linear-gradient(160deg,#fff,rgba(255,255,255,.86));border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1.5px 0 #fff}
 #vLogo.on{display:flex}#vLogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #ovV:not(.tv) #vLogo{display:none!important}
+
+/* EPG dans le bandeau premium */
+#ovV.tv #epg{display:none!important}
+#vEpg{display:none;position:relative;margin-top:7px;flex-direction:column;gap:5px;min-width:0;padding-right:96px}
+#vEpg.on{display:flex}
+#vEpg em{font-style:normal;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#9dc2ff;flex:none}
+#ovV #vEpg b{color:#fff;font-size:15px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#vEpg .eN,#vEpg .eX{display:flex;align-items:baseline;gap:10px;min-width:0}
+#vEpg .eN time{margin-left:auto;flex:none;font-size:12.5px;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+#ovV #vEpg .eX b{font-weight:500;font-size:13.5px;color:rgba(255,255,255,.85)}#vEpg .eX em{color:rgba(255,255,255,.55)}
+#vEpg .eBar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}#vEpg .eBar u{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#5aa6ff,#8a7bff);box-shadow:0 0 10px rgba(90,166,255,.7)}
+#vEpg .eAll{pointer-events:auto;position:absolute;right:0;bottom:0;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#ovV.tv .vhud .vtt{flex:1 1 0}
+@media (max-width:700px){#vEpg{padding-right:0}#vEpg .eAll{position:static;align-self:flex-start}}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1361,7 +1375,7 @@ html[data-theme=light] .card.cur .cn{color:var(--acc)}
 <section class="view" id="v-apps"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2>Applications</h2><button class="btn ghost" id="appsEdit">Modifier</button><button class="btn" id="appsAdd"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bt"> Ajouter</span></button></div><div class="vb" id="appsBody"></div></section>
 <section class="view" id="v-set"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="setTitle">Réglages</h2></div><div class="vb" id="setBody"></div></section>
 
-<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vlogo" id="vLogo"></span><span class="vtt"><b id="vTitle"></b><small id="vSub"></small></span><span class="vlive" id="vLive">DIRECT</span><div class="vprog" id="vProg"><button type="button" id="vpBack" aria-label="Reculer de 10 secondes"></button><button type="button" id="vpPlay" class="pp" aria-label="Lecture / pause"></button><button type="button" id="vpFwd" aria-label="Avancer de 10 secondes"></button><time id="vpCur">0:00</time><input type="range" id="vpSeek" min="0" max="1000" step="1" value="0" aria-label="Position de lecture"><time id="vpDur">0:00</time></div><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button></div><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><div class="chbar tvonly" id="chBar"><button class="nav p" id="chPrev" aria-label="Chaîne précédente"></button><i class="chl" aria-hidden="true">CH</i><button class="nav n" id="chNext" aria-label="Chaîne suivante"></button></div><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
+<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vlogo" id="vLogo"></span><span class="vtt"><b id="vTitle"></b><small id="vSub"></small><div id="vEpg"></div></span><span class="vlive" id="vLive">DIRECT</span><div class="vprog" id="vProg"><button type="button" id="vpBack" aria-label="Reculer de 10 secondes"></button><button type="button" id="vpPlay" class="pp" aria-label="Lecture / pause"></button><button type="button" id="vpFwd" aria-label="Avancer de 10 secondes"></button><time id="vpCur">0:00</time><input type="range" id="vpSeek" min="0" max="1000" step="1" value="0" aria-label="Position de lecture"><time id="vpDur">0:00</time></div><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button></div><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><div class="chbar tvonly" id="chBar"><button class="nav p" id="chPrev" aria-label="Chaîne précédente"></button><i class="chl" aria-hidden="true">CH</i><button class="nav n" id="chNext" aria-label="Chaîne suivante"></button></div><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
 <div class="overlay" id="ovS"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="scF" title="SoundCloud" allow="autoplay; encrypted-media" style="width:min(94vw,1000px);height:min(82vh,460px);border:0;border-radius:18px;background:#111"></iframe></div>
 <div class="overlay" id="ovP"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nav p" id="pPrev" aria-label="Précédente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img id="pImg" alt=""><button class="nav n" id="pNext" aria-label="Suivante"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn" id="pPlay" style="position:absolute;bottom:4vh;z-index:3"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z" fill="currentColor"/></svg> Diaporama</button></div>
 
@@ -2017,7 +2031,14 @@ function epgOf(c){if(!c)return null;const pl=plAll().find(x=>x.id===c.pl);if(pl&
   const d=EPG.pl.get(c.pl);if(!d)return null;const id=d.m&&d.m[c.id];return id&&d.p[id]&&d.p[id].length?d.p[id]:null}
 function epgNowNext(c){const L=epgOf(c);if(!L)return null;const t=Date.now();let i=L.findIndex(x=>x[0]<=t&&t<x[1]);const nowP=i>=0?L[i]:null,nxt=i>=0?L[i+1]:L.find(x=>x[0]>t);return nowP||nxt?{now:nowP,next:nxt,list:L}:null}
 const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-function epgPaint(){const b=$("#epg");if(!b)return;const c=TV.cur&&tvAll().find(x=>x.id===TV.cur);
+function epgPaint(){epgPaint0();epgBanner()}
+function epgBanner(){const v=$("#vEpg");if(!v)return;const ov=$("#ovV"),c=TV.cur&&tvAll().find(x=>x.id===TV.cur);
+  const nn=c&&ov.classList.contains("on")&&ov.classList.contains("tv")?epgNowNext(c):null;
+  if(!nn){v.innerHTML="";v.classList.remove("on");ov.classList.remove("hasEpg");return}
+  const n=nn.now,x=nn.next,t=Date.now();
+  v.innerHTML=(n?`<span class="eN"><em>En ce moment</em><b>${esc(n[2]||"Programme")}</b><time>${hm(n[0])} – ${hm(n[1])} · ${Math.max(1,Math.round((n[1]-t)/60000))} min</time></span><i class="eBar"><u style="width:${Math.max(2,Math.min(100,(t-n[0])/(n[1]-n[0])*100)).toFixed(1)}%"></u></i>`:"")+(x?`<span class="eX"><em>Ensuite · ${hm(x[0])}</em><b>${esc(x[2]||"Programme")}</b></span>`:"")+`<button type="button" class="eAll" data-eall>Programme</button>`;
+  v.classList.add("on");ov.classList.add("hasEpg")}
+function epgPaint0(){const b=$("#epg");if(!b)return;const c=TV.cur&&tvAll().find(x=>x.id===TV.cur);
   if(!c||!$("#ovV").classList.contains("on")||!$("#ovV").classList.contains("tv")){b.classList.remove("on");return}
   const nn=epgNowNext(c);if(!nn){b.classList.remove("on");return}
   const n=nn.now,x=nn.next,t=Date.now();
@@ -3274,7 +3295,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=125;
+const APP_VER="4.0",APP_BUILD=126;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

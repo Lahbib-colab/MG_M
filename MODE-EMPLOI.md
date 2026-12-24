@@ -317,3 +317,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 - Le logo de la chaîne (celui de la playlist) s'affiche dans une tuile de verre blanche à gauche du nom, dans le bandeau du lecteur TV. S'il n'y a pas de logo ou s'il ne charge pas, la tuile est masquée. Rien pour les films.
 - Testé en simulation avec un logo local ; pas vérifié avec de vrais logos de playlists sur la tablette.
+
+## Guide des programmes (EPG) dans le bandeau TV
+
+- Quand le guide est disponible pour la chaîne, le bandeau affiche sous le nom : « En ce moment » (titre, horaires, minutes restantes, barre de progression) puis « Ensuite » (heure, titre), et un bouton « Programme » qui ouvre le guide complet.
+- Le panneau EPG qui était en haut de l'image est masqué pour la TV (le contenu est repris dans le bandeau). Sans guide pour la chaîne, rien ne s'affiche de plus.
+- Testé en simulation avec de fausses données de programme ; pas vérifié avec un vrai guide XMLTV / Xtream sur la tablette.
