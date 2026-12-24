@@ -159,3 +159,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 ## Chargement des vidéos et chaînes
 - Le cercle de chargement (démarrage, mise en mémoire, reconnexion) est remplacé par le logo MG qui pulse doucement, entouré d'un anneau bleu-vert qui tourne. Il ralentit en mode économie d'énergie ou « réduire les animations ».
+
+## Radios web françaises (Musique)
+- Musique › bouton **Radios** (ou Ajouter › Radios web françaises) : liste des radios de Radio France (France Inter, franceinfo, France Culture, France Musique, FIP et ses webradios, Mouv') puis, en dessous, les radios françaises les plus écoutées de l'annuaire libre radio-browser.info. La recherche interroge l'annuaire (NRJ, RTL, Skyrock…).
+- Un appui lance la radio dans le mini-lecteur (mode « Radio en direct », sans barre de progression). Internet est nécessaire. Si l'annuaire est injoignable, seules les radios Radio France intégrées restent listées.
+- Les radios ne sont pas ajoutées à la bibliothèque et ne se mettent pas en file avec les titres.
+- Testé en simulation (annuaire factice) ; flux réels et annuaire jamais joints depuis l'environnement de test.
