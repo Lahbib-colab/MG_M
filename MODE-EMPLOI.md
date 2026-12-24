@@ -387,3 +387,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 - Quand on change de chaîne (flèches du lecteur, touches, choix), la liste des chaînes défile en douceur pour garder la chaîne en cours visible, centrée dès qu'elle approche du bord. Si la chaîne est très loin dans la liste, la liste se complète automatiquement pour l'atteindre.
 - Testé en simulation avec 60 chaînes (12 changements vers le haut, 3 vers le bas, saut à la dernière) ; pas sur la tablette.
+
+## Barre du bas adaptée à la lecture
+
+- La barre suit la source en cours : chaîne TV (logo, nom, programme en cours avec barre de progression, pastille « En direct »), film (titre, position) ou musique/radio. Les boutons ⏮ ▶/⏸ ⏭ agissent sur cette source : chaîne précédente/suivante pour la TV, −10 s/+10 s pour un film, piste précédente/suivante pour la musique.
+- Une seule lecture à la fois : lancer de la musique arrête la chaîne ou le film en cours, et lancer une chaîne ou un film met la musique en pause.
+- Le bouton « Écran arrière » est masqué (le maintien de l'écran allumé reste inchangé).
+- Le bouton « Applications » est mis en évidence quand l'écran Applications est ouvert ; un second appui revient à l'écran précédent.
+- Testé en simulation (chaîne, zapping, pause, musique pendant la TV, film, bascule Applications) ; pas sur la tablette.

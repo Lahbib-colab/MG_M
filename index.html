@@ -1318,6 +1318,24 @@ html[data-theme=light] .epbar{background:rgba(20,50,110,.14)}
 html[data-theme=light] .ordbar{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.7));border-color:#fff}html[data-theme=light] .ordbar span{color:var(--txt2)}
 
 .tvside .qv{font-style:normal;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;color:#fff;background:linear-gradient(180deg,#5aa6ff,#1f78f0);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+
+/* barre du bas : adaptée à la source (TV / film / musique), bouton Applications actif */
+.dock #mode{display:none!important}
+.mini .mv{display:none}
+.mini.tvm .mv,.mini.flm .mv{display:block}.mini.tvm .mcov.mv,.mini.flm .mcov.mv{display:grid}
+.mini.tvm #mCov,.mini.tvm #mInfo,.mini.flm #mCov,.mini.flm #mInfo{display:none!important}
+.mini.tvm #mSeek,.mini.tvm #mCur,.mini.tvm #mDur,.mini.tvm #mSpd,.mini.flm #mSpd{display:none!important}
+.mini .mcov.mv.lg{background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.28)}.mini .mcov.mv.lg img{object-fit:contain;padding:5px}
+.mini .mv small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.8em}
+.mini .mv .dlv{width:7px;height:7px;border-radius:50%;background:#ff453a;box-shadow:0 0 0 3px rgba(255,69,58,.22);flex:none;animation:dlvp 1.8s ease-in-out infinite}
+@keyframes dlvp{50%{box-shadow:0 0 0 5px rgba(255,69,58,0)}}
+.mini .mv .dbar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:5px}.mini .mv .dbar u{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .6s}
+html[data-theme=light] .mini .mv .dbar{background:rgba(0,0,0,.12)}
+.dock .mini .info.mv{flex:0 1 230px}
+@media (max-width:1100px){.dock .mini .info.mv{display:none!important}}
+.dock .ib{transition:transform .16s,background .2s,color .2s,box-shadow .2s}.dock .ib:not(:disabled):active{transform:scale(.9)}
+.dock .ib.act{color:var(--acc);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),var(--chip);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.3),0 0 18px color-mix(in srgb,var(--acc) 38%,transparent)}
+html[data-theme=light] .dock .ib.act{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1392,7 +1410,7 @@ html[data-theme=light] .ordbar{background:linear-gradient(160deg,rgba(255,255,25
     <input class="rng" id="bri" type="range" min="20" max="100" value="100" aria-label="Luminosité">
     <div class="sep s2"></div>
     <div class="tp" id="tp"><button class="ib" id="tPrev" aria-label="Précédent"><svg class="ico" viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z" fill="currentColor"/></svg></button><button class="ib big" id="tPlay" aria-label="Lecture"></button><button class="ib" id="tNext" aria-label="Suivant"><svg class="ico" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button></div>
-    <div class="mini" id="mini"><div class="mcov" id="mCov"></div><div class="info" id="mInfo"></div><span class="time" id="mCur">0:00</span><input class="rng" id="mSeek" type="range" min="0" max="1000" value="0" aria-label="Position"><span class="time" id="mDur">0:00</span><select id="mSpd" aria-label="Vitesse de lecture" style="display:none"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div>
+    <div class="mini" id="mini"><div class="mcov" id="mCov"></div><div class="mcov mv" id="mvCov"></div><div class="info" id="mInfo"></div><div class="info mv" id="mvInfo"></div><span class="time" id="mCur">0:00</span><input class="rng" id="mSeek" type="range" min="0" max="1000" value="0" aria-label="Position"><span class="time" id="mDur">0:00</span><select id="mSpd" aria-label="Vitesse de lecture" style="display:none"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></div>
     <div class="sp"></div>
     <button class="mode" id="mode"><svg class="ico" viewBox="0 0 24 24"><rect x="2.500" y="4" width="19" height="13" rx="1.500"/><path d="M8 21h8M12 17v4"/></svg><span>Écran arrière</span><div class="sw on" id="sw"></div></button>
     <button class="ib" id="btnApps" aria-label="Applications"><svg class="ico" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/></svg></button>
@@ -1568,7 +1586,7 @@ applyVol();
 /* ---------- Navigation ---------- */
 const views={films:"lib",musique:"lib",livres:"lib",photos:"lib",tv:"lib",jeux:"games",set:"set"};
 let cat=null,cur=null;
-function show(id){if(id!=="v-lib"&&typeof tvLeave==="function")tvLeave();$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));document.documentElement.classList.toggle("inview",!!id)}
+function show(id){{const b=$("#btnApps");if(b){b.classList.toggle("act",id==="v-apps");b.setAttribute("aria-pressed",id==="v-apps"?"true":"false")}}if(id!=="v-lib"&&typeof tvLeave==="function")tvLeave();$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));document.documentElement.classList.toggle("inview",!!id)}
 /* Mode enfant : seuls Films & Séries, Jeux et Livres sont accessibles. Le reste (musique, photos, TV, applications, réglages) est réservé aux adultes. `force` : appel par la remote (iPhone d’un adulte). */
 const KIDS_OK=["films","livres","jeux"];
 function open(c,push=true,force=false){if(!open.keep&&typeof RADIO!=="undefined")RADIO.view=false;if(isKids()&&!force&&!KIDS_OK.includes(c)){toast("Réservé aux adultes");return}if(c==="apps"&&isKids()&&!force)return;cat=c;if(c==="apps"){show("v-apps");renderApps()}else if(c==="jeux"){show("v-games");renderGames()}else if(c==="set"){SET_VIEW="nav";show("v-set");renderSettings()}else{show("v-lib");renderLib()}
@@ -1797,7 +1815,7 @@ const plIcon=()=>dockSync();plIcon();
 aud.onplay=aud.onpause=()=>{plIcon();renderShelf()};
 aud.ontimeupdate=()=>{$("#mCur").textContent=fmt(aud.currentTime);$("#mDur").textContent=fmt(aud.duration);const s=$("#mSeek");if(!s.dragging){s.value=aud.duration?aud.currentTime/aud.duration*1000:0;pct(s)}
   if(cur?.cat==="livres"&&(Math.floor(aud.currentTime)%5===0))LS.set(pk("pos.")+cur.id,aud.currentTime);shelfProg()};
-$("#mSeek").oninput=e=>{pct(e.target);if(aud.duration)aud.currentTime=e.target.value/1000*aud.duration};
+$("#mSeek").oninput=e=>{pct(e.target);if(dockSrc()==="film"){if(vid.duration)vid.currentTime=e.target.value/1000*vid.duration;return}if(aud.duration)aud.currentTime=e.target.value/1000*aud.duration};
 const step=d=>{if(!cur)return;if(cur.radio)return radioStep(d);const l=items.filter(i=>i.cat===cur.cat),k=l.findIndex(i=>i.id===cur.id);let n=l[(k+d+l.length)%l.length];if(shuf&&l.length>1){do{n=l[Math.random()*l.length|0]}while(n.id===cur.id)}if(n)playAudio(n)};
 aud.onended=()=>{if(cur?.radio)return;if(cur?.cat==="livres")LS.set(pk("pos.")+cur.id,0);if(cfg("autonext"))step(1)};
 $("#mSpd").onchange=e=>aud.playbackRate=+e.target.value;
@@ -3131,11 +3149,35 @@ $("#tmuB").onclick=async()=>{const v=await askPin("Code adulte");if(v===null)ret
 
 /* ---------- Barre du bas : commandes centralisées ---------- */
 function goHome(){closeModal();gameOpen=false;if(navDepth>0){goingHome=true;history.go(-navDepth);setTimeout(()=>{if(goingHome){goingHome=false;npHide();bkHide();home()}},450)}else{npHide();bkHide();home()}}
-function dockSync(){const has=!!(cur&&aud.src),pl=has&&!aud.paused;$("#tPlay").innerHTML=pl?ICON.pause:ICON.play;$("#tPrev").disabled=$("#tNext").disabled=!has;$("#mini").classList.toggle("on",has);$("#dock").classList.toggle("np",has);$("#mSpd").style.display=has&&cur.cat==="livres"?"":"none"}
+/* source active de la barre : chaîne TV, film ou musique/radio (une seule à la fois) */
+function dockSrc(){try{const ov=$("#ovV");if(ov.classList.contains("on")&&vid.getAttribute("src")&&!vid.ended)return ov.classList.contains("tv")?"tv":"film"}catch(e){}return cur&&aud.src?"aud":""}
+var dvKey="";
+function dockVid(sr){const o=vCtx.o||{},it=vCtx.it;let key,cov,info;
+  if(sr==="tv"){const c=TV.cur&&tvAll().find(x=>x.id===TV.cur),nn=c&&epgNowNext(c),n=nn&&nn.now,t=Date.now();
+    const pg=n?Math.max(2,Math.min(100,(t-n[0])/(n[1]-n[0])*100)).toFixed(0):"";
+    key="tv|"+TV.cur+"|"+(n?n[2]+"|"+pg:"")+"|"+(vid.paused?1:0);
+    cov=o.logo?`<img src="${esc(o.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:ICON.tv;
+    info=`<b class="mq">${esc(o.title||"Chaîne TV")}</b><small class="mq"><i class="dlv"></i>${n?esc(n[2]||"Programme"):"En direct"+(o.sub?" · "+esc(o.sub):"")}</small>`+(n?`<i class="dbar"><u style="width:${pg}%"></u></i>`:"")}
+  else{const t=o.title||(it?titleOf(it):"Film");key="film|"+t;cov=ICON.video;info=`<b class="mq">${esc(t)}</b><small class="mq">Film</small>`}
+  if(key===dvKey)return;dvKey=key;$("#mvCov").innerHTML=cov;$("#mvInfo").innerHTML=info;$("#mvCov").classList.toggle("lg",sr==="tv"&&!!o.logo)}
+function dockSync(){const sr=dockSrc(),vv=sr==="tv"||sr==="film",has=!!(cur&&aud.src),pl=vv?!vid.paused:(has&&!aud.paused),m=$("#mini");
+  $("#tPlay").innerHTML=pl?ICON.pause:ICON.play;$("#tPrev").disabled=$("#tNext").disabled=!(vv||has);
+  m.classList.toggle("on",vv||has);m.classList.toggle("tvm",sr==="tv");m.classList.toggle("flm",sr==="film");$("#dock").classList.toggle("np",vv||has);$("#dock").dataset.src=sr;
+  $("#mSpd").style.display=(!vv&&has&&cur.cat==="livres")?"":"none";
+  const pv=sr==="tv"?"Chaîne précédente":sr==="film"?"Reculer de 10 secondes":"Précédent",nx=sr==="tv"?"Chaîne suivante":sr==="film"?"Avancer de 10 secondes":"Suivant";
+  $("#tPrev").setAttribute("aria-label",pv);$("#tPrev").title=pv;$("#tNext").setAttribute("aria-label",nx);$("#tNext").title=nx;
+  if(vv)dockVid(sr);else dvKey=""}
 $("#btnHome").onclick=goHome;
-$("#tPlay").onclick=()=>{if(cur&&aud.src){aud.paused?aud.play():aud.pause()}else if(last){$("#resume").click()}else toast("Rien à lire pour l’instant")};
-$("#tPrev").onclick=()=>aud.currentTime>4&&!(cur&&cur.radio)?aud.currentTime=0:step(-1);$("#tNext").onclick=()=>step(1);
-$("#btnApps").onclick=()=>openApps();$("#btnHub").onclick=()=>openHub();
+$("#tPlay").onclick=()=>{const sr=dockSrc();if(sr==="tv"||sr==="film"){vid.paused?vid.play().catch(()=>{}):vid.pause();return}if(cur&&aud.src){aud.paused?aud.play():aud.pause()}else if(last){$("#resume").click()}else toast("Rien à lire pour l’instant")};
+$("#tPrev").onclick=()=>dockSrc()==="tv"?tvZap(-1):dockSrc()==="film"?(vid.currentTime=Math.max(0,vid.currentTime-10)):aud.currentTime>4&&!(cur&&cur.radio)?aud.currentTime=0:step(-1);$("#tNext").onclick=()=>dockSrc()==="tv"?tvZap(1):dockSrc()==="film"?(vid.currentTime=Math.min(vid.duration||1e9,vid.currentTime+10)):step(1);
+$("#btnApps").onclick=()=>{if($("#v-apps").classList.contains("on")){if(navDepth>0)history.back();else goHome();return}openApps()};
+/* une seule lecture à la fois + barre synchronisée */
+aud.addEventListener("play",()=>{const sr=dockSrc();if((sr==="tv"||sr==="film")&&!vid.paused){if(sr==="tv"&&$("#tvSplit").classList.contains("on"))tvStop();else vid.pause()}dockSync()});
+vid.addEventListener("play",()=>{if(!aud.paused)aud.pause();dockSync()});
+["pause","ended","emptied","loadstart","durationchange"].forEach(e=>vid.addEventListener(e,dockSync));
+aud.addEventListener("pause",dockSync);
+setInterval(dockSync,900);
+vid.addEventListener("timeupdate",()=>{if(dockSrc()!=="film")return;$("#mCur").textContent=fmt(vid.currentTime);$("#mDur").textContent=fmt(vid.duration);const k=$("#mSeek");if(!k.dragging){k.value=vid.duration?vid.currentTime/vid.duration*1000:0;pct(k)}});$("#btnHub").onclick=()=>openHub();
 /* témoins réels : batterie de la tablette et état de la synchronisation (aucune donnée du véhicule) */
 if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{const l=Math.round(b.level*100);$("#battLv").setAttribute("width",String(Math.max(0,13*b.level)));$("#battP").textContent=l+"%";$("#batt").classList.toggle("low",l<=15&&!b.charging);LOWBAT=l<=20&&!b.charging;applyEco();$("#batt").title=b.charging?"Batterie de la tablette (en charge)":"Batterie de la tablette";$("#batt").hidden=false;$("#battSep").hidden=false};b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u);u()}).catch(()=>{});
 function syDot(){const M=window.MGSync,d=$("#syDot");if(!M||!M.cfg||!M.cfg.url){d.hidden=true;return}d.hidden=false;const st=M.state;let c="rd",t="Synchronisation : déconnectée";if(st.status==="online"){const ok=M.peerOnline();c=ok?"gn":"or";t=ok?"Synchronisation : connectée":"Synchronisation : l’autre tablette est absente"}else if(st.status==="connecting"){c="or";t="Synchronisation : connexion…"}d.className="sydot "+c;d.title=t}
@@ -3405,7 +3447,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=136;
+const APP_VER="4.0",APP_BUILD=137;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
