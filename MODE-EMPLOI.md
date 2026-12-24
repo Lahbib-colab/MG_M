@@ -266,3 +266,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Plus de pastilles de catégories : seul reste un sélecteur compact Toutes / Favoris / Récentes (masqué s'il n'y a ni favori ni chaîne récente). La liste gagne toute la hauteur. La recherche et les playlists permettent toujours de retrouver une chaîne.
 - Un seul bouton de repli : le bouton rond « < » à côté de la recherche (plus grand, en verre, avec reflet). Le doublon ☰ sur l'image n'apparaît plus tant que la liste est ouverte ; il revient quand la liste est repliée (et en plein écran / petit écran) pour la rouvrir.
 - Testé en simulation seulement (Chromium 1280×800).
+
+## Enchaîner les films avec fondu et passer le générique
+
+- Réglages → Lecture : « Enchaîner les films » (désactivé par défaut) et « Passer le générique de fin » (Non / 30 s / 1 min / 2 min / 3 min).
+- Quand il reste 10 s avant le moment de bascule, une carte « Film suivant » en verre apparaît (titre, compte à rebours, « Lancer maintenant », « Annuler »).
+- Le film suivant est celui qui suit dans la bibliothèque Films (ordre alphabétique). Au dernier film, rien ne se lance.
+- Transition : fondu de l'image et du son (≈1 s) puis le film suivant démarre avec un fondu entrant.
+- « Annuler » désactive l'enchaînement pour le film en cours. Non actif pour les chaînes TV.
+- Testé en simulation seulement (Chromium, 2 vidéos générées), pas sur la tablette.

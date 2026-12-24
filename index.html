@@ -1182,6 +1182,14 @@ html:not([data-theme=light]) .hubt.on .hi{color:#fff}
 #tvCol:active,#tvTog:active,#tvTog2:active{transform:scale(.9)}
 #tvCol .ico{width:24px;height:24px;stroke-width:2.2}
 @media (min-width:900px){#tvSplit:not(.col):not(.fs) #tvTog{display:none!important}}
+
+#ovV.fxout #vid{opacity:0!important;transition:opacity .9s ease}
+.nfcard{display:none;position:absolute;right:14px;bottom:172px;width:min(340px,calc(100% - 28px));z-index:6;padding:14px 16px;border-radius:24px;flex-direction:column;gap:6px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(8,14,30,.6);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 16px 44px rgba(0,0,0,.5);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8)}
+.nfcard.on{display:flex;animation:gpop .3s ease}
+.nfcard small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9db8ff;font-weight:700}.nfcard b{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfcard span{font-size:13px;color:rgba(255,255,255,.75)}
+.nfcard .nfb{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin:4px 0}.nfcard .nfb u{display:block;height:100%;background:linear-gradient(90deg,#5aa2ff,#8a6bff);transition:width .6s linear}
+.nfcard .nfa{display:flex;gap:8px}.nfcard .nfa .btn{flex:1;justify-content:center;padding:.55em .8em;font-size:14px}
+#ovV.idle .nfcard{opacity:1}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1336,7 +1344,7 @@ const ICON={
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
 const fmt=s=>{if(!isFinite(s))return"0:00";s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(r).padStart(2,"0")};
 let navDepth=(history.state&&history.state.d)||0,goingHome=false;const pushNav=st=>{navDepth++;history.pushState({...st,d:navDepth},"")};
-const CFG0={sound:true,ui:true,fx:60,haptic:true,resume:true,autonext:true,motion:false,pin:"",subAuto:true,subSize:100,tr:60,bg:"habitacle",immersive:true,eco:"auto",anim:false,voice:true,voiceName:"",proxyTpl:""};
+const CFG0={sound:true,ui:true,fx:60,haptic:true,resume:true,autonext:true,autofilm:false,credits:0,motion:false,pin:"",subAuto:true,subSize:100,tr:60,bg:"habitacle",immersive:true,eco:"auto",anim:false,voice:true,voiceName:"",proxyTpl:""};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 let CFG={...CFG0,...LS.get("mg.cfg",{})};if(CFG.bgV!==2){if(!CFG.bg||CFG.bg==="nuit")CFG.bg="habitacle";CFG.bgV=2;LS.set("mg.cfg",CFG)}const cfg=k=>CFG[k];const setCfg=o=>{Object.assign(CFG,o);LS.set("mg.cfg",CFG)};
@@ -1735,6 +1743,30 @@ function vpPaint(){const d=vid.duration,ok=isFinite(d)&&d>0,sk=$("#vpSeek");if(!
  $("#vpBack").onclick=()=>{vid.currentTime=Math.max(0,vid.currentTime-10)};$("#vpFwd").onclick=()=>{if(isFinite(vid.duration))vid.currentTime=Math.min(vid.duration,vid.currentTime+10)};
  let wasIdle=false;vid.addEventListener("pointerdown",()=>{wasIdle=$("#ovV").classList.contains("idle")},true);
  vid.addEventListener("click",()=>{const ov=$("#ovV");if(!(ov.classList.contains("vp")||ov.classList.contains("tv"))||wasIdle)return;vid.paused?vid.play().catch(()=>{}):vid.pause()})}
+
+/* --- film suivant avec fondu, et passage du générique de fin --- */
+const NF={id:null,cancel:false,busy:false,nxt:undefined};
+const nfSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function nfNext(it){if(!it||it.cat!=="films")return null;const l=(await dbAll("films")).filter(vis).sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true})),i=l.findIndex(x=>x.id===it.id);return i>=0?(l[i+1]||null):null}
+function nfCard(){let c=$("#nfCard");if(c)return c;c=document.createElement("div");c.id="nfCard";c.className="nfcard";c.innerHTML='<small>Film suivant</small><b id="nfT"></b><span id="nfS"></span><i class="nfb"><u id="nfU"></u></i><div class="nfa"><button class="btn" id="nfGo" type="button">Lancer maintenant</button><button class="btn ghost" id="nfNo" type="button">Annuler</button></div>';$("#ovV").appendChild(c);
+  $("#nfGo").onclick=()=>nfGo();$("#nfNo").onclick=()=>{NF.cancel=true;nfHide()};return c}
+function nfHide(){const c=$("#nfCard");if(c)c.classList.remove("on")}
+function nfShow(n,sec,tot){const c=nfCard();$("#nfT").textContent=titleOf(n);$("#nfS").textContent=sec>0?"Lecture dans "+sec+" s":"Lecture…";$("#nfU").style.width=Math.max(0,Math.min(100,100-(sec/Math.max(1,tot))*100))+"%";c.classList.add("on")}
+function nfRamp(from,to,ms){return new Promise(res=>{const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);vid.volume=Math.max(0,Math.min(1,from+(to-from)*k));k<1?requestAnimationFrame(f):res()})(t0)})}
+async function nfGo(){if(NF.busy||!NF.nxt)return;NF.busy=true;const n=NF.nxt,ov=$("#ovV");nfHide();ov.classList.add("fxout");
+  const v0=vid.volume;await nfRamp(v0,0,900);
+  const tgt=muted?0:vol/100;openItem(n);vid.volume=0;await nfSleep(60);ov.classList.remove("fxout");nfRamp(0,tgt,1200).then(()=>applyVol());
+  setTimeout(()=>{NF.busy=false},1500)}
+function nfTick(){const ov=$("#ovV");if(!cfg("autofilm")||!ov.classList.contains("on")||ov.classList.contains("tv")||!vCtx.it||vCtx.it.cat!=="films"){nfHide();return}
+  const d=vid.duration;if(!isFinite(d)||d<60||NF.busy)return;
+  if(NF.id!==vCtx.it.id){NF.id=vCtx.it.id;NF.cancel=false;NF.nxt=undefined;nfNext(vCtx.it).then(n=>{NF.nxt=n})}
+  if(NF.nxt===undefined||NF.cancel)return;if(!NF.nxt){nfHide();return}
+  const T=Math.max(1.2,+cfg("credits")||0),rem=d-vid.currentTime;
+  if(rem<=T){nfGo();return}
+  if(rem<=T+10)nfShow(NF.nxt,Math.ceil(rem-T),10);else nfHide()}
+vid.addEventListener("timeupdate",nfTick);
+vid.addEventListener("ended",()=>{if(cfg("autofilm")&&NF.nxt&&!NF.cancel&&!NF.busy&&vCtx.it&&vCtx.it.cat==="films")nfGo()});
+vid.addEventListener("emptied",()=>{NF.id=null;nfHide()});
 /* --- affichage par-dessus la vidéo --- */
 function vHudSet(){const o=vCtx.o||{},it=vCtx.it,t=o.title||(it?titleOf(it):""),sub=o.sub||"";
   $("#vTitle").textContent=t;$("#vSub").textContent=sub;$("#vLive").style.display=P.live?"flex":"none";vpMode();$("#vHud").style.display=""}
@@ -3162,7 +3194,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=117;
+const APP_VER="4.0",APP_BUILD=118;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3281,6 +3313,8 @@ async function renderSettings(){const st=await storageStats(),standalone=matchMe
     ${sRow(SI.hist,"Reprise automatique","Reprend films, livres et livres audio là où vous étiez",swc("resume",cfg("resume")))}
     ${sRow(ICON.shuf,"Lecture immersive","Plein écran avec paroles depuis le Cover Flow",swc("immersive",cfg("immersive")))}
     ${sRow(SI.next,"Enchaîner les titres","Passe au suivant à la fin d’un titre",swc("autonext",cfg("autonext")))}
+    ${sRow(SI.next,"Enchaîner les films","À la fin d’un film, lance le suivant de la bibliothèque avec un fondu",swc("autofilm",cfg("autofilm")))}
+    ${sRow(SI.next,"Passer le générique de fin","Lance le film suivant quand il reste ce temps (avec l’enchaînement activé)",`<div class="seg" id="cgseg"><button data-cg="0">Non</button><button data-cg="30">30 s</button><button data-cg="60">1 min</button><button data-cg="120">2 min</button><button data-cg="180">3 min</button></div>`)}
     ${sRow(ICON.cc,"Sous-titres automatiques","Langue de l’appareil si disponible, sinon la première",swc("subAuto",cfg("subAuto")))}
     ${sRow(ICON.cc,"Taille des sous-titres","",`<div class="seg" id="szseg"><button data-sz="80">Petite</button><button data-sz="100">Normale</button><button data-sz="130">Grande</button></div>`)}
   </section>
@@ -3312,7 +3346,7 @@ async function renderSettings(){const st=await storageStats(),standalone=matchMe
     ${sRow(SI.ref,"Réinitialiser les réglages","Thème, sons et lecture. Vos fichiers restent.",btn("rst","Réinitialiser"))}
   </section></div>`;
   setLayout({display:({dark:"Sombre",light:"Clair",auto:"Auto"})[themeMode]+" · "+(BGN[cfg("bg")]||"Nuit MG"),sound:cfg("sound")?(cfg("haptic")?"Sons et vibrations":"Sons activés"):"Sons coupés",play:"Reprise "+(cfg("resume")?"activée":"désactivée"),sync:window.MGSync&&MGSync.state.status==="online"?"Connectée":"Hors ligne",profiles:PROF.length+" profil"+(PROF.length>1?"s":""),apps:APPS.length+" raccourci"+(APPS.length>1?"s":""),storage:sizeOf(st.tot)+" utilisés",security:cfg("pin")?"Verrouillé":"Non verrouillé",about:"Version "+APP_VER});
-  $$("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===themeMode));$$("#szseg button").forEach(b=>b.classList.toggle("on",+b.dataset.sz===cfg("subSize")));$$("#ecseg button").forEach(b=>b.classList.toggle("on",b.dataset.ec===(cfg("eco")||"auto")));
+  $$("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===themeMode));$$("#szseg button").forEach(b=>b.classList.toggle("on",+b.dataset.sz===cfg("subSize")));$$("#cgseg button").forEach(b=>b.classList.toggle("on",+b.dataset.cg===(+cfg("credits")||0)));$$("#ecseg button").forEach(b=>b.classList.toggle("on",b.dataset.ec===(cfg("eco")||"auto")));
   $("#fxVol").oninput=e=>{setCfg({fx:+e.target.value});pct(e.target)};$("#fxVol").onchange=()=>{sfx.match();haptic("ok")};pct($("#fxVol"));$("#trRng").oninput=e=>{setCfg({tr:+e.target.value});applyTr();pct(e.target)};pct($("#trRng"))}
 /* ---------- Sauvegarde / restauration (liens, chaînes, profils, réglages) ---------- */
 const BK_SKIP=new Set(["mg.updTry","mg.trip","mg.slow"]);
@@ -3361,6 +3395,7 @@ async function clearCat(c){for(const i of await dbAll(c)){await dbDel(i.id);awai
 $("#setBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-t]");if(t){setTheme(t.dataset.t);$$("#seg button").forEach(b=>b.classList.toggle("on",b===t));return}
   const ec=e.target.closest("[data-ec]");if(ec){setCfg({eco:ec.dataset.ec});applyEco();$$("#ecseg button").forEach(b=>b.classList.toggle("on",b===ec));haptic("sel");return}
+  const cg=e.target.closest("[data-cg]");if(cg){setCfg({credits:+cg.dataset.cg});$$("#cgseg button").forEach(b=>b.classList.toggle("on",b===cg));haptic("sel");return}
   const z=e.target.closest("[data-sz]");if(z){setCfg({subSize:+z.dataset.sz});cueCss();$$("#szseg button").forEach(b=>b.classList.toggle("on",b===z));return}
   const w=e.target.closest("[data-sw]");if(w){const k=w.dataset.sw;
     if(k==="rear"){await setRear(!rear,true);w.classList.toggle("on",rear)}
