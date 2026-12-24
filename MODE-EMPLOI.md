@@ -307,3 +307,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Correction : les radios sont d'abord lancées avec CORS. Si la radio l'accepte, la courbe suit réellement le son. Si elle refuse, la radio est relancée automatiquement sans CORS (lecture identique à avant, sans message d'erreur).
 - Dans ce cas, la courbe devient une ligne calme et plate (plus de fausse animation).
 - Testé en simulation avec un serveur avec CORS (courbe réelle) et un sans CORS (lecture OK, ligne calme). Pas vérifié avec les vraies radios sur la tablette.
+
+## Égaliseur retiré
+
+- L'égaliseur en courbe sur la jaquette est supprimé, ainsi que le lancement des radios avec CORS qu'il nécessitait. La lecture des radios est identique à avant.
+- La sélection de jaquette (liseré de verre, halo, titre en accent) est conservée.

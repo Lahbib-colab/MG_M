@@ -1262,7 +1262,6 @@ html[data-eco] .gchips{backdrop-filter:none;-webkit-backdrop-filter:none;backgro
 .card.cur .cov::after{opacity:1}
 .card.cur .cn{color:color-mix(in srgb,var(--acc) 80%,#fff 20%);font-weight:600}
 html[data-theme=light] .card.cur .cn{color:var(--acc)}
-.eqc{position:absolute;left:0;right:0;bottom:0;width:100%;height:54px;z-index:2;pointer-events:none;border-radius:0 0 inherit inherit;background:linear-gradient(180deg,transparent,rgba(6,12,30,.55))}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1728,7 +1727,7 @@ $("#fileIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";i
 
 /* ---------- Lecteur audio ---------- */
 const aud=$("#aud"),pos=id=>LS.get(pk("pos.")+id,0);
-function playAudio(it){if(REMLOCK)return;if(!(cur&&cur.radio&&aud.src&&!aud.paused))aud.removeAttribute("crossOrigin");if(it.sc){openSoundCloud(it);return}if(!XF.go&&cur&&cur.radio&&aud.src&&!aud.paused)return xfSwap(()=>playAudio(it));const wasRad=$("#mini").classList.contains("rad");$("#mini").classList.remove("rad");if(wasRad)swapAnim();cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
+function playAudio(it){if(REMLOCK)return;if(it.sc){openSoundCloud(it);return}if(!XF.go&&cur&&cur.radio&&aud.src&&!aud.paused)return xfSwap(()=>playAudio(it));const wasRad=$("#mini").classList.contains("rad");$("#mini").classList.remove("rad");if(wasRad)swapAnim();cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
   aud.onloadedmetadata=()=>{if(cfg("resume")&&it.cat==="livres"&&pos(it.id)>2)aud.currentTime=pos(it.id)};aud.play().catch(()=>{});
   $("#mini").classList.add("on");$("#mInfo").textContent=titleOf(it);$("#mCov").innerHTML=ICON.audio;$$(".item,.card").forEach(e=>e.classList.toggle("cur",items[+e.dataset.i]?.id===it.id));
   coverFor(it.id).then(bl=>{if(cur!==it)return;if(covUrl)URL.revokeObjectURL(covUrl);covUrl=bl?URL.createObjectURL(bl):"";const m=META_CACHE.get(it.id)||{};$("#mInfo").innerHTML=`<b class="mq">${esc(titleOf(it))}</b>${m.artist?`<small class="mq">${esc(m.artist)}</small>`:""}`;$("#mCov").innerHTML=bl?`<img src="${covUrl}" alt="">`:ICON.audio;
@@ -2143,17 +2142,12 @@ async function xfSwap(start){const tok=++XF.tok;if(!aud.paused&&aud.src&&!aud.en
 const swapAnim=()=>{try{$("#mCov").animate([{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"none"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});$("#mInfo").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"})}catch{}};
 function playRadio(st){if(!XF.go&&aud.src&&!aud.paused&&!aud.ended)return xfSwap(()=>playRadio(st));
   const a=aud;cur={cat:"radio",id:"radio:"+st.url,name:st.name,radio:true,st};if(audUrl){URL.revokeObjectURL(audUrl);audUrl=""}
-  EQ.key="";if(!RCORS.no.has(st.url))a.crossOrigin="anonymous";else a.removeAttribute("crossOrigin");
   a.src=st.url;a.playbackRate=1;applyVol();a.play().catch(()=>{});RADIO.cur=st.url;
   const art=radioArt(st);$("#mini").classList.add("on","rad");$("#mInfo").innerHTML=`<b class="mq">${esc(st.name)}</b><small class="mq">Radio en direct</small>`;
   $("#mCov").innerHTML=`<img src="${esc(st.logo||art)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${art}'">`;swapAnim();
   if("mediaSession"in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:st.name,artist:"Radio en direct",album:"MG · Divertissement à bord",artwork:art?[{src:art,sizes:"480x480",type:"image/jpeg"}]:[]})}catch{}
   if(RADIO.view&&$("#radBox"))radioPaint()}
-/* lecture avec CORS (permet d'analyser le son pour l'égaliseur) ; si la radio refuse, on relance sans CORS, comme avant */
-const RCORS={no:new Set()};
-aud.addEventListener("error",()=>{if(!(cur&&cur.radio))return;const u=cur.st&&cur.st.url;
-  if(u&&aud.crossOrigin==="anonymous"&&!RCORS.no.has(u)){RCORS.no.add(u);aud.removeAttribute("crossOrigin");EQ.key="";aud.src=u;aud.play().catch(()=>{});return}
-  toast("Cette radio ne répond pas : essayez-en une autre")});
+aud.addEventListener("error",()=>{if(cur&&cur.radio)toast("Cette radio ne répond pas : essayez-en une autre")});
 Object.assign(RADIO,{view:false,net:[],q:"",busy:0,list:[]});
 const radioAll=()=>{const q=RADIO.q.toLowerCase(),f=RADIOS.filter(r=>!q||r.name.toLowerCase().includes(q)),seen=new Set(f.map(x=>x.url));const out=f.concat(RADIO.net.filter(x=>!seen.has(x.url)&&!f.some(y=>y.name.toLowerCase()===x.name.toLowerCase())));out.forEach(r=>{if(radioCustom(r))r.logo=""});return out};
 const RADIO_INI=[[/^franceinfo/i,"INFO"],[/la jazz/i,"JAZZ"],[/^fip/i,"FIP"],[/^mouv/i,"MOUV"]];
@@ -2172,37 +2166,6 @@ function renderRadios(body){$("#libTitle").textContent="Radios";$("#libAdd").sty
   body.innerHTML=`<input class="ptxt" id="radQ" type="search" placeholder="Rechercher une radio (NRJ, RTL, Skyrock…)" autocomplete="off" value="${esc(RADIO.q)}" style="width:100%;margin-bottom:8px"><p class="msub" id="radS"></p><div id="radBox"></div>`;
   let tm=0;$("#radQ").oninput=e=>{RADIO.q=e.target.value.trim();radioPaint();clearTimeout(tm);tm=setTimeout(radioLoad,450)};radioPaint();if(!RADIO.net.length||RADIO.q)radioLoad()}
 
-/* --- égaliseur en courbe, temps réel, sur la jaquette en cours de lecture ---
-   Analyse une COPIE du flux (captureStream) : la lecture et le son ne sont jamais modifiés.
-   Si le flux ne donne pas de signal (radio sans CORS), une ligne calme et plate est tracée : jamais de fausse animation. */
-const EQ={ctx:null,an:null,src:null,key:"",data:null,syn:false,zero:0,raf:0,sm:new Float32Array(32),t0:performance.now()};
-function eqSetup(){const k=aud.currentSrc||aud.src||"";if(EQ.key===k&&EQ.an)return;EQ.key=k;EQ.zero=0;EQ.syn=false;
-  try{if(EQ.src){EQ.src.disconnect()}EQ.src=null;
-    const cs=(aud.captureStream||aud.mozCaptureStream);if(!cs){EQ.syn=true;return}
-    const st=cs.call(aud);if(!st.getAudioTracks().length){EQ.syn=true;return}
-    EQ.ctx=EQ.ctx||new AC();if(EQ.ctx.state==="suspended")EQ.ctx.resume().catch(()=>{});
-    EQ.an=EQ.an||EQ.ctx.createAnalyser();EQ.an.fftSize=256;EQ.an.smoothingTimeConstant=.78;EQ.data=EQ.data||new Uint8Array(EQ.an.frequencyBinCount);
-    EQ.src=EQ.ctx.createMediaStreamSource(st);EQ.src.connect(EQ.an)}catch{EQ.syn=true}}
-function eqLevels(){const N=32,o=EQ.sm,t=(performance.now()-EQ.t0)/1000;let real=false;
-  if(!EQ.syn&&EQ.an){EQ.an.getByteFrequencyData(EQ.data);let mx=0;for(let i=0;i<EQ.data.length;i++)if(EQ.data[i]>mx)mx=EQ.data[i];
-    if(mx>0){real=true;EQ.zero=0}else if(++EQ.zero>90)EQ.syn=true}
-  for(let i=0;i<N;i++){let v;
-    if(real){const a=Math.floor(2*Math.pow(88/2,i/N)),b=Math.max(a+1,Math.floor(2*Math.pow(88/2,(i+1)/N)));let m=0;for(let j=a;j<b;j++)m=Math.max(m,EQ.data[j]);v=Math.min(1,Math.pow(m/255,1.25)*(1+i/N*.55))}
-    else{v=.09+.04*Math.sin(t*1.3+i*.45)}
-    o[i]=v>o[i]?v:o[i]*.86+v*.14}
-  return o}
-function eqDraw(cv){const cov=cv.parentElement,w=cov.clientWidth,h=54,d=Math.min(2,devicePixelRatio||1);
-  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  const c=cv.getContext("2d"),L=eqLevels(),N=L.length;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
-  const pts=[];for(let i=0;i<N;i++)pts.push([i/(N-1)*w,h-4-L[i]*(h-14)]);
-  const path=()=>{c.beginPath();c.moveTo(0,pts[0][1]);for(let i=0;i<N-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}c.lineTo(w,pts[N-1][1])};
-  path();c.lineTo(w,h);c.lineTo(0,h);c.closePath();const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(120,190,255,.75)");g.addColorStop(1,"rgba(31,120,240,.08)");c.fillStyle=g;c.fill();
-  path();c.lineWidth=2.2;c.lineJoin="round";c.strokeStyle="rgba(255,255,255,.95)";c.shadowColor="rgba(120,190,255,.9)";c.shadowBlur=8;c.stroke();c.shadowBlur=0}
-function eqLoop(ts){EQ.raf=requestAnimationFrame(eqLoop);if(document.hidden)return;if(ts-(EQ.last||0)<33)return;EQ.last=ts;
-  if(aud.paused)document.querySelectorAll(".eqc").forEach(e=>e.remove());const cov=document.querySelector(".card.cur .cov");if(!cov||aud.paused||!cur||!cur.radio&&cur.cat!=="musique")return;
-  let cv=cov.querySelector(".eqc");if(!cv){cv=document.createElement("canvas");cv.className="eqc";cov.appendChild(cv)}
-  eqSetup();eqDraw(cv)}
-if(!EQ.raf)EQ.raf=requestAnimationFrame(eqLoop);
 function openRadios(){RADIO.view=true;if(cat!=="musique"){open.keep=1;try{open("musique")}finally{open.keep=0}return}renderLib()}
 function radioStep(d){const l=RADIO.list.length?RADIO.list:radioAll();if(!l.length)return;let k=l.findIndex(r=>cur&&cur.id==="radio:"+r.url);k=k<0?(d>0?0:l.length-1):(k+d+l.length)%l.length;playRadio(l[k])}
 function openScAdd(){modal(`<h3>Ajouter depuis SoundCloud</h3><p class="msub">Un lien par ligne (titre, album ou playlist). La lecture se fait avec le lecteur SoundCloud : une connexion Internet est nécessaire et SoundCloud peut afficher de la publicité.</p><textarea class="ptxt" id="scU" rows="4" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://soundcloud.com/artiste/titre" style="width:100%;resize:vertical"></textarea><p class="msub" id="scS"></p><div class="mact"><button class="btn" id="scGo">Ajouter</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
@@ -3304,7 +3267,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=123;
+const APP_VER="4.0",APP_BUILD=124;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
