@@ -351,3 +351,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Reconnaissance par le nom, sans tenir compte des accents ni de HD / FHD / 1080p / « FR: » : « BFM TV (1080p) » est reconnue comme BFM TV. Les chaînes non reconnues (régionales France 3, NRJ 12, C8, radios…) restent à la suite, dans leur ordre actuel.
 - Ensuite on peut encore ajuster à la main ; « Ordre d'origine » revient à l'ordre de la playlist.
 - Source : liste des chaînes Free du 25 août 2026. Testé en simulation avec des noms de chaînes fictifs ; la reconnaissance dépend du nom exact dans votre playlist.
+
+## Chaînes en double regroupées et qualité adaptée
+
+- Les chaînes qui portent le même nom à la qualité près (TF1, TF1 HD, TF1 FHD, « FR: TF1 4K »…) n'apparaissent qu'une fois dans la liste, avec une pastille « HD · 3 versions ». Réglages → Lecture → « Regrouper les chaînes en double » (activé par défaut) pour désactiver.
+- Qualité (Réglages → Lecture → « Qualité des chaînes TV ») : **Auto** (choisie selon la connexion : 4K si ≥ 25 Mbit/s, Full HD ≥ 8, HD ≥ 3, SD en dessous, SD si économiseur de données), **Max**, 1080p, 720p ou SD.
+- En lecture, si le flux se reconnecte 2 fois ou tombe en erreur, l'application passe seule à la version juste en dessous (« Connexion faible : passage en HD »), puis essaie les autres versions. Pas de passage automatique si vous avez choisi une version à la main.
+- Choix manuel chaîne par chaîne : bouton réglages du bandeau TV → « Version de la chaîne » (Automatique ou une version précise), mémorisé pour cette chaîne.
+- La qualité détectée vient du nom de la chaîne (4K/UHD, FHD/1080, HD/720, SD/576/480) ; un nom sans mention est considéré comme SD standard. La mesure de connexion utilise l'API du navigateur (peut être absente selon l'appareil : alors Full HD par défaut).
+- Testé en simulation (connexion simulée à 5 Mbit/s, erreurs simulées) ; pas vérifié avec de vraies playlists ni sur la tablette.
