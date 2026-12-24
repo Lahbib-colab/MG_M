@@ -1947,7 +1947,15 @@ function openVOpts(){const lv=P.levels,inf=P.info(),row=(k,t,s,on)=>`<div class=
 const tvAll=()=>{const a=LS.get("mg.tv",[]);let ch=false;a.forEach(c=>{if(!c.id){c.id=rid();ch=true}});if(ch)LS.set("mg.tv",a);return a};
 const tvSave=a=>{try{localStorage.setItem("mg.tv",JSON.stringify(a));return true}catch{toast("Espace de stockage plein : liste non enregistrée");return false}};
 function tvPlay(c,list,exact){if(!exact){c=tvResolve(c);TV.tried=new Set([c.id])}TV.cur=c.id;if(list)TV.view=list;c.ts=Date.now();const a=tvAll(),x=a.find(y=>y.id===c.id);if(x){x.ts=c.ts;tvSave(a)}LS.set("mg.tv.last",c.id);tvChips();
-  vCtx={o:{tv:true,inline:true,title:tvName(c),sub:(c.group||"")+(tvMembers(c).length>1&&cfg("tvdup")?(c.group?" · ":"")+TVQL(TVQN(c)):""),logo:c.logo||""}};playVideo(c.url,true,null,vCtx.o);$$("#tvList .item[data-id]").forEach(e=>e.classList.toggle("cur",e.dataset.id===c.id||(TVV.get(e.dataset.id)||[]).some(m=>m.id===c.id)));epgStart(c);if(narrowTv())tvSide(false);else tvArm()}
+  vCtx={o:{tv:true,inline:true,title:tvName(c),sub:(c.group||"")+(tvMembers(c).length>1&&cfg("tvdup")?(c.group?" · ":"")+TVQL(TVQN(c)):""),logo:c.logo||""}};playVideo(c.url,true,null,vCtx.o);$$("#tvList .item[data-id]").forEach(e=>e.classList.toggle("cur",e.dataset.id===c.id||(TVV.get(e.dataset.id)||[]).some(m=>m.id===c.id)));epgStart(c);tvReveal();if(narrowTv())tvSide(false);else tvArm()}
+/* garde la chaîne en cours visible dans la liste : elle défile au fur et à mesure du zapping */
+function tvReveal(){const box=$("#tvList");if(!box)return;let el=box.querySelector(".item.cur");
+  if(!el&&TV.view){const i=TV.view.findIndex(c=>tvIsCur(c));if(i>=0&&i>=TV.lim){TV.lim=i+60;tvListRefresh();el=box.querySelector(".item.cur")}}
+  if(!el)return;const sc=el.closest(".tvside"),side=$("#tvSide");if(!side)return;
+  let par=el.parentElement;while(par&&par!==side&&!(par.scrollHeight>par.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(par).overflowY)))par=par.parentElement;
+  if(!par||par===side&&!(side.scrollHeight>side.clientHeight+2))return;
+  const r=el.getBoundingClientRect(),c=par.getBoundingClientRect(),pad=24;
+  if(r.top<c.top+pad||r.bottom>c.bottom-pad)par.scrollTo({top:par.scrollTop+(r.top-c.top)-(c.height-r.height)/2,behavior:"smooth"})}
 function tvZap(d){const l=TV.view&&TV.view.length?TV.view:tvAll();if(!l.length)return;let i=l.findIndex(c=>tvIsCur(c));i=(i+d+l.length)%l.length;haptic("sel");tvPlay(l[i],l)}
 function openChPick(){const all=tvAll();let q="";const rows=()=>{const l=all.filter(c=>!q||(c.name+" "+(c.group||"")).toLowerCase().includes(q)).slice(0,150);return l.length?l.map(c=>`<div class="mrow ${c.id===TV.cur?"on":""}" data-c="${c.id}"><span class="tvl" style="width:42px;height:42px;border-radius:10px">${c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<i>${ICON.tv}</i></span><span class="mt"><b>${esc(tvName(c))}</b><small>${esc(c.group||"Chaîne en direct")}</small></span>${c.id===TV.cur?'<span class="rd"></span>':""}</div>`).join(""):'<p class="mempty">Aucune chaîne.</p>'};
   modal(`<h3>Chaînes</h3><input class="ptxt" id="cpQ" type="search" placeholder="Rechercher…" autocomplete="off" style="width:100%;margin-bottom:8px"><div id="cpL">${rows()}</div><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
@@ -3397,7 +3405,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=135;
+const APP_VER="4.0",APP_BUILD=136;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

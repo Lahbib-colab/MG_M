@@ -382,3 +382,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 - Flèche du haut = chaîne suivante, flèche du bas = chaîne précédente (comme sur une télécommande). Même sens pour les touches clavier / télécommande : ↑, Page haut, « Chaîne + » = suivante ; ↓, Page bas, « Chaîne − » = précédente.
 - Testé en simulation (clics sur les deux flèches).
+
+## La liste défile avec le zapping
+
+- Quand on change de chaîne (flèches du lecteur, touches, choix), la liste des chaînes défile en douceur pour garder la chaîne en cours visible, centrée dès qu'elle approche du bord. Si la chaîne est très loin dans la liste, la liste se complète automatiquement pour l'atteindre.
+- Testé en simulation avec 60 chaînes (12 changements vers le haut, 3 vers le bas, saut à la dernière) ; pas sur la tablette.
