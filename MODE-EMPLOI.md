@@ -360,3 +360,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Choix manuel chaîne par chaîne : bouton réglages du bandeau TV → « Version de la chaîne » (Automatique ou une version précise), mémorisé pour cette chaîne.
 - La qualité détectée vient du nom de la chaîne (4K/UHD, FHD/1080, HD/720, SD/576/480) ; un nom sans mention est considéré comme SD standard. La mesure de connexion utilise l'API du navigateur (peut être absente selon l'appareil : alors Full HD par défaut).
 - Testé en simulation (connexion simulée à 5 Mbit/s, erreurs simulées) ; pas vérifié avec de vraies playlists ni sur la tablette.
+
+## Correction : affichage cassé après une chaîne TV puis retour / accueil
+
+- Cause : fermer le lecteur TV (retour, flèche, ✕…) démontait toute la partie Chaînes TV tout en laissant l'écran « Chaînes TV » ouvert ; il réapparaissait alors avec le contenu périmé de la bibliothèque Films (comme sur la photo).
+- Correction : depuis l'onglet Chaînes TV, fermer le lecteur arrête seulement la chaîne et laisse la liste des chaînes affichée. La partie TV n'est démontée que lorsqu'on quitte réellement l'onglet (accueil ou autre onglet), et son contenu périmé est effacé.
+- Vérifié en simulation pour : bouton « Accueil » de l'en-tête, flèche retour, retour système (historique) et bouton Accueil de la barre ; un film lancé ensuite depuis l'accueil s'affiche bien. Pas vérifié sur la tablette.

@@ -1568,7 +1568,7 @@ applyVol();
 /* ---------- Navigation ---------- */
 const views={films:"lib",musique:"lib",livres:"lib",photos:"lib",tv:"lib",jeux:"games",set:"set"};
 let cat=null,cur=null;
-function show(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));document.documentElement.classList.toggle("inview",!!id)}
+function show(id){if(id!=="v-lib"&&typeof tvLeave==="function")tvLeave();$$(".view").forEach(v=>v.classList.toggle("on",v.id===id));document.documentElement.classList.toggle("inview",!!id)}
 /* Mode enfant : seuls Films & Séries, Jeux et Livres sont accessibles. Le reste (musique, photos, TV, applications, réglages) est réservé aux adultes. `force` : appel par la remote (iPhone d’un adulte). */
 const KIDS_OK=["films","livres","jeux"];
 function open(c,push=true,force=false){if(!open.keep&&typeof RADIO!=="undefined")RADIO.view=false;if(isKids()&&!force&&!KIDS_OK.includes(c)){toast("Réservé aux adultes");return}if(c==="apps"&&isKids()&&!force)return;cat=c;if(c==="apps"){show("v-apps");renderApps()}else if(c==="jeux"){show("v-games");renderGames()}else if(c==="set"){SET_VIEW="nav";show("v-set");renderSettings()}else{show("v-lib");renderLib()}
@@ -1841,7 +1841,7 @@ $("#subIn").onchange=async e=>{const fs=[...e.target.files].filter(isSub);e.targ
   if(curFilm&&curFilm.id===f.id){await loadSubs(f);LS.set(pk("sub.")+f.id,"auto");applySub("auto");openCC()}else openSubs(f)};
 async function openSubs(it){const list=await subsOf(it.id);modal(`<h3>Sous-titres</h3><p class="msub">${esc(titleOf(it))}</p>${list.length?list.map(x=>`<div class="mrow" style="cursor:default"><span class="mt"><b>${esc(x.label)}</b><small>${esc(x.name)}</small></span><button class="x" data-ds="${x.id}" aria-label="Supprimer">${ICON.del}</button></div>`).join(""):'<p class="mempty">Aucun fichier de sous-titres. Ajoutez un fichier .srt ou .vtt, ou choisissez-le en même temps que le film.</p>'}<div class="mact"><button class="btn" data-add>Ajouter un fichier</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const prev=m.parentElement.onclick;m.parentElement.onclick=async e=>{prev(e);const d=e.target.closest("[data-ds]");if(d){await dbDel(+d.dataset.ds);openSubs(it);return}if(e.target.closest("[data-add]")){subFor=it;$("#subIn").click()}}})}
-function closeOv(){{const sc=$("#ovS");if(sc&&sc.classList.contains("on")){sc.classList.remove("on");$("#scF").removeAttribute("src")}}closeModal();tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
+function closeOv(){{const sc=$("#ovS");if(sc&&sc.classList.contains("on")){sc.classList.remove("on");$("#scF").removeAttribute("src")}}closeModal();if(cat==="tv"&&$("#v-lib").classList.contains("on")&&$("#tvSplit").classList.contains("on"))tvStop();else tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
 $$("[data-ovx]").forEach(b=>b.onclick=()=>history.back());
 
 /* ---------- Lecteur de flux (chaînes TV, films en ligne), chaînes et import depuis un lien ---------- */
@@ -1998,7 +1998,7 @@ function tvListRefresh(){const all=tvAll(),l=tvFilter(all),box=$("#tvList");if(!
 var OV_HOME=$("#ovV").parentElement,narrowTv=()=>matchMedia("(max-width:899px)").matches||!!$("#tvSplit")&&$("#tvSplit").classList.contains("fs");
 function tvMount(){const ov=$("#ovV"),mn=$("#tvMain");if(ov.parentElement!==mn)mn.appendChild(ov)}
 function tvLeave(){if(!OV_HOME)return;const ov=$("#ovV");if(tvIsFs())tvFs(false);if(ov.parentElement&&ov.parentElement.id==="tvMain"){if(P)P.destroy();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});ov.classList.remove("on","inl","tv","auto","idle");OV_HOME.appendChild(ov)}
-  const sp=$("#tvSplit");if(sp)sp.classList.remove("on","open");const b=$("#libBody");if(b)b.style.display=""}
+  const sp=$("#tvSplit"),wasOn=!!sp&&sp.classList.contains("on");if(sp)sp.classList.remove("on","open");const b=$("#libBody");if(b){if(wasOn)b.innerHTML="";b.style.display=""}}
 function tvSide(show,temp){const sp=$("#tvSplit");if(narrowTv())sp.classList.toggle("open",show===undefined?!sp.classList.contains("open"):show);else{const c=show===undefined?!sp.classList.contains("col"):!show;sp.classList.toggle("col",c);if(!temp)LS.set("mg.tv.col",c)}tvArm()}
 /* Le panneau se replie seul quelques secondes après la dernière interaction (comme Free TV) ; la poignée à gauche, un balayage ou le bouton ☰ le rouvrent. */
 var tvTm=0;
@@ -3392,7 +3392,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=131;
+const APP_VER="4.0",APP_BUILD=132;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
