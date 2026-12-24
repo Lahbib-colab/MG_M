@@ -215,3 +215,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Le guide « En ce moment / Ensuite » remonte en haut du lecteur ; les messages d'état s'affichent au-dessus du bandeau.
 - Liste des chaînes : panneau en verre dépoli (flou + saturation, reflets, bordure lumineuse), cartes arrondies, chaîne en cours en bleu lumineux, recherche et filtres en pilules.
 - Testé uniquement en simulation (Chromium 1280×800, 1024×600, 390×800), avec des flux factices, pas sur une vraie tablette.
+
+## Lecteur de films : même style que les chaînes TV
+
+- Titre (et année / durée) dans un bandeau semi-transparent flouté en bas, au-dessus de la barre de lecture.
+- Boutons sous-titres et réglages en verre, en bas à droite du bandeau ; messages d'état au-dessus du bandeau.
+- Testé uniquement en simulation (Chromium 1280×800, 1024×600, 390×800), flux factice.
