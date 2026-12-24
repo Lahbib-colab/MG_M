@@ -1872,7 +1872,7 @@ function playVideo(src,live,it,o){if(REMLOCK)return;o=o||{};{const ov0=$("#ovV")
   if(it)setLast(it);vid.querySelectorAll("track").forEach(t=>t.remove());curFilm=null;curSubs=[];if(it&&!live)loadSubs(it);
   const ov=$("#ovV"),was=ov.classList.contains("on"),inl=!!o.inline&&ov.parentElement&&ov.parentElement.id==="tvMain";ov.classList.add("on");ov.classList.toggle("tv",!!o.tv);ov.classList.toggle("inl",inl);ov.classList.toggle("auto",viaP);ov.classList.remove("idle");if(!was&&!inl)pushNav({o:1});
   const m=$("#vMsg");m.style.display="none";m.className="msg";m.dataset.k="";vCtx={o,it:it||null};applyVol();
-  if(viaP){vid.onerror=null;P.load(src,{live:!!live});vHudSet()}
+  if(viaP){vid.onerror=null;P.load(src,{live:!!live,start:(it&&!live&&(cfg("resume")||o.resume)&&pos(it.id)>2)?pos(it.id):0});vHudSet()}
   else{P.destroy(true);$("#vSpin").classList.remove("on");vHudSet();vid.src=src;vid.play().catch(()=>{});vid.onerror=()=>{m.textContent="Impossible de lire cette vidéo.";m.style.display="block"}}
   vTickStart();hudPoke()}
 let subUrls=[],curSubs=[],curFilm=null,subFor=null,subDelay=0;
@@ -3490,7 +3490,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=143;
+const APP_VER="4.0",APP_BUILD=144;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3770,7 +3770,7 @@ $("#resume").onclick=async()=>{if(cur&&!aud.paused)return aud.pause();
 if(cur&&cur.id===last?.id)return aud.play();
   if(!last)return open("films");const it=await tx("readonly",s=>s.get(last.id));
   if(!it||!vis(it)){last=null;LS.set(pk("last"),null);toast("Fichier introuvable");return renderShelf()}
-  items=(await dbAll(it.cat)).filter(vis);if(it.cat==="films")playVideo(URL.createObjectURL(it.blob),false,it,{resume:true});else if(kindOf(it)==="book")openBook(it);else{shuf=false;playAudio(it)}};
+  items=(await dbAll(it.cat)).filter(vis);if(it.cat==="films")playVideo(it.stream?it.url:URL.createObjectURL(it.blob),false,it,it.stream?{title:titleOf(it),resume:true}:{resume:true});else if(kindOf(it)==="book")openBook(it);else{shuf=false;playAudio(it)}};
 $("#chShuf").onclick=async()=>{const l=(await dbAll("musique")).filter(vis);if(!l.length){toast(isKids()?"Aucune musique autorisée":"Ajoutez d’abord de la musique");return open("musique")}items=l;shuf=true;playAudio(l[Math.random()*l.length|0]);toast("Lecture aléatoire")};
 const SL=[0,15,30,60];let slI=0,slEnd=0,slT;
 $("#chSleep").onclick=()=>{slI=(slI+1)%SL.length;clearTimeout(slT);slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;
