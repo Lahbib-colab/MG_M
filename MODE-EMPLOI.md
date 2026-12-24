@@ -300,3 +300,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - La courbe analyse une copie du flux (captureStream) : le son et la lecture ne sont pas modifiés.
 - Si le navigateur ne fournit pas de signal exploitable (certains flux sans autorisation CORS), une courbe animée de secours s'affiche : elle ne reflète alors pas le son réel.
 - Test en simulation avec un fichier audio local : la courbe suit bien le spectre. Non vérifié sur la tablette ni avec les vraies radios.
+
+## Égaliseur : synchronisation avec le son des radios
+
+- Cause : les flux radio sont d'un autre site ; sans autorisation CORS le navigateur interdit d'analyser le son, et la courbe était alors une animation de secours non synchronisée.
+- Correction : les radios sont d'abord lancées avec CORS. Si la radio l'accepte, la courbe suit réellement le son. Si elle refuse, la radio est relancée automatiquement sans CORS (lecture identique à avant, sans message d'erreur).
+- Dans ce cas, la courbe devient une ligne calme et plate (plus de fausse animation).
+- Testé en simulation avec un serveur avec CORS (courbe réelle) et un sans CORS (lecture OK, ligne calme). Pas vérifié avec les vraies radios sur la tablette.

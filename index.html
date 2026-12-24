@@ -1728,7 +1728,7 @@ $("#fileIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";i
 
 /* ---------- Lecteur audio ---------- */
 const aud=$("#aud"),pos=id=>LS.get(pk("pos.")+id,0);
-function playAudio(it){if(REMLOCK)return;if(it.sc){openSoundCloud(it);return}if(!XF.go&&cur&&cur.radio&&aud.src&&!aud.paused)return xfSwap(()=>playAudio(it));const wasRad=$("#mini").classList.contains("rad");$("#mini").classList.remove("rad");if(wasRad)swapAnim();cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
+function playAudio(it){if(REMLOCK)return;if(!(cur&&cur.radio&&aud.src&&!aud.paused))aud.removeAttribute("crossOrigin");if(it.sc){openSoundCloud(it);return}if(!XF.go&&cur&&cur.radio&&aud.src&&!aud.paused)return xfSwap(()=>playAudio(it));const wasRad=$("#mini").classList.contains("rad");$("#mini").classList.remove("rad");if(wasRad)swapAnim();cur=it;setLast(it);if(audUrl)URL.revokeObjectURL(audUrl);audUrl=URL.createObjectURL(it.blob);aud.src=audUrl;aud.playbackRate=+$("#mSpd").value;applyVol();
   aud.onloadedmetadata=()=>{if(cfg("resume")&&it.cat==="livres"&&pos(it.id)>2)aud.currentTime=pos(it.id)};aud.play().catch(()=>{});
   $("#mini").classList.add("on");$("#mInfo").textContent=titleOf(it);$("#mCov").innerHTML=ICON.audio;$$(".item,.card").forEach(e=>e.classList.toggle("cur",items[+e.dataset.i]?.id===it.id));
   coverFor(it.id).then(bl=>{if(cur!==it)return;if(covUrl)URL.revokeObjectURL(covUrl);covUrl=bl?URL.createObjectURL(bl):"";const m=META_CACHE.get(it.id)||{};$("#mInfo").innerHTML=`<b class="mq">${esc(titleOf(it))}</b>${m.artist?`<small class="mq">${esc(m.artist)}</small>`:""}`;$("#mCov").innerHTML=bl?`<img src="${covUrl}" alt="">`:ICON.audio;
@@ -2143,12 +2143,17 @@ async function xfSwap(start){const tok=++XF.tok;if(!aud.paused&&aud.src&&!aud.en
 const swapAnim=()=>{try{$("#mCov").animate([{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"none"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});$("#mInfo").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"})}catch{}};
 function playRadio(st){if(!XF.go&&aud.src&&!aud.paused&&!aud.ended)return xfSwap(()=>playRadio(st));
   const a=aud;cur={cat:"radio",id:"radio:"+st.url,name:st.name,radio:true,st};if(audUrl){URL.revokeObjectURL(audUrl);audUrl=""}
+  EQ.key="";if(!RCORS.no.has(st.url))a.crossOrigin="anonymous";else a.removeAttribute("crossOrigin");
   a.src=st.url;a.playbackRate=1;applyVol();a.play().catch(()=>{});RADIO.cur=st.url;
   const art=radioArt(st);$("#mini").classList.add("on","rad");$("#mInfo").innerHTML=`<b class="mq">${esc(st.name)}</b><small class="mq">Radio en direct</small>`;
   $("#mCov").innerHTML=`<img src="${esc(st.logo||art)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${art}'">`;swapAnim();
   if("mediaSession"in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:st.name,artist:"Radio en direct",album:"MG · Divertissement à bord",artwork:art?[{src:art,sizes:"480x480",type:"image/jpeg"}]:[]})}catch{}
   if(RADIO.view&&$("#radBox"))radioPaint()}
-aud.addEventListener("error",()=>{if(cur&&cur.radio)toast("Cette radio ne répond pas : essayez-en une autre")});
+/* lecture avec CORS (permet d'analyser le son pour l'égaliseur) ; si la radio refuse, on relance sans CORS, comme avant */
+const RCORS={no:new Set()};
+aud.addEventListener("error",()=>{if(!(cur&&cur.radio))return;const u=cur.st&&cur.st.url;
+  if(u&&aud.crossOrigin==="anonymous"&&!RCORS.no.has(u)){RCORS.no.add(u);aud.removeAttribute("crossOrigin");EQ.key="";aud.src=u;aud.play().catch(()=>{});return}
+  toast("Cette radio ne répond pas : essayez-en une autre")});
 Object.assign(RADIO,{view:false,net:[],q:"",busy:0,list:[]});
 const radioAll=()=>{const q=RADIO.q.toLowerCase(),f=RADIOS.filter(r=>!q||r.name.toLowerCase().includes(q)),seen=new Set(f.map(x=>x.url));const out=f.concat(RADIO.net.filter(x=>!seen.has(x.url)&&!f.some(y=>y.name.toLowerCase()===x.name.toLowerCase())));out.forEach(r=>{if(radioCustom(r))r.logo=""});return out};
 const RADIO_INI=[[/^franceinfo/i,"INFO"],[/la jazz/i,"JAZZ"],[/^fip/i,"FIP"],[/^mouv/i,"MOUV"]];
@@ -2169,7 +2174,7 @@ function renderRadios(body){$("#libTitle").textContent="Radios";$("#libAdd").sty
 
 /* --- égaliseur en courbe, temps réel, sur la jaquette en cours de lecture ---
    Analyse une COPIE du flux (captureStream) : la lecture et le son ne sont jamais modifiés.
-   Si le navigateur ne donne pas de signal exploitable (flux sans CORS…), une courbe animée de secours est tracée. */
+   Si le flux ne donne pas de signal (radio sans CORS), une ligne calme et plate est tracée : jamais de fausse animation. */
 const EQ={ctx:null,an:null,src:null,key:"",data:null,syn:false,zero:0,raf:0,sm:new Float32Array(32),t0:performance.now()};
 function eqSetup(){const k=aud.currentSrc||aud.src||"";if(EQ.key===k&&EQ.an)return;EQ.key=k;EQ.zero=0;EQ.syn=false;
   try{if(EQ.src){EQ.src.disconnect()}EQ.src=null;
@@ -2183,7 +2188,7 @@ function eqLevels(){const N=32,o=EQ.sm,t=(performance.now()-EQ.t0)/1000;let real
     if(mx>0){real=true;EQ.zero=0}else if(++EQ.zero>90)EQ.syn=true}
   for(let i=0;i<N;i++){let v;
     if(real){const a=Math.floor(2*Math.pow(88/2,i/N)),b=Math.max(a+1,Math.floor(2*Math.pow(88/2,(i+1)/N)));let m=0;for(let j=a;j<b;j++)m=Math.max(m,EQ.data[j]);v=Math.min(1,Math.pow(m/255,1.25)*(1+i/N*.55))}
-    else{const f=i/N;v=.34+.26*Math.sin(t*2.1+i*.55)*Math.cos(t*.9+i*.21)+.16*Math.sin(t*3.3+i*.9);v*=1-f*.45;v=Math.max(.06,Math.min(1,v))}
+    else{v=.09+.04*Math.sin(t*1.3+i*.45)}
     o[i]=v>o[i]?v:o[i]*.86+v*.14}
   return o}
 function eqDraw(cv){const cov=cv.parentElement,w=cov.clientWidth,h=54,d=Math.min(2,devicePixelRatio||1);
@@ -3299,7 +3304,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=122;
+const APP_VER="4.0",APP_BUILD=123;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
