@@ -1260,11 +1260,9 @@ html[data-eco] .gchips{backdrop-filter:none;-webkit-backdrop-filter:none;backgro
 .card.cur .cov{box-shadow:0 14px 30px -10px rgba(31,120,240,.65),0 8px 22px rgba(0,0,0,.4)}
 .card .cov::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 0 0 3px rgba(31,120,240,.35),inset 0 -70px 60px -48px rgba(20,90,230,.75)}
 .card.cur .cov::after{opacity:1}
-.card.cur .cov::before{content:"";position:absolute;left:10px;bottom:10px;z-index:2;width:34px;height:34px;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.35);backdrop-filter:blur(10px) saturate(1.6);-webkit-backdrop-filter:blur(10px) saturate(1.6);background:linear-gradient(#fff,#fff) 10px 100%/3px 8px no-repeat,linear-gradient(#fff,#fff) 15px 100%/3px 8px no-repeat,linear-gradient(#fff,#fff) 20px 100%/3px 8px no-repeat,rgba(31,120,240,.55);background-position:10px 24px,15px 24px,20px 24px,0 0;animation:covEq 1s ease-in-out infinite}
-@keyframes covEq{0%,100%{background-size:3px 6px,3px 14px,3px 9px,auto}33%{background-size:3px 14px,3px 7px,3px 12px,auto}66%{background-size:3px 9px,3px 12px,3px 6px,auto}}
 .card.cur .cn{color:color-mix(in srgb,var(--acc) 80%,#fff 20%);font-weight:600}
 html[data-theme=light] .card.cur .cn{color:var(--acc)}
-html[data-eco] .card.cur .cov::before,html[data-motion=reduce] .card.cur .cov::before{animation:none;background-size:3px 10px,3px 14px,3px 8px,auto}
+.eqc{position:absolute;left:0;right:0;bottom:0;width:100%;height:54px;z-index:2;pointer-events:none;border-radius:0 0 inherit inherit;background:linear-gradient(180deg,transparent,rgba(6,12,30,.55))}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -2168,6 +2166,38 @@ function renderRadios(body){$("#libTitle").textContent="Radios";$("#libAdd").sty
   const mode=LS.get(pk("view.")+"radio","grid")==="list"?"list":"grid";$("#libExtra").innerHTML=toggleHtml(["list","grid"],mode);bindToggle($("#libExtra"),pk("view.")+"radio",radioPaint);
   body.innerHTML=`<input class="ptxt" id="radQ" type="search" placeholder="Rechercher une radio (NRJ, RTL, Skyrock…)" autocomplete="off" value="${esc(RADIO.q)}" style="width:100%;margin-bottom:8px"><p class="msub" id="radS"></p><div id="radBox"></div>`;
   let tm=0;$("#radQ").oninput=e=>{RADIO.q=e.target.value.trim();radioPaint();clearTimeout(tm);tm=setTimeout(radioLoad,450)};radioPaint();if(!RADIO.net.length||RADIO.q)radioLoad()}
+
+/* --- égaliseur en courbe, temps réel, sur la jaquette en cours de lecture ---
+   Analyse une COPIE du flux (captureStream) : la lecture et le son ne sont jamais modifiés.
+   Si le navigateur ne donne pas de signal exploitable (flux sans CORS…), une courbe animée de secours est tracée. */
+const EQ={ctx:null,an:null,src:null,key:"",data:null,syn:false,zero:0,raf:0,sm:new Float32Array(32),t0:performance.now()};
+function eqSetup(){const k=aud.currentSrc||aud.src||"";if(EQ.key===k&&EQ.an)return;EQ.key=k;EQ.zero=0;EQ.syn=false;
+  try{if(EQ.src){EQ.src.disconnect()}EQ.src=null;
+    const cs=(aud.captureStream||aud.mozCaptureStream);if(!cs){EQ.syn=true;return}
+    const st=cs.call(aud);if(!st.getAudioTracks().length){EQ.syn=true;return}
+    EQ.ctx=EQ.ctx||new AC();if(EQ.ctx.state==="suspended")EQ.ctx.resume().catch(()=>{});
+    EQ.an=EQ.an||EQ.ctx.createAnalyser();EQ.an.fftSize=256;EQ.an.smoothingTimeConstant=.78;EQ.data=EQ.data||new Uint8Array(EQ.an.frequencyBinCount);
+    EQ.src=EQ.ctx.createMediaStreamSource(st);EQ.src.connect(EQ.an)}catch{EQ.syn=true}}
+function eqLevels(){const N=32,o=EQ.sm,t=(performance.now()-EQ.t0)/1000;let real=false;
+  if(!EQ.syn&&EQ.an){EQ.an.getByteFrequencyData(EQ.data);let mx=0;for(let i=0;i<EQ.data.length;i++)if(EQ.data[i]>mx)mx=EQ.data[i];
+    if(mx>0){real=true;EQ.zero=0}else if(++EQ.zero>90)EQ.syn=true}
+  for(let i=0;i<N;i++){let v;
+    if(real){const a=Math.floor(2*Math.pow(88/2,i/N)),b=Math.max(a+1,Math.floor(2*Math.pow(88/2,(i+1)/N)));let m=0;for(let j=a;j<b;j++)m=Math.max(m,EQ.data[j]);v=Math.min(1,Math.pow(m/255,1.25)*(1+i/N*.55))}
+    else{const f=i/N;v=.34+.26*Math.sin(t*2.1+i*.55)*Math.cos(t*.9+i*.21)+.16*Math.sin(t*3.3+i*.9);v*=1-f*.45;v=Math.max(.06,Math.min(1,v))}
+    o[i]=v>o[i]?v:o[i]*.86+v*.14}
+  return o}
+function eqDraw(cv){const cov=cv.parentElement,w=cov.clientWidth,h=54,d=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const c=cv.getContext("2d"),L=eqLevels(),N=L.length;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  const pts=[];for(let i=0;i<N;i++)pts.push([i/(N-1)*w,h-4-L[i]*(h-14)]);
+  const path=()=>{c.beginPath();c.moveTo(0,pts[0][1]);for(let i=0;i<N-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}c.lineTo(w,pts[N-1][1])};
+  path();c.lineTo(w,h);c.lineTo(0,h);c.closePath();const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(120,190,255,.75)");g.addColorStop(1,"rgba(31,120,240,.08)");c.fillStyle=g;c.fill();
+  path();c.lineWidth=2.2;c.lineJoin="round";c.strokeStyle="rgba(255,255,255,.95)";c.shadowColor="rgba(120,190,255,.9)";c.shadowBlur=8;c.stroke();c.shadowBlur=0}
+function eqLoop(ts){EQ.raf=requestAnimationFrame(eqLoop);if(document.hidden)return;if(ts-(EQ.last||0)<33)return;EQ.last=ts;
+  if(aud.paused)document.querySelectorAll(".eqc").forEach(e=>e.remove());const cov=document.querySelector(".card.cur .cov");if(!cov||aud.paused||!cur||!cur.radio&&cur.cat!=="musique")return;
+  let cv=cov.querySelector(".eqc");if(!cv){cv=document.createElement("canvas");cv.className="eqc";cov.appendChild(cv)}
+  eqSetup();eqDraw(cv)}
+if(!EQ.raf)EQ.raf=requestAnimationFrame(eqLoop);
 function openRadios(){RADIO.view=true;if(cat!=="musique"){open.keep=1;try{open("musique")}finally{open.keep=0}return}renderLib()}
 function radioStep(d){const l=RADIO.list.length?RADIO.list:radioAll();if(!l.length)return;let k=l.findIndex(r=>cur&&cur.id==="radio:"+r.url);k=k<0?(d>0?0:l.length-1):(k+d+l.length)%l.length;playRadio(l[k])}
 function openScAdd(){modal(`<h3>Ajouter depuis SoundCloud</h3><p class="msub">Un lien par ligne (titre, album ou playlist). La lecture se fait avec le lecteur SoundCloud : une connexion Internet est nécessaire et SoundCloud peut afficher de la publicité.</p><textarea class="ptxt" id="scU" rows="4" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://soundcloud.com/artiste/titre" style="width:100%;resize:vertical"></textarea><p class="msub" id="scS"></p><div class="mact"><button class="btn" id="scGo">Ajouter</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
@@ -3269,7 +3299,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=121;
+const APP_VER="4.0",APP_BUILD=122;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

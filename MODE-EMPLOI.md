@@ -293,3 +293,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 - Le cadre bleu épais (coupé par endroits) est remplacé par : liseré blanc de verre à l'intérieur de la jaquette, halo bleu doux, dégradé bleu en bas, petit badge de verre avec barres animées « en lecture », titre en couleur d'accent, légère élévation.
 - Animation coupée en mode économie / animations réduites. Vérifié en simulation seulement.
+
+## Égaliseur en courbe sur la jaquette
+
+- Le badge à barres est remplacé par une courbe lisse en temps réel (32 bandes de fréquences) tracée en bas de la jaquette en cours de lecture.
+- La courbe analyse une copie du flux (captureStream) : le son et la lecture ne sont pas modifiés.
+- Si le navigateur ne fournit pas de signal exploitable (certains flux sans autorisation CORS), une courbe animée de secours s'affiche : elle ne reflète alors pas le son réel.
+- Test en simulation avec un fichier audio local : la courbe suit bien le spectre. Non vérifié sur la tablette ni avec les vraies radios.
