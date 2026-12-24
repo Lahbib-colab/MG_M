@@ -428,3 +428,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Testé en simulation (lecture, saut, fermeture, bouton Reprendre, mise en arrière-plan) ; pas sur la tablette avec de vrais films.
 
 - **Films ajoutés par lien (m3u8, flux)** : le bouton « Reprendre » de l'accueil ne les relançait pas (il n'ouvrait que les fichiers de la tablette). Il ouvre maintenant aussi les films par lien, et la position est transmise au lecteur dès le chargement. Testé en simulation avec un film par lien (lecture, fermeture, bouton Reprendre, réouverture depuis la liste) ; pas sur la tablette avec vos vrais films.
+
+## Sauvegarde automatique sur la tablette
+
+- Les liens des films, les chaînes TV et playlists, les profils, les applications et tous les réglages sont copiés automatiquement (quelques secondes après chaque modification, puis toutes les 2 minutes et quand l'application passe en arrière-plan) dans une seconde base locale. 5 copies récentes sont conservées.
+- Si les données principales disparaissent (stockage vidé ou corrompu), la dernière copie est restaurée toute seule au démarrage, avec un message. Une copie quasi vide ne remplace jamais une bonne copie.
+- Réglages > Données > « Sauvegarde automatique » > Copies : liste des 5 copies (date, nombre de liens, de chaînes), restauration d'une copie au choix et « Sauvegarder maintenant ».
+- Le stockage persistant est demandé au système pour limiter l'effacement par Android.
+- Limite : la copie est dans la même application que les données. Si on vide les données de l'application depuis les réglages Android, tout est effacé, copies comprises : pour ce cas, utilisez « Sauvegarder » (fichier) de temps en temps. Les fichiers importés (films, musiques) ne sont pas dans la copie.
+- Testé en simulation (copie automatique, perte totale du stockage, restauration au redémarrage, installation vierge) ; pas sur la tablette.

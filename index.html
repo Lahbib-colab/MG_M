@@ -1509,6 +1509,7 @@ html[data-theme=light] #appsBody .apinfo{background:rgba(255,255,255,.78);border
 <script src="player.js"></script>
 <script>
 "use strict";
+const MG_BOOT_KEYS=(()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith("mg.")).length}catch(e){return -1}})();
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ICON={
  video:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/></svg>',
@@ -3490,7 +3491,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=144;
+const APP_VER="4.0",APP_BUILD=145;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3621,6 +3622,7 @@ async function renderSettings(){const st=await storageStats(),standalone=matchMe
     ${Object.entries(N).map(([c,[l,ic]])=>sRow(ic,l,st.out[c].n?st.out[c].n+" élément"+(st.out[c].n>1?"s":"")+" · "+sizeOf(st.out[c].sz):"Vide",st.out[c].n?btn("clr:"+c,"Vider"):"")).join("")}
     ${(()=>{const a=LS.get("mg.tv",[]),f=a.filter(c=>c.fav).length;const np=LS.get("mg.tv.pl",[]).length;return sRow(ICON.tv,"Chaînes TV",a.length?a.length+" chaîne"+(a.length>1?"s":"")+(np?" · "+np+" playlist"+(np>1?"s":""):"")+(f?" · "+f+" favori"+(f>1?"s":""):""):"Vide",a.length||np?btn("clrtv","Vider"):"")})()}
     ${sRow(SI.db,"Sauvegarde","Liens des films, chaînes TV, profils et réglages (les fichiers importés ne sont pas inclus)",btn("bkexp","Sauvegarder")+btn("bkimp","Restaurer"))}
+    ${sRow(SI.db,"Sauvegarde automatique",(()=>{const t=+localStorage.getItem("mg.abk.t")||0;return t?"Dernière copie : "+new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · 5 copies conservées sur la tablette":"Copie automatique sur la tablette, restaurée si les données disparaissent"})(),btn("abkopen","Copies"))}
   </section>
   <section class="sg"><h3>Profils passagers</h3>
     ${PROF.map(x=>sRow(avHtml(x),esc(x.name),(x.kids?"Mode enfant"+(x.limit?" · "+x.limit+" min par jour":""):"Accès complet")+(x.id===PID?" · actif":""),btn("pedit:"+x.id,"Modifier"))).join("")}
@@ -3689,6 +3691,52 @@ function bkImport(){
         toast(n+" lien"+(n>1?"s restaurés":" restauré")+" · rechargement…");
         setTimeout(()=>location.reload(),1200)
       }catch(e){toast("Restauration impossible : "+(e&&e.message||e))}}})}
+/* ---------- Sauvegarde automatique sur la tablette (filet de sécurité) ----------
+ * Les liens des films, chaînes TV, profils et réglages sont copiés régulièrement dans une seconde base locale (« mg-backup »,
+ * 5 versions). Si les données principales disparaissent (stockage du navigateur vidé ou corrompu), la dernière copie est restaurée
+ * automatiquement au démarrage. Les fichiers importés (films, musiques) ne sont pas copiés, comme pour la sauvegarde manuelle. */
+const ABK={db:null,sig:"",full:"",t:0,tm:0,busy:false};
+const ABK_VOL=/(^mg\.sync\.log$|\.pos\.|^mg\.[^.]+\.pos\.|\.dur\.|\.recent$|^mg\.tv\.last$|^mg\.pid$)/;
+function abkDb(){return ABK.db||(ABK.db=new Promise((ok,ko)=>{try{const r=indexedDB.open("mg-backup",1);r.onupgradeneeded=()=>r.result.createObjectStore("s",{keyPath:"t"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}))}
+async function abkList(){try{const d=await abkDb();return await new Promise(ok=>{const q=d.transaction("s").objectStore("s").getAll();q.onsuccess=()=>ok((q.result||[]).sort((a,b)=>b.t-a.t));q.onerror=()=>ok([])})}catch{return[]}}
+async function abkPut(rec){const d=await abkDb();await new Promise((ok,ko)=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(rec);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
+async function abkTrim(keep){try{const l=await abkList(),d=await abkDb();for(const r of l.slice(keep))d.transaction("s","readwrite").objectStore("s").delete(r.t)}catch{}}
+const abkRich=d=>d&&((d.items&&d.items.length)||Object.keys(d.ls||{}).some(k=>/^mg\.(tv|apps|profiles)$/.test(k)&&d.ls[k]&&d.ls[k].length>4));
+async function abkSnap(force){if(ABK.busy)return false;ABK.busy=true;try{
+  const d=await bkBuild();for(const k of Object.keys(d.ls)){if(k==="mg.sync.log"||d.ls[k].length>1500000)delete d.ls[k]}
+  const core={ls:{},items:d.items};for(const[k,v]of Object.entries(d.ls))if(!ABK_VOL.test(k))core.ls[k]=v;
+  const sig=JSON.stringify(core),full=JSON.stringify(d.ls),now=Date.now();
+  const changed=sig!==ABK.sig,tick=full!==ABK.full&&now-ABK.t>600000;
+  if(!force&&!changed&&!tick)return false;
+  /* ne jamais remplacer une bonne copie par un état quasi vide */
+  const last=(await abkList())[0];if(last&&abkRich(last.d)&&!abkRich(d)&&!force)return false;
+  await abkPut({t:now,d});await abkTrim(5);ABK.sig=sig;ABK.full=full;ABK.t=now;try{localStorage.setItem("mg.abk.t",String(now))}catch{}
+  return true}catch(e){return false}finally{ABK.busy=false}}
+function abkTouch(k){if(typeof k==="string"&&k.startsWith("mg.")&&!ABK_VOL.test(k)){clearTimeout(ABK.tm);ABK.tm=setTimeout(()=>abkSnap(false),4000)}}
+{const si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+ Storage.prototype.setItem=function(k,v){const r=si.apply(this,arguments);if(this===localStorage)abkTouch(k);return r};
+ Storage.prototype.removeItem=function(k){const r=ri.apply(this,arguments);if(this===localStorage)abkTouch(k);return r}}
+async function abkApply(d){let n=0;const have={};
+  for(const it of d.items||[]){const c=it.cat;if(!have[c])have[c]=await dbAll(c);if(have[c].some(x=>x.url&&x.url===it.url))continue;
+    const taken=await tx("readonly",s=>s.get(it.id));const o={...it};if(taken||it.id==null)delete o.id;const id=await dbPut(o);have[c].push({...o,id});n++}
+  for(const[k,v]of Object.entries(d.ls||{})){if(k.startsWith("mg.")&&!BK_SKIP.has(k)&&k!=="mg.abk.t"&&typeof v==="string")try{localStorage.setItem(k,v)}catch{}}
+  return n}
+/* démarrage : si tout a disparu et qu'une copie existe, restauration automatique (une seule fois par session) */
+(async()=>{try{
+  if(sessionStorage.getItem("mg.abk.done")){const m=sessionStorage.getItem("mg.abk.msg");if(m){sessionStorage.removeItem("mg.abk.msg");setTimeout(()=>toast(m),1800)}}
+  else if(MG_BOOT_KEYS>=0&&MG_BOOT_KEYS<=3){const l=await abkList(),b=l.find(r=>abkRich(r.d));
+    if(b){sessionStorage.setItem("mg.abk.done","1");const n=await abkApply(b.d);sessionStorage.setItem("mg.abk.msg","Données retrouvées et restaurées (sauvegarde du "+new Date(b.t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+")");setTimeout(()=>location.reload(),300);return}}
+  setTimeout(()=>abkSnap(false),6000);setInterval(()=>abkSnap(false),120000);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)abkSnap(false)});addEventListener("pagehide",()=>{abkSnap(false)});
+  try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))navigator.storage.persist()}catch{}
+}catch(e){}})();
+function abkOpen(){abkList().then(l=>{const f=t=>new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+  modal(`<h3>Sauvegardes automatiques</h3><p class="msub">La tablette garde 5 copies récentes de vos liens de films, chaînes TV, profils et réglages. Elles se mettent à jour toutes seules.</p>
+   <div class="menu">${l.length?l.map(r=>`<div class="mrow" data-ab="${r.t}"><span class="mt"><b>${f(r.t)}</b><small>${r.d.items.length} lien${r.d.items.length>1?"s":""} · ${(()=>{try{return JSON.parse(r.d.ls["mg.tv"]||"[]").length}catch{return 0}})()} chaîne${(()=>{try{return JSON.parse(r.d.ls["mg.tv"]||"[]").length>1?"s":""}catch{return""}})()} · ${Object.keys(r.d.ls).length} réglages</small></span><span class="mi">${ICON.play}</span></div>`).join(""):'<p class="mempty">Aucune copie pour l’instant.</p>'}</div>
+   <div class="mact"><button class="btn" id="abNow">Sauvegarder maintenant</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
+    m.querySelector("#abNow").onclick=async()=>{const ok=await abkSnap(true);toast(ok?"Sauvegarde effectuée":"Sauvegarde impossible");closeModal();if(ok)abkOpen()};
+    m.addEventListener("click",async e=>{const r=e.target.closest("[data-ab]");if(!r)return;const rec=l.find(x=>String(x.t)===r.dataset.ab);if(!rec||!confirm("Restaurer la copie du "+f(rec.t)+" ? Les réglages actuels seront remplacés (les liens déjà présents ne sont pas dupliqués)."))return;
+      const n=await abkApply(rec.d);toast(n+" lien"+(n>1?"s":"")+" ajouté"+(n>1?"s":"")+" · rechargement…");setTimeout(()=>location.reload(),1200)})})})}
 async function clearCat(c){for(const i of await dbAll(c)){await dbDel(i.id);await dbDel(-1000-i.id);await dbDel(-3000-i.id)}if(cur&&cur.cat===c){aud.pause();cur=null}}
 $("#setBody").addEventListener("click",async e=>{
   const t=e.target.closest("[data-t]");if(t){setTheme(t.dataset.t);$$("#seg button").forEach(b=>b.classList.toggle("on",b===t));return}
@@ -3718,6 +3766,7 @@ $("#setBody").addEventListener("click",async e=>{
   else if(k==="tvib"){if(!navigator.vibrate)toast("Vibration non prise en charge sur cet appareil");else if(!cfg("haptic"))toast("Le retour tactile est désactivé");else haptic("win")}
   else if(k==="bkexp")bkExport()
   else if(k==="bkimp")bkImport()
+  else if(k==="abkopen")abkOpen()
   else if(k==="clrtv"){const n=LS.get("mg.tv",[]).length;if(confirm("Vider la liste des "+n+" chaîne"+(n>1?"s":"")+" TV, avec ses playlists (favoris et récentes compris) ?")){if(P)P.destroy();LS.set("mg.tv",[]);LS.set("mg.tv.pl",[]);LS.set("mg.tv.last","");TV.cur="";TV.q="";TV.g="";TV.pl="";toast("Chaînes TV vidées");renderSettings();counts()}}
   else if(k.startsWith("clr:")){const c=k.slice(4);if(confirm("Vider cette catégorie ?")){await clearCat(c);toast("Catégorie vidée");renderSettings();counts()}}
   else if(k==="inst"){if(dp){dp.prompt();dp=null}else toast("Menu Chrome ⋮ › Installer l’application")}
