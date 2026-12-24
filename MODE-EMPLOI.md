@@ -181,3 +181,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 ## Icônes des jeux
 - Les 12 jeux (Morpion, Memory, Puissance 4, Pierre-feuille-ciseaux, Plus ou moins, 2048, Snake, Casse-briques, Démineur, Simon, Taquin, Qui est-ce ?) utilisent maintenant les icônes fournies (`icons/jeux/`), dans la grille et la liste des jeux, la fiche de choix de l'adversaire et la barre de jeu. Tout jeu sans icône fournie garde l'ancien pictogramme.
+
+## Menu des jeux (nouvelle présentation)
+- Bandeau en haut : le dernier jeu joué (« Reprendre »), ou un jeu mis en avant chaque jour (« À la une »), avec un gros bouton Jouer.
+- Filtres : Tous, Seul ou contre l'ordinateur, À deux ici, Autre tablette (avec le nombre de jeux).
+- Tuiles : icône, titre, description, pictogrammes des modes de jeu disponibles et meilleur score quand il existe. La grille s'adapte à l'écran (4 colonnes en paysage, 3 en portrait, 2 sur téléphone). Les vues Liste et Flux restent disponibles avec le sélecteur en haut à droite.
