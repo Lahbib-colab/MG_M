@@ -186,3 +186,5 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Bandeau en haut : le dernier jeu joué (« Reprendre »), ou un jeu mis en avant chaque jour (« À la une »), avec un gros bouton Jouer.
 - Filtres : Tous, Seul ou contre l'ordinateur, À deux ici, Autre tablette (avec le nombre de jeux).
 - Tuiles : icône, titre, description, pictogrammes des modes de jeu disponibles et meilleur score quand il existe. La grille s'adapte à l'écran (4 colonnes en paysage, 3 en portrait, 2 sur téléphone). Les vues Liste et Flux restent disponibles avec le sélecteur en haut à droite.
+
+- Menu des jeux (ajustement) : en paysage, le bandeau est réduit et les tuiles sont plus compactes pour afficher 2 rangées complètes d'un coup ; la troisième apparaît en estompé en bas pour indiquer qu'on peut faire défiler. Toutes les tuiles sont atteignables en faisant défiler et sélectionnables au toucher.

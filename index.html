@@ -167,11 +167,13 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 .cgrid.video{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .cgrid.photo{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .cgrid.game{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}.cgrid.game .cn{font-size:14px}.cgrid.game .cs{display:none}
-.ghub{display:flex;flex-direction:column;gap:clamp(12px,2vh,20px);padding-bottom:12px}
-.ghero{--gc:#2563eb;position:relative;display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);width:100%;text-align:left;padding:clamp(14px,2.4vh,26px) clamp(16px,2.6vw,32px);border-radius:26px;color:#fff;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--gc) 62%,#0b1020),#0a1020 70%);box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .2s}
+.ghub{display:flex;flex-direction:column;gap:clamp(10px,1.8vh,18px);padding:2px 2px 28px}
+#gBody.gbh{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#gBody{scroll-padding-bottom:28px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.ghero{--gc:#2563eb;position:relative;display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);width:100%;flex:none;text-align:left;padding:clamp(10px,1.8vh,22px) clamp(16px,2.6vw,32px);border-radius:26px;color:#fff;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--gc) 62%,#0b1020),#0a1020 70%);box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .2s}
 .ghero::after{content:"";position:absolute;right:-8%;top:-40%;width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gc) 55%,transparent),transparent);opacity:.55;pointer-events:none}
 .ghero:active{transform:scale(.99)}
-.ghi{flex:none;width:clamp(72px,16vh,132px);aspect-ratio:1;display:block;position:relative;z-index:1;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}.ghi .gic{display:block;width:100%;height:100%}
+.ghi{flex:none;width:clamp(60px,12vh,116px);aspect-ratio:1;display:block;position:relative;z-index:1;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}.ghi .gic{display:block;width:100%;height:100%}
 .ghi .gic:not(.im){border-radius:22%;display:grid;place-items:center}.ghi .gic:not(.im) svg{width:60%;height:60%}
 .ght{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;position:relative;z-index:1}.ght small{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);font-weight:600}
 .ght b{font-size:clamp(22px,3.4vh,34px);font-weight:700;line-height:1.1}.ght em{font-style:normal;color:rgba(255,255,255,.78);font-size:clamp(13px,1.9vh,17px)}
@@ -182,14 +184,16 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 .gfil button small{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--mut)}
 .gfil button.on{background:var(--acc);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(47,139,255,.4)}.gfil button.on small{background:rgba(255,255,255,.25);color:#fff}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(168px,23vw,270px),1fr));gap:clamp(10px,1.8vw,18px)}
-.gtile{--gc:#2563eb;position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;padding:clamp(12px,1.8vh,18px);border-radius:22px;color:#fff;min-height:clamp(168px,26vh,230px);overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 30%,#0e1526),#0a1020 80%);box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);animation:gtin .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards;transition:transform .18s,box-shadow .18s,border-color .18s}
+.gtile{--gc:#2563eb;touch-action:manipulation;position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;padding:clamp(12px,1.8vh,18px);border-radius:22px;color:#fff;min-height:clamp(128px,19vh,200px);overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 30%,#0e1526),#0a1020 80%);box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);animation:gtin .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards;transition:transform .18s,box-shadow .18s,border-color .18s}
 .gtile::before{content:"";position:absolute;right:-30%;top:-30%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gc) 45%,transparent),transparent);opacity:.5;pointer-events:none}
 .gtile:active{transform:scale(.97)}@media(hover:hover){.gtile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--gc) 70%,#fff);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--gc) 50%,transparent)}}
-.gti{position:relative;width:clamp(54px,10vh,84px);aspect-ratio:1;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}.gti .gic{display:block;width:100%;height:100%}.gti .gic:not(.im){border-radius:22%;display:grid;place-items:center}.gti .gic:not(.im) svg{width:60%;height:60%}
+.gti{position:relative;width:clamp(44px,8vh,76px);aspect-ratio:1;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}.gti .gic{display:block;width:100%;height:100%}.gti .gic:not(.im){border-radius:22%;display:grid;place-items:center}.gti .gic:not(.im) svg{width:60%;height:60%}
 .gtt{position:relative;display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.gtt b{font-size:clamp(15px,2.3vh,19px);font-weight:650;line-height:1.15}.gtt small{color:rgba(255,255,255,.66);font-size:clamp(11.5px,1.7vh,13.5px);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gtf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}.gtf .gmd{margin:0}.gbk{font-size:12px;font-weight:700;color:#ffd666;background:rgba(255,214,102,.14);padding:3px 9px;border-radius:999px}
 @keyframes gtin{from{opacity:0;transform:translateY(14px) scale(.96)}}
 html[data-eco] .gtile{animation:none}@media (prefers-reduced-motion:reduce){.gtile{animation:none}}
+@media (orientation:landscape) and (max-height:780px){.ghero{padding:8px 18px;border-radius:20px}.ghi{width:clamp(48px,10vh,64px)}.ght b{font-size:clamp(18px,3vh,24px)}.ght em,.ght .gmd{display:none}.ghp{padding:8px 20px}.gfil button{padding:6px 14px}.gtile{min-height:clamp(118px,25vh,150px);gap:6px;padding:12px 14px}.gti{width:clamp(40px,8vh,56px)}.gtiles{gap:10px}.gtile .gtt small{-webkit-line-clamp:1}.gtile .gmd i{width:24px;height:24px}}
+@media (max-height:640px){.ght em,.ght .gmd{display:none}.ghero{border-radius:20px}.gtt small{-webkit-line-clamp:1}.gtile{min-height:112px}}
 @media (max-width:700px){.ghero{flex-wrap:wrap}.ghp{width:100%;text-align:center}.gtiles{grid-template-columns:repeat(2,1fr)}}
 @media (orientation:portrait) and (min-width:701px){.gtiles{grid-template-columns:repeat(3,1fr)}}
 .glist{display:flex;flex-direction:column;gap:8px}.grow{display:flex;align-items:center;gap:14px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--chip);border:1px solid var(--line);text-align:left;width:100%;min-height:64px}
@@ -2098,7 +2102,7 @@ const GAMES=[
 const GICONS=new Set(["morpion","memory","p4","pfc","nombre","g2048","snake","casse","mines","simon","taquin","quiest"]);
 const gicon=g=>GICONS.has(g.id)?`<span class="gic im"><img src="icons/jeux/${g.id}.webp" alt="" decoding="async"></span>`:`<span class="gic" style="background:${g.c}">${FL[g.id]}</span>`;
 const gameCover=g=>GICONS.has(g.id)?`<div class="cov g im"><img src="icons/jeux/${g.id}.webp" alt="" loading="lazy" decoding="async"></div>`:`<div class="cov g" style="background:${g.c}"><span class="ci">${FL[g.id]}</span></div>`;
-function renderGames(){gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";let mode=LS.get(pk("view.jeux"),"grid");if(!["list","grid","flow"].includes(mode))mode="grid";
+function renderGames(){$("#gBody").classList.remove("gbh");gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";let mode=LS.get(pk("view.jeux"),"grid");if(!["list","grid","flow"].includes(mode))mode="grid";
   $("#gExtra").innerHTML=toggleHtml(["list","grid","flow"],mode);bindToggle($("#gExtra"),pk("view.jeux"),renderGames);
   if(mode==="list"){const rec=LS.get(pk("gbest"),{});
     $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}">${gicon(g)}<span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl">▶ Jouer</span></button>`).join("")+"</div>";
@@ -2113,7 +2117,7 @@ function renderGameHub(){const body=$("#gBody"),last=GAMES.find(g=>g.id===LS.get
   const mdc=g=>g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join(""),bk=g=>{const v=gBest(g.id);return v?`<span class="gbk" title="Meilleur score">★ ${esc(String(v))}</span>`:""};
   const tile=(g,i)=>`<button class="gtile" data-id="${g.id}" style="--gc:${g.c};--d:${Math.min(i,14)*35}ms"><span class="gti">${gicon(g)}</span><span class="gtt"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gtf"><span class="gmd">${mdc(g)}</span>${bk(g)}</span></button>`;
   const draw=()=>{const l=GAMES.filter(g=>gHas(g,GFILTER));
-    body.innerHTML=`<div class="ghub"><button class="ghero" data-id="${last.id}" style="--gc:${last.c}"><span class="ghi">${gicon(last)}</span><span class="ght"><small>${resume?"Reprendre":"À la une"}</small><b>${esc(last.t)}</b><em>${esc(last.d)}</em><span class="gmd">${mdc(last)}</span></span><span class="ghp">▶ Jouer</span></button>
+    body.classList.add("gbh");body.innerHTML=`<div class="ghub"><button class="ghero" data-id="${last.id}" style="--gc:${last.c}"><span class="ghi">${gicon(last)}</span><span class="ght"><small>${resume?"Reprendre":"À la une"}</small><b>${esc(last.t)}</b><em>${esc(last.d)}</em><span class="gmd">${mdc(last)}</span></span><span class="ghp">▶ Jouer</span></button>
       <div class="gfil">${GFIL.map(([k,t])=>`<button class="${GFILTER===k?"on":""}" data-f="${k}">${esc(t)}${k?`<small>${GAMES.filter(g=>gHas(g,k)).length}</small>`:`<small>${GAMES.length}</small>`}</button>`).join("")}</div>
       <div class="gtiles">${l.map(tile).join("")||'<p class="mempty">Aucun jeu.</p>'}</div></div>`;
     body.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{haptic("tap");playGame(GAMES.find(g=>g.id===b.dataset.id))});
@@ -2151,7 +2155,7 @@ function remoteState(){const M=window.MGSync;if(!M)return{ok:false,why:"Synchron
 function gLeave(){const c=GNET.cur;GNET.cur=null;if(c&&!c.left&&window.MGSync)try{MGSync.gameSend({gid:c.gid,op:"leave"})}catch{}}
 const OPPN={cpu:["Ordinateur","Trois niveaux de difficulté",ICON.cpu],local:["À deux ici","Chacun son tour sur cette tablette",ICON.duo],remote:["Autre tablette","Partie en direct via la synchronisation",ICON.tabs],solo:["Seul","Sans adversaire",ICON.solo]};
 const LVN={easy:"Facile",mid:"Moyen",hard:"Difficile"};
-function playGame(g){LS.set(pk("glast"),g.id);gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
+function playGame(g){$("#gBody").classList.remove("gbh");LS.set(pk("glast"),g.id);gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
 function gSetup(g,el){const pb=el.parentElement&&el.parentElement.querySelector(".gbar");if(pb)pb.remove();el.classList.remove("gshell","gover");if(el.__mo){el.__mo.disconnect();el.__mo=null}const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
   if(g.modes.length===1)return gStart(g,el,opp,lvl);
   const draw=()=>{const rs=remoteState();
@@ -2920,7 +2924,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=104;
+const APP_VER="4.0",APP_BUILD=105;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
