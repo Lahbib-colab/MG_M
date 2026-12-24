@@ -312,3 +312,8 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 - L'égaliseur en courbe sur la jaquette est supprimé, ainsi que le lancement des radios avec CORS qu'il nécessitait. La lecture des radios est identique à avant.
 - La sélection de jaquette (liseré de verre, halo, titre en accent) est conservée.
+
+## Logo de la chaîne dans le bandeau TV
+
+- Le logo de la chaîne (celui de la playlist) s'affiche dans une tuile de verre blanche à gauche du nom, dans le bandeau du lecteur TV. S'il n'y a pas de logo ou s'il ne charge pas, la tuile est masquée. Rien pour les films.
+- Testé en simulation avec un logo local ; pas vérifié avec de vrais logos de playlists sur la tablette.
