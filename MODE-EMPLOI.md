@@ -323,3 +323,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Quand le guide est disponible pour la chaîne, le bandeau affiche sous le nom : « En ce moment » (titre, horaires, minutes restantes, barre de progression) puis « Ensuite » (heure, titre), et un bouton « Programme » qui ouvre le guide complet.
 - Le panneau EPG qui était en haut de l'image est masqué pour la TV (le contenu est repris dans le bandeau). Sans guide pour la chaîne, rien ne s'affiche de plus.
 - Testé en simulation avec de fausses données de programme ; pas vérifié avec un vrai guide XMLTV / Xtream sur la tablette.
+
+## Bouton « Programme » et menu du guide (premium)
+
+- Le bouton « Programme » devient un bouton rond en verre (icône calendrier) rangé avec les boutons sous-titres / réglages / plein écran, en haut à droite du bandeau TV. Il n'apparaît que si le guide est disponible pour la chaîne.
+- La pastille « DIRECT » est alignée sur cette rangée de boutons.
+- Le menu du guide est une fenêtre de verre : logo et nom de la chaîne, « En ce moment » en surbrillance avec barre de progression, séparateurs « Aujourd'hui / Demain », heure, titre, description (2 lignes) et durée de chaque programme.
+- Testé en simulation avec de fausses données ; pas avec le vrai guide sur la tablette.

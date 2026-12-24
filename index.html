@@ -1022,13 +1022,13 @@ body.tvfs{overflow:hidden}
 #ovV .vhud b{font-size:clamp(18px,2.3vw,28px);letter-spacing:.005em}
 #ovV .vhud small{font-size:clamp(12px,1.35vw,15px);color:rgba(225,234,255,.8)}
 #ovV .vlive{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,60,70,.9);color:#fff;font-weight:700;letter-spacing:.1em;font-size:11px;box-shadow:0 4px 14px rgba(255,50,60,.5)}
-#ovV .cc.fsb,#ovV .cc.zl,#ovV .cc.qb,#ovV #ccBtn{top:auto;bottom:70px;width:48px;height:48px;font-size:24px;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:4}
+#ovV .cc.fsb,#ovV .cc.zl,#ovV .cc.qb,#ovV #ccBtn,#ovV #epgBtn{top:auto;bottom:70px;width:48px;height:48px;font-size:24px;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:4}
 #ovV .cc.qb{right:28px}#ovV #ccBtn{right:86px}#ovV.tv .cc.fsb,#ovV.tv .cc.zl{right:28px}#ovV.tv .cc.qb{right:86px}#ovV.tv #ccBtn{right:144px}#ovV.tv .vhud,#ovV.tv.inl .vhud{padding-right:226px}
 #ovV .cc:active{transform:scale(.92);background:rgba(255,255,255,.3)}
 #ovV.tv #epg{top:max(2vh,12px)}
 #vid::-webkit-media-controls-overlay-play-button{display:none!important}
 #ovV.tv .vhud,#ovV.tv.inl .vhud{bottom:18px}
-#ovV.tv .cc.fsb,#ovV.tv .cc.zl,#ovV.tv .cc.qb,#ovV.tv #ccBtn{bottom:32px}
+#ovV.tv .cc.fsb,#ovV.tv .cc.zl,#ovV.tv .cc.qb,#ovV.tv #ccBtn,#ovV.tv #epgBtn{bottom:32px}
 #ovV.tv .msg:not(.big){bottom:104px}
 #ovV.tv .chbar{top:calc(50% - 30px)}
 .tvside .tvg{display:flex;flex-wrap:wrap;gap:7px;overflow-x:hidden;overflow-y:auto;max-height:112px;padding:6px 14px 10px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent)}
@@ -1281,6 +1281,30 @@ html[data-theme=light] .card.cur .cn{color:var(--acc)}
 #vEpg .eAll{pointer-events:auto;position:absolute;right:0;bottom:0;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #ovV.tv .vhud .vtt{flex:1 1 0}
 @media (max-width:700px){#vEpg{padding-right:0}#vEpg .eAll{position:static;align-self:flex-start}}
+
+/* bouton « Programme » rangé avec les boutons du bandeau + menu premium */
+#epgBtn{display:none}#ovV.hasEpg.tv #epgBtn{display:grid}
+#ovV.tv #epgBtn{right:202px}
+#ovV.tv.hasEpg .vhud,#ovV.tv.hasEpg.inl .vhud{padding-right:284px}
+#vEpg{padding-right:0!important}
+#ovV.idle #epgBtn{opacity:0;pointer-events:none}
+.mp.epm{width:min(640px,92vw);max-height:84vh;display:flex;flex-direction:column;padding:20px 18px 16px}
+.eph{display:flex;align-items:center;gap:14px;padding:2px 6px 14px}
+.epl{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;padding:7px;background:linear-gradient(160deg,#fff,rgba(255,255,255,.86));box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1.5px 0 #fff}.epl img{max-width:100%;max-height:100%;object-fit:contain}
+.ept small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--acc2)}.ept b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+.epl2{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 4px 6px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 8px,#000 calc(100% - 22px),transparent)}
+.epd{position:sticky;top:0;z-index:1;margin:12px 0 6px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+.epr{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;margin-bottom:6px;border-radius:18px;background:var(--lg-card,rgba(255,255,255,.06));border:1px solid transparent}
+.epr time{flex:none;width:50px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt2);padding-top:1px}
+.epi{flex:1;min-width:0}.epi b{display:block;font-size:16px;font-weight:600;line-height:1.3}
+.epi small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mut)}
+.epr em{flex:none;font-style:normal;font-size:12px;color:var(--mut);padding:3px 9px;border-radius:999px;background:var(--chip)}
+.epr.now{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 34%,transparent),color-mix(in srgb,var(--acc) 12%,transparent));border-color:color-mix(in srgb,var(--acc) 60%,#fff 25%);box-shadow:0 8px 22px -10px rgba(31,120,240,.6),inset 0 1.5px 0 rgba(255,255,255,.3)}
+.epr.now time{color:var(--acc2)}
+.epbar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:9px}.epbar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5aa6ff,#8a7bff);box-shadow:0 0 10px rgba(90,166,255,.7)}
+html[data-theme=light] .epbar{background:rgba(20,50,110,.14)}
+#ovV.tv .vhud .vlive{position:absolute;top:26px;right:206px;margin:0}
+#ovV.tv.hasEpg .vhud .vlive{right:264px;margin:0}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1375,7 +1399,7 @@ html[data-theme=light] .card.cur .cn{color:var(--acc)}
 <section class="view" id="v-apps"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2>Applications</h2><button class="btn ghost" id="appsEdit">Modifier</button><button class="btn" id="appsAdd"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bt"> Ajouter</span></button></div><div class="vb" id="appsBody"></div></section>
 <section class="view" id="v-set"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="setTitle">Réglages</h2></div><div class="vb" id="setBody"></div></section>
 
-<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vlogo" id="vLogo"></span><span class="vtt"><b id="vTitle"></b><small id="vSub"></small><div id="vEpg"></div></span><span class="vlive" id="vLive">DIRECT</span><div class="vprog" id="vProg"><button type="button" id="vpBack" aria-label="Reculer de 10 secondes"></button><button type="button" id="vpPlay" class="pp" aria-label="Lecture / pause"></button><button type="button" id="vpFwd" aria-label="Avancer de 10 secondes"></button><time id="vpCur">0:00</time><input type="range" id="vpSeek" min="0" max="1000" step="1" value="0" aria-label="Position de lecture"><time id="vpDur">0:00</time></div><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button></div><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><div class="chbar tvonly" id="chBar"><button class="nav p" id="chPrev" aria-label="Chaîne précédente"></button><i class="chl" aria-hidden="true">CH</i><button class="nav n" id="chNext" aria-label="Chaîne suivante"></button></div><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
+<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vlogo" id="vLogo"></span><span class="vtt"><b id="vTitle"></b><small id="vSub"></small><div id="vEpg"></div></span><span class="vlive" id="vLive">DIRECT</span><div class="vprog" id="vProg"><button type="button" id="vpBack" aria-label="Reculer de 10 secondes"></button><button type="button" id="vpPlay" class="pp" aria-label="Lecture / pause"></button><button type="button" id="vpFwd" aria-label="Avancer de 10 secondes"></button><time id="vpCur">0:00</time><input type="range" id="vpSeek" min="0" max="1000" step="1" value="0" aria-label="Position de lecture"><time id="vpDur">0:00</time></div><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><button class="cc" id="epgBtn" type="button" data-eall aria-label="Programme TV"></button><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button></div><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><div class="chbar tvonly" id="chBar"><button class="nav p" id="chPrev" aria-label="Chaîne précédente"></button><i class="chl" aria-hidden="true">CH</i><button class="nav n" id="chNext" aria-label="Chaîne suivante"></button></div><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
 <div class="overlay" id="ovS"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="scF" title="SoundCloud" allow="autoplay; encrypted-media" style="width:min(94vw,1000px);height:min(82vh,460px);border:0;border-radius:18px;background:#111"></iframe></div>
 <div class="overlay" id="ovP"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nav p" id="pPrev" aria-label="Précédente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img id="pImg" alt=""><button class="nav n" id="pNext" aria-label="Suivante"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn" id="pPlay" style="position:absolute;bottom:4vh;z-index:3"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z" fill="currentColor"/></svg> Diaporama</button></div>
 
@@ -2036,7 +2060,7 @@ function epgBanner(){const v=$("#vEpg");if(!v)return;const ov=$("#ovV"),c=TV.cur
   const nn=c&&ov.classList.contains("on")&&ov.classList.contains("tv")?epgNowNext(c):null;
   if(!nn){v.innerHTML="";v.classList.remove("on");ov.classList.remove("hasEpg");return}
   const n=nn.now,x=nn.next,t=Date.now();
-  v.innerHTML=(n?`<span class="eN"><em>En ce moment</em><b>${esc(n[2]||"Programme")}</b><time>${hm(n[0])} – ${hm(n[1])} · ${Math.max(1,Math.round((n[1]-t)/60000))} min</time></span><i class="eBar"><u style="width:${Math.max(2,Math.min(100,(t-n[0])/(n[1]-n[0])*100)).toFixed(1)}%"></u></i>`:"")+(x?`<span class="eX"><em>Ensuite · ${hm(x[0])}</em><b>${esc(x[2]||"Programme")}</b></span>`:"")+`<button type="button" class="eAll" data-eall>Programme</button>`;
+  v.innerHTML=(n?`<span class="eN"><em>En ce moment</em><b>${esc(n[2]||"Programme")}</b><time>${hm(n[0])} – ${hm(n[1])} · ${Math.max(1,Math.round((n[1]-t)/60000))} min</time></span><i class="eBar"><u style="width:${Math.max(2,Math.min(100,(t-n[0])/(n[1]-n[0])*100)).toFixed(1)}%"></u></i>`:"")+(x?`<span class="eX"><em>Ensuite · ${hm(x[0])}</em><b>${esc(x[2]||"Programme")}</b></span>`:"")+``;
   v.classList.add("on");ov.classList.add("hasEpg")}
 function epgPaint0(){const b=$("#epg");if(!b)return;const c=TV.cur&&tvAll().find(x=>x.id===TV.cur);
   if(!c||!$("#ovV").classList.contains("on")||!$("#ovV").classList.contains("tv")){b.classList.remove("on");return}
@@ -2044,8 +2068,12 @@ function epgPaint0(){const b=$("#epg");if(!b)return;const c=TV.cur&&tvAll().find
   const n=nn.now,x=nn.next,t=Date.now();
   b.innerHTML=(n?`<div><span class="eK">En ce moment</span><b>${esc(n[2]||"Programme")}</b><small>${hm(n[0])} – ${hm(n[1])} · encore ${Math.max(1,Math.round((n[1]-t)/60000))} min</small><i class="eBar"><u style="width:${Math.max(2,Math.min(100,(t-n[0])/(n[1]-n[0])*100)).toFixed(1)}%"></u></i>${n[3]?`<p>${esc(n[3])}</p>`:""}</div>`:"")+(x?`<div class="${n?"eNx":""}"><span class="eK">Ensuite · ${hm(x[0])}</span><b>${esc(x[2]||"Programme")}</b></div>`:"")+`<button class="eAll" data-eall>Tout le programme</button>`;
   b.classList.add("on")}
-function epgOpenAll(){const c=TV.cur&&tvAll().find(x=>x.id===TV.cur),L=epgOf(c);if(!L)return;const t=Date.now(),rows=L.filter(x=>x[1]>t).slice(0,40).map(x=>`<div class="eRow ${x[0]<=t?"now":""}"><time>${hm(x[0])}</time><span><b>${esc(x[2]||"Programme")}</b>${x[3]?`<small>${esc(x[3])}</small>`:""}</span></div>`).join("");
-  modal(`<h3>${esc(c.name)}</h3><div style="max-height:60vh;overflow:auto">${rows||'<p class="mempty">Aucun programme à venir.</p>'}</div><div class="mact"><button class="btn ghost" data-close>Fermer</button></div>`)}
+function epgOpenAll(){const c=TV.cur&&tvAll().find(x=>x.id===TV.cur),L=epgOf(c);if(!L)return;const t=Date.now();
+  const dayK=x=>new Date(x).toDateString(),today=dayK(t),tom=dayK(t+864e5),dl=x=>dayK(x)===today?"Aujourd’hui":dayK(x)===tom?"Demain":new Date(x).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const l=L.filter(x=>x[1]>t).slice(0,60);let last="",rows=l.map(x=>{const now=x[0]<=t,h=now?"":(dayK(x[0])!==last?`<div class="epd">${dl(x[0])}</div>`:"");if(!now)last=dayK(x[0]);else last=dayK(t);
+    const pr=now?Math.max(2,Math.min(100,(t-x[0])/(x[1]-x[0])*100)):0,du=Math.max(1,Math.round((x[1]-x[0])/60000));
+    return (now?`<div class="epd">En ce moment</div>`:"")+h+`<div class="epr ${now?"now":""}"><time>${hm(x[0])}</time><span class="epi"><b>${esc(x[2]||"Programme")}</b>${x[3]?`<small>${esc(x[3])}</small>`:""}${now?`<i class="epbar"><u style="width:${pr.toFixed(1)}%"></u></i>`:""}</span><em>${du>=60?Math.floor(du/60)+" h"+(du%60?" "+String(du%60).padStart(2,"0"):""):du+" min"}</em></div>`}).join("");
+  modal(`<div class="eph">${c.logo?`<span class="epl"><img src="${esc(c.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:""}<span class="ept"><small>Programme TV</small><b>${esc(c.name)}</b></span></div><div class="epl2" id="epL">${rows||'<p class="mempty">Aucun programme à venir.</p>'}</div><div class="mact"><button class="btn" data-close>Fermer</button></div>`,m=>{m.classList.add("epm")})}
 function epgStart(c){epgPaint();if(!c)return;const pl=plAll().find(x=>x.id===c.pl);if(!pl)return;if(pl.type==="xtream"&&c.sid!=null)epgXtream(c,pl);else epgLoadPl(pl)}
 setInterval(()=>{if(TV.cur&&$("#ovV").classList.contains("on")){epgPaint();const c=tvAll().find(x=>x.id===TV.cur),pl=c&&plAll().find(x=>x.id===c.pl);if(c&&pl&&pl.type==="xtream"&&c.sid!=null)epgXtream(c,pl);else if(pl&&!EPG.busy.has(pl.id)&&EPG.pl.get(pl.id)&&Date.now()-EPG.pl.get(pl.id).t>6*36e5)epgLoadPl(pl,true)}},30000);
 document.addEventListener("click",e=>{if(e.target.closest("[data-eall]"))epgOpenAll()});
@@ -2399,7 +2427,7 @@ function openLinkImport(mode){const tv=mode==="tv";let found=[],page="",busy=fal
     if(e.target.closest("[data-diag]")){try{await navigator.clipboard.writeText(lastDiag);toast("Diagnostic copié : collez-le dans votre message")}catch{m.querySelector("details.liadv").open=true;m.querySelector("#liT").value=lastDiag;toast("Copie impossible : le texte est dans le champ, sélectionnez-le et copiez-le")}return}
     if(e.target.closest("[data-file]")){const fi=document.createElement("input");fi.type="file";fi.accept=".m3u,.m3u8,.html,.htm,.json,.txt,text/*,application/json";fi.onchange=async()=>{const f=fi.files[0];if(f){m.querySelector("#liT").value=await f.text();m.querySelector("#liU").value=m.querySelector("#liU").value||"";analyze()}};fi.click()}};
   setTimeout(()=>{const u=m.querySelector("#liU");if(u&&!u.value&&!m.contains(document.activeElement))u.focus()},60)})}
-$("#qBtn").innerHTML=ICON.gear;$("#chList").innerHTML=ICON.chlist;$("#chPrev").innerHTML=ICON.chprev;$("#chNext").innerHTML=ICON.chnext;
+$("#epgBtn").innerHTML='<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>';$("#qBtn").innerHTML=ICON.gear;$("#chList").innerHTML=ICON.chlist;$("#chPrev").innerHTML=ICON.chprev;$("#chNext").innerHTML=ICON.chnext;
 
 /* ---------- Photos ---------- */
 let pi=0,slide=null;
@@ -3295,7 +3323,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=126;
+const APP_VER="4.0",APP_BUILD=127;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
