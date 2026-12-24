@@ -275,3 +275,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Transition : fondu de l'image et du son (≈1 s) puis le film suivant démarre avec un fondu entrant.
 - « Annuler » désactive l'enchaînement pour le film en cours. Non actif pour les chaînes TV.
 - Testé en simulation seulement (Chromium, 2 vidéos générées), pas sur la tablette.
+
+## Thème clair amélioré
+
+- Accueil : tuiles et carte « Reprendre » en verre blanc avec textes sombres et teinte douce par catégorie (au lieu du verre fumé sombre).
+- Jeux : bandeau « À la une » et cartes en verre clair teinté à la couleur du jeu ; boutons « Jouer » bleus.
+- Sélecteurs (segments) et champs de recherche allégés, plus lisibles ; panneaux Chaînes TV en verre blanc ; fond des fenêtres plus clair.
+- Le thème sombre n'est pas modifié. Vérifié en simulation (Chromium 1280×800), pas sur la tablette.

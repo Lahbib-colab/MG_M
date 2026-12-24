@@ -1190,6 +1190,50 @@ html:not([data-theme=light]) .hubt.on .hi{color:#fff}
 .nfcard .nfb{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin:4px 0}.nfcard .nfb u{display:block;height:100%;background:linear-gradient(90deg,#5aa2ff,#8a6bff);transition:width .6s linear}
 .nfcard .nfa{display:flex;gap:8px}.nfcard .nfa .btn{flex:1;justify-content:center;padding:.55em .8em;font-size:14px}
 #ovV.idle .nfcard{opacity:1}
+
+/* ===== THÈME CLAIR PREMIUM : verre blanc, textes sombres, teintes douces ===== */
+html[data-theme=light]{--cardbg:rgba(255,255,255,.62);--chip:rgba(20,50,110,.07);--lg-sh:0 10px 30px rgba(30,60,120,.16)}
+html[data-theme=light] #mdl{background:rgba(206,218,238,.5);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+html[data-theme=light] .mp{box-shadow:var(--lg-hi),0 24px 60px rgba(30,60,120,.28)}
+html[data-theme=light] .dock{box-shadow:var(--lg-hi),0 12px 36px rgba(30,60,120,.2)}
+/* accueil */
+html[data-theme=light] .tiles .tile,html[data-eco][data-theme=light] .tiles .tile{--ic:#16315f;color:var(--txt);background:linear-gradient(162deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.62) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1.5px 0 #fff,0 16px 36px -14px rgba(30,60,120,.38)}
+html[data-theme=light] .tiles .tile::before{background:radial-gradient(120% 72% at 18% 0%,rgba(255,255,255,.7),transparent 56%),radial-gradient(95% 85% at 100% 100%,var(--tint,transparent),transparent 70%)}
+html[data-theme=light] .tiles .tile::after{background:linear-gradient(90deg,transparent,#fff,transparent)}
+html[data-theme=light] .tiles .tile .ico{color:#1a4fb0}
+html[data-theme=light] .tiles .tile .cnt{color:var(--mut)}
+html[data-theme=light] .tiles .tile.sel,html[data-eco][data-theme=light] .tiles .tile.sel{background:linear-gradient(162deg,#fff,rgba(255,255,255,.8));box-shadow:inset 0 0 0 1.5px rgba(31,120,240,.55),inset 0 1.5px 0 #fff,0 22px 44px -12px rgba(30,60,120,.45),0 0 34px -6px var(--tint,rgba(31,120,240,.4))}
+html[data-theme=light] .tiles .t-films{--tint:rgba(60,120,255,.30)}html[data-theme=light] .tiles .t-musique{--tint:rgba(170,90,255,.26)}html[data-theme=light] .tiles .t-jeux{--tint:rgba(20,180,230,.28)}html[data-theme=light] .tiles .t-tv{--tint:rgba(255,120,80,.26)}html[data-theme=light] .tiles .t-livres{--tint:rgba(255,170,60,.28)}html[data-theme=light] .tiles .t-photos{--tint:rgba(40,200,120,.26)}
+html[data-theme=light] .shelf .resume,html[data-eco][data-theme=light] .shelf .resume{background:linear-gradient(162deg,rgba(255,255,255,.9),rgba(255,255,255,.62));color:var(--txt);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1.5px 0 #fff,0 12px 30px -12px rgba(30,60,120,.35)}
+html[data-theme=light] .shelf .resume .t2{color:var(--mut)}
+/* sélecteurs segmentés */
+html[data-theme=light] .seg{background:rgba(20,50,110,.08);box-shadow:inset 0 1.5px 4px rgba(30,60,120,.14);border-color:rgba(255,255,255,.9)}
+html[data-theme=light] .seg button{background:transparent;border-color:transparent;color:var(--txt2)}
+html[data-theme=light] .seg button.on{background:linear-gradient(180deg,#4b9bff,#1f78f0);color:#fff;box-shadow:0 4px 12px rgba(31,120,240,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+html[data-theme=light] .bpseg{background:rgba(20,50,110,.08);border-color:rgba(255,255,255,.9)}
+html[data-theme=light] .ptxt,html[data-theme=light] .srow input[type=number]{background:rgba(255,255,255,.75);box-shadow:inset 0 1.5px 4px rgba(30,60,120,.12);border-color:rgba(30,60,120,.14);color:var(--txt)}
+html[data-theme=light] .ptxt::placeholder{color:#6b7da3}
+/* jeux */
+html[data-theme=light] .ghero{color:var(--txt);border-color:rgba(255,255,255,.95);background:radial-gradient(120% 160% at 0% 0%,color-mix(in srgb,var(--gc) 26%,#fff),rgba(255,255,255,.85) 72%);box-shadow:0 12px 30px -12px rgba(30,60,120,.35),inset 0 1.5px 0 #fff}
+html[data-theme=light] .ghero::after{opacity:.35}
+html[data-theme=light] .ght small{color:var(--mut)}html[data-theme=light] .ght em{color:var(--txt2)}
+html[data-theme=light] .ghi{filter:drop-shadow(0 8px 16px rgba(30,60,120,.3))}
+html[data-theme=light] .ght .gmd,html[data-theme=light] .gtf .gmd{color:var(--txt2)}
+html[data-theme=light] .ght .gmd i,html[data-theme=light] .gtf .gmd i{background:rgba(20,50,110,.09)}
+html[data-theme=light] .ghp{background:linear-gradient(180deg,#4b9bff,#1f78f0);color:#fff;box-shadow:0 8px 20px rgba(31,120,240,.4)}
+html[data-theme=light] .gtile{color:var(--txt);border-color:rgba(255,255,255,.95);background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 22%,#fff),rgba(255,255,255,.82) 78%);box-shadow:0 8px 22px -10px rgba(30,60,120,.35),inset 0 1.5px 0 #fff}
+html[data-theme=light] .gtile::before{opacity:.28}
+html[data-theme=light] .gtt small{color:var(--mut)}
+html[data-theme=light] .gtile .gmd,html[data-theme=light] .gtile .gmd i{color:var(--txt2)}
+html[data-theme=light] .gtile .gmd i{background:rgba(20,50,110,.09)}
+html[data-theme=light] .gbk{color:#8a5a00;background:rgba(255,190,40,.22)}
+html[data-theme=light] .gti{filter:drop-shadow(0 4px 10px rgba(30,60,120,.3))}
+html[data-theme=light] .gfil button small{background:rgba(20,50,110,.1)}
+html[data-theme=light] .grow{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.95)}
+/* chaînes TV */
+html[data-theme=light] .tvmain{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.9);box-shadow:inset 0 1.5px 0 #fff,0 10px 30px -14px rgba(30,60,120,.3)}
+html[data-theme=light] .tvside{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 14px 34px -14px rgba(30,60,120,.35)}
+html[data-theme=light] #tvEmpty{color:var(--mut)}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3194,7 +3238,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=118;
+const APP_VER="4.0",APP_BUILD=119;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
