@@ -828,6 +828,13 @@ html[data-eco] .overlay .vspin,html[data-motion="reduce"] .overlay .vspin{animat
 .overlay .msg.big[style*="block"]{display:flex!important}
 .overlay .msg.big b{font-size:19px}.overlay .msg.big span{color:var(--mut);font-size:15px}.overlay .msg.big .mact{justify-content:center;margin-top:10px}
 .overlay .golive{position:absolute;bottom:15vh;left:50%;transform:translateX(-50%);z-index:3}
+#ovV .chbar{position:absolute;right:max(1.6vw,10px);top:50%;transform:translateY(-50%);z-index:3;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:999px;background:rgba(8,14,28,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);transition:opacity .3s}
+#ovV.tv .chbar{display:flex}
+#ovV .chbar .nav{position:static;margin:0;width:50px;height:50px;background:transparent;border:0}
+#ovV .chbar .nav svg{transform:rotate(90deg)}
+#ovV .chbar .nav:active{background:rgba(255,255,255,.14)}
+#ovV .chbar .chl{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--mut);font-weight:600}
+#ovV.idle .chbar{opacity:0;pointer-events:none}
 #ovV .close,#ovV .cc,#ovV .vhud,#ovV .nav,#ovV .golive{transition:opacity .3s}
 #ovV.idle .close,#ovV.idle .cc,#ovV.idle .vhud,#ovV.idle #epg,#ovV.idle .nav,#ovV.idle .golive{opacity:0;pointer-events:none}
 .tvbar{display:flex;flex-direction:column;gap:10px;width:100%;margin-bottom:12px}
@@ -1050,7 +1057,7 @@ body.tvfs{overflow:hidden}
 <section class="view" id="v-apps"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2>Applications</h2><button class="btn ghost" id="appsEdit">Modifier</button><button class="btn" id="appsAdd"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bt"> Ajouter</span></button></div><div class="vb" id="appsBody"></div></section>
 <section class="view" id="v-set"><div class="vh"><button class="ib btn ghost" data-back><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="bt"> Accueil</span></button><h2 id="setTitle">Réglages</h2></div><div class="vb" id="setBody"></div></section>
 
-<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vtt"><b id="vTitle"></b><small id="vSub"></small></span><span class="vlive" id="vLive">DIRECT</span></div><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><button class="nav p tvonly" id="chPrev" aria-label="Chaîne précédente"></button><button class="nav n tvonly" id="chNext" aria-label="Chaîne suivante"></button><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
+<div class="overlay" id="ovV"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cc" id="ccBtn" aria-label="Sous-titres"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.200a2.600 2.600 0 1 0 0 3.600M17 10.200a2.600 2.600 0 1 0 0 3.600"/></svg></button><div id="epg" aria-live="polite"></div><div class="vhud" id="vHud"><span class="vtt"><b id="vTitle"></b><small id="vSub"></small></span><span class="vlive" id="vLive">DIRECT</span></div><button class="cc qb" id="qBtn" aria-label="Options de lecture"></button><button class="cc zl tvonly" id="chList" aria-label="Liste des chaînes"></button><button class="cc fsb inlonly" id="fsBtn" aria-label="Plein écran"></button><button class="cc tg inlonly" id="tvTog" aria-label="Afficher ou masquer la liste des chaînes"></button><div class="chbar tvonly" id="chBar"><button class="nav p" id="chPrev" aria-label="Chaîne précédente"></button><i class="chl" aria-hidden="true">CH</i><button class="nav n" id="chNext" aria-label="Chaîne suivante"></button></div><video id="vid" controls playsinline></video><div class="vspin" id="vSpin"></div><button class="btn golive" id="vGoLive" style="display:none">Revenir au direct</button><div class="msg" id="vMsg"></div></div>
 <div class="overlay" id="ovS"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="scF" title="SoundCloud" allow="autoplay; encrypted-media" style="width:min(94vw,1000px);height:min(82vh,460px);border:0;border-radius:18px;background:#111"></iframe></div>
 <div class="overlay" id="ovP"><button class="close" data-ovx aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="nav p" id="pPrev" aria-label="Précédente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><img id="pImg" alt=""><button class="nav n" id="pNext" aria-label="Suivante"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn" id="pPlay" style="position:absolute;bottom:4vh;z-index:3"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z" fill="currentColor"/></svg> Diaporama</button></div>
 
@@ -2794,7 +2801,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=93;
+const APP_VER="4.0",APP_BUILD=94;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

@@ -153,3 +153,6 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - L'image remplit maintenant tout l'écran quelle que soit la tablette ou l'orientation (plus de bandes noires en haut ou à droite) ; le cadrage reste centré sur le visage.
 - Consigne vocale : un appui sur l'écran ne provoque plus de répétition de l'annonce (les phrases programmées sont annulées dès que la voix est lancée à la main), et l'invitation « Touchez l'écran pour activer la voix » disparaît dès que la voix démarre.
 - Testé en simulation (Chromium, synthèse vocale simulée) ; pas sur la vraie tablette.
+
+## Changement de chaîne
+- Les flèches de changement de chaîne sont regroupées dans une petite barre verticale à droite du lecteur TV (flèche haut = chaîne précédente, flèche bas = suivante). Elle s'estompe avec les autres commandes.
