@@ -200,3 +200,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Zone de jeu agrandie (format 16:10, jusqu'à ~1280 px de large) : la barre de titre du jeu est supprimée, le score, les vies, le niveau, les billes et le record sont en pastilles flottantes dans le jeu, le bouton ⏸ est en haut à gauche.
 - Menu pause redessiné : en-tête avec pastille de difficulté, 4 tuiles de stats, bouton « Reprendre » dégradé, tuiles Recommencer / Bonus / Retour aux jeux, sélecteur de difficulté animé, vrais interrupteurs « Effets sonores » et « Vibrations ».
 - Testé uniquement en simulation (Chromium 1280×800 et 1024×600), pas sur une vraie tablette.
+
+## Tous les jeux : plateau agrandi et menu pause premium
+
+- Barre de jeu en verre dépoli sur toute la largeur (jusqu'à 1280 px), bouton « Menu » en pilule dégradée.
+- Plateaux plus grands sur tablette (plafonds relevés pour morpion, memory, puissance 4, 2048, snake, démineur, simon, taquin, pierre-feuille-ciseaux).
+- Menu pause commun redessiné comme celui du casse-briques : tuiles de stats (score, record, mode), « Reprendre », Recommencer / Règles / Changer de mode / Retour aux jeux, difficulté en sélecteur animé quand elle existe, interrupteurs Effets sonores et Vibrations. « Recommencer » et « Changer de mode » demandent toujours une confirmation en cours de partie.
+- Testé uniquement en simulation (Chromium 1280×800 et 1024×600), pas sur une vraie tablette.
