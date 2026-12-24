@@ -178,3 +178,6 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 ## Pochettes de radio personnalisées
 - Les pochettes fournies sont dans `icons/radio/` : France Inter, franceinfo, RTL, NRJ, Radio Nova, Europe 1, Fun Radio, Skyrock, RFM, Nostalgie, RMC, France Culture, Radio Orient, Jazz Radio, M Radio, Chérie FM, FIP, Génération 88.2, Mouv', Virgin Radio, Oui FM, Sud Radio. Elles sont associées par le nom de la station (France Inter, franceinfo, RTL, NRJ, Nova / Radio Nova, Europe 1, Fun Radio, Skyrock) et remplacent le logo de l'annuaire et la pochette générée, dans la grille, le mini-lecteur et le lecteur plein écran (avec le vinyle). Les autres radios gardent la pochette générée.
+
+## Icônes des jeux
+- Les 12 jeux (Morpion, Memory, Puissance 4, Pierre-feuille-ciseaux, Plus ou moins, 2048, Snake, Casse-briques, Démineur, Simon, Taquin, Qui est-ce ?) utilisent maintenant les icônes fournies (`icons/jeux/`), dans la grille et la liste des jeux, la fiche de choix de l'adversaire et la barre de jeu. Tout jeu sans icône fournie garde l'ancien pictogramme.

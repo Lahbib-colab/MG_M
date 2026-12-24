@@ -160,6 +160,8 @@ html[data-theme=light] .hero h1{text-shadow:0 2px 18px rgba(255,255,255,.85)}
 .pt{position:absolute;left:0;right:0;bottom:0;padding:44px 12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-weight:800;font-size:clamp(16px,1.9vw,26px);line-height:1.1;text-align:left;color:#fff;z-index:1}
 .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.3);z-index:3}.prog b{display:block;height:100%;background:var(--acc2)}
 .cov.ph{aspect-ratio:3/2;border-radius:14px}
+.cov.g.im{background:none!important;box-shadow:none;overflow:visible}.cov.g.im img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.gic.im{background:none!important;box-shadow:none!important}.gic.im img{width:100%;height:100%;object-fit:contain;display:block}
 .cov.g{aspect-ratio:1}.cov.g .ci{width:66%;display:block;filter:none}.cov.g .ci svg{width:100%;height:auto;display:block}
 .ttt button svg,.mem button svg{width:58%;height:58%}.pfc button svg{width:70%;height:70%}.pfr{display:flex;gap:18px;justify-content:center;align-items:center;min-height:clamp(70px,14vh,130px)}.pfr svg{width:clamp(64px,13vh,120px);height:auto;animation:gpop .35s cubic-bezier(.3,1.6,.5,1)}.st.big .ico{display:inline-block;vertical-align:-.15em;margin-right:.3em}
 .cgrid.video{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -2068,18 +2070,20 @@ const GAMES=[
  {id:"p4",t:"Puissance 4",d:"Alignez 4 jetons, 3 niveaux de difficulté",c:"#e0562a",modes:["cpu","local","remote"],mount:gP4},
  {id:"pfc",t:"Pierre-feuille-ciseaux",d:"Contre l’ordinateur ou l’autre tablette",c:"#7c3aed",modes:["cpu","remote"],mount:gPfc},
  {id:"nombre",t:"Plus ou moins",d:"Devinez un nombre de 1 à 100",c:"#be185d",modes:["solo","remote"],oppLabel:{solo:["Contre l’ordinateur","L’ordinateur choisit, vous devinez"],remote:["Duel avec l’autre tablette","Le premier qui trouve gagne"]},invite:()=>({secret:1+Math.random()*100|0}),mount:gNombre}];
-const gameCover=g=>`<div class="cov g" style="background:${g.c}"><span class="ci">${FL[g.id]}</span></div>`;
+const GICONS=new Set(["morpion","memory","p4","pfc","nombre","g2048","snake","casse","mines","simon","taquin","quiest"]);
+const gicon=g=>GICONS.has(g.id)?`<span class="gic im"><img src="icons/jeux/${g.id}.webp" alt="" decoding="async"></span>`:`<span class="gic" style="background:${g.c}">${FL[g.id]}</span>`;
+const gameCover=g=>GICONS.has(g.id)?`<div class="cov g im"><img src="icons/jeux/${g.id}.webp" alt="" loading="lazy" decoding="async"></div>`:`<div class="cov g" style="background:${g.c}"><span class="ci">${FL[g.id]}</span></div>`;
 function renderGames(){gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";let mode=LS.get(pk("view.jeux"),"grid");if(!["list","grid","flow"].includes(mode))mode="grid";
   $("#gExtra").innerHTML=toggleHtml(["list","grid","flow"],mode);bindToggle($("#gExtra"),pk("view.jeux"),renderGames);
   if(mode==="list"){const rec=LS.get(pk("gbest"),{});
-    $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl">▶ Jouer</span></button>`).join("")+"</div>";
+    $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}">${gicon(g)}<span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl">▶ Jouer</span></button>`).join("")+"</div>";
     $("#gBody").querySelectorAll(".grow").forEach(b=>b.onclick=()=>playGame(GAMES[+b.dataset.i]));return}
   showCards($("#gBody"),GAMES,mode,{kind:"game",thumbs:new Map(),title:g=>g.t,sub:g=>g.d,cover:gameCover,open:playGame,playLabel:()=>"▶ Jouer"})}
 /* ---------- Jeux : coque commune ---------- */
 const GHOW={morpion:"Placez trois X (ou O) alignés — ligne, colonne ou diagonale — avant votre adversaire.",memory:"Retournez deux cartes : si elles sont identiques, elles restent visibles. Trouvez toutes les paires.",p4:"Faites tomber vos jetons dans les colonnes. Le premier qui aligne 4 jetons gagne.",pfc:"Pierre bat ciseaux, ciseaux bat feuille, feuille bat pierre. Le premier à manches gagnantes l’emporte.",nombre:"Devinez le nombre secret entre 1 et 100 ; on vous dit s’il est plus grand ou plus petit.",g2048:"Glissez pour déplacer toutes les tuiles. Deux tuiles identiques fusionnent. Atteignez 2048 !",snake:"Glissez ou utilisez les flèches pour diriger le serpent. Mangez sans vous toucher ni heurter le mur.",casse:"Déplacez la raquette pour renvoyer la bille et casser les briques. Attrapez les bonus : billes, laser, raquette, vie.",mines:"Touchez une case pour la révéler ; les chiffres indiquent les mines voisines. Mode drapeau pour marquer une mine.",simon:"Observez la séquence de couleurs et de sons, puis répétez-la dans le même ordre.",taquin:"Faites glisser les tuiles dans la case vide pour les remettre dans l’ordre.",quiest:"Posez des questions oui/non pour deviner le personnage de l’adversaire avant qu’il ne trouve le vôtre."};
 function gShell(g,el,ctx){const box=el.parentElement;if(!box||!box.classList.contains("gplay"))return;box.querySelectorAll(".gbar").forEach(b=>b.remove());
   const sub=(el.querySelector(".gsub")||{}).textContent||g.d,remote=ctx.opp==="remote";
-  const bar=document.createElement("div");bar.className="gbar";bar.innerHTML=`<span class="gic" style="background:${g.c}">${FL[g.id]}</span><div class="gbt"><b>${esc(g.t)}</b><small>${esc(sub)}</small></div><button class="gmenu" aria-label="Menu du jeu"><i></i>Menu</button>`;
+  const bar=document.createElement("div");bar.className="gbar";bar.innerHTML=`${gicon(g)}<div class="gbt"><b>${esc(g.t)}</b><small>${esc(sub)}</small></div><button class="gmenu" aria-label="Menu du jeu"><i></i>Menu</button>`;
   box.insertBefore(bar,el);el.classList.add("gshell");
   const upd=()=>{el.classList.toggle("gover",g.id!=="pfc"&&[...el.querySelectorAll(".st")].some(s=>/\b(win|lose)\b/.test(s.className)))};
   const mo=new MutationObserver(upd);mo.observe(el,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});el.__mo=mo;upd();
@@ -2087,7 +2091,7 @@ function gShell(g,el,ctx){const box=el.parentElement;if(!box||!box.classList.con
 function gMenu(g,el,ctx){const remote=ctx.opp==="remote",lvBtns=[...el.querySelectorAll(".glv [data-l]")],curL=(el.querySelector(".glv .on")||{}).dataset&&el.querySelector(".glv .on").dataset.l;
   const sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs"),over=el.classList.contains("gover");
   if(!remote)GP.p=true;
-  modal(`<div class="gm"><div class="gmh"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><div><b>${esc(g.t)}</b><small>${remote?"Partie en réseau — l’autre joueur continue":"Partie en pause"}</small></div></div>
+  modal(`<div class="gm"><div class="gmh">${gicon(g)}<div><b>${esc(g.t)}</b><small>${remote?"Partie en réseau — l’autre joueur continue":"Partie en pause"}</small></div></div>
     ${sc||bs?`<div class="gms">${sc?`<div>Score<b>${esc(sc.textContent)}</b></div>`:""}${bs?`<div>Record<b>${esc(bs.textContent)}</b></div>`:""}</div>`:""}
     <button class="btn gres" data-close>▶ Reprendre</button>
     <div class="gmg"><button class="gmb warn" data-new><span class="i">↻</span><span>Nouvelle partie</span></button><button class="gmb" data-how><span class="i">?</span><span>Comment jouer</span></button>
@@ -2111,7 +2115,7 @@ function playGame(g){gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$
 function gSetup(g,el){const pb=el.parentElement&&el.parentElement.querySelector(".gbar");if(pb)pb.remove();el.classList.remove("gshell","gover");if(el.__mo){el.__mo.disconnect();el.__mo=null}const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
   if(g.modes.length===1)return gStart(g,el,opp,lvl);
   const draw=()=>{const rs=remoteState();
-    el.innerHTML=`<div class="gsu"><div class="gsh"><span class="gic" style="background:${g.c}">${FL[g.id]}</span><div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div></div><div class="gsl">${g.modes.length>1?"Adversaire":"Mode"}</div><div class="opp">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="gsl">Difficulté</div><div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVN[l]}</button>`).join("")}</div>`:""}<button class="btn" data-go>▶ Jouer</button></div>`;
+    el.innerHTML=`<div class="gsu"><div class="gsh">${gicon(g)}<div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div></div><div class="gsl">${g.modes.length>1?"Adversaire":"Mode"}</div><div class="opp">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="gsl">Difficulté</div><div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVN[l]}</button>`).join("")}</div>`:""}<button class="btn" data-go>▶ Jouer</button></div>`;
     el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{opp=b.dataset.o;draw()});el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;draw()});
     el.querySelector("[data-go]").onclick=()=>{const all=LS.get(pk("games"),{});all[g.id]={opp,lvl};LS.set(pk("games"),all);gStart(g,el,opp,lvl)}};draw()}
 function gStart(g,el,opp,lvl){
@@ -2876,7 +2880,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=102;
+const APP_VER="4.0",APP_BUILD=103;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
