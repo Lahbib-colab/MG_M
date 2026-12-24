@@ -254,3 +254,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Catégories : les pastilles passent à la ligne (plusieurs lignes, défilement vertical si besoin) au lieu d'être coupées sur la droite.
 - La liste des chaînes reste ouverte tant que le lecteur n'est pas en plein écran ; elle se replie seule uniquement en plein écran (et en mode téléphone, où elle est un tiroir).
 - Testé en simulation seulement (Chromium 1280×800), pas sur une vraie tablette.
+
+## Lecteurs film et TV : bandeau fiabilisé
+
+- Les boutons sous-titres / réglages (et agrandir / liste des chaînes en TV) sont maintenant rangés à l'intérieur du bandeau, en haut à droite : ils suivent toujours le bandeau, quelle que soit la taille de l'écran.
+- Film : le titre occupe toujours sa propre ligne (même s'il est court, comme « Dasher »), la barre de progression est toujours sur la ligne du dessous, avec la durée totale visible.
+- Testé en simulation (1280×800, 960×600, 390×800 ; titre court, titre long ; film et chaîne), pas sur la tablette.
