@@ -399,3 +399,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 ## Bouton Accueil en double supprimé
 
 - Le bouton « Accueil » de l'en-tête des écrans (Films, Chaînes TV, Jeux, Applications, Réglages) est masqué : le bouton Accueil de la barre du bas fait le même travail. Testé en simulation ; pas sur la tablette.
+
+## Applications : affichage harmonisé et icônes premium
+
+- Barre de catégories reprise du style Liquid Glass des genres de films : puces vitrées avec icône par catégorie (Tout, Vidéo, Musique, Navigation, Radio et podcasts, Autres) et compteur ; la catégorie active est en bleu.
+- Icônes d'application plus grandes (96 px, coins « squircle », reflet glossy, ombre profonde) posées sur des tuiles vitrées ; titres plus lisibles, pastille d'état agrandie, bandeau d'information et intitulés de sections harmonisés. Thèmes sombre et clair.
+- Testé en simulation ; pas sur la tablette.
