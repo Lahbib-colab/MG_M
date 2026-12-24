@@ -820,10 +820,15 @@ html[data-eco] #scene .hab,html[data-eco] #scene .hab2{transition-duration:.01s}
 .overlay .tvonly{display:none}
 #ovV.tv .tvonly{display:grid}
 .overlay .nav.tvonly{top:50%;margin-top:-28px}
-.overlay .vspin{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid rgba(255,255,255,.22);border-top-color:#fff;animation:vspin .9s linear infinite;display:none;z-index:2;pointer-events:none}
+.overlay .vspin{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:radial-gradient(closest-side,rgba(5,9,20,.62),rgba(5,9,20,0));display:none;z-index:2;pointer-events:none}
 .overlay .vspin.on{display:block}
+.overlay .vspin::before{content:"";position:absolute;inset:22px;background:url(icons/logo-mg.png) center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(126,224,255,.45));animation:mgpulse 1.9s ease-in-out infinite}
+.overlay .vspin::after{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid transparent;border-top-color:#7ee0ff;border-right-color:rgba(61,220,132,.7);animation:vspin 1.5s cubic-bezier(.5,.1,.5,.9) infinite}
 @keyframes vspin{to{transform:rotate(360deg)}}
-html[data-eco] .overlay .vspin,html[data-motion="reduce"] .overlay .vspin{animation-duration:2.4s}
+@keyframes mgpulse{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1);opacity:1}}
+html[data-eco] .overlay .vspin::after,html[data-motion="reduce"] .overlay .vspin::after{animation-duration:3s}
+html[data-eco] .overlay .vspin::before,html[data-motion="reduce"] .overlay .vspin::before{animation-duration:3.6s}
+@media (prefers-reduced-motion:reduce){.overlay .vspin::after{animation:none;border-color:rgba(126,224,255,.5)}}
 .overlay .msg.big{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:min(560px,88vw);padding:20px 24px;display:none;flex-direction:column;gap:6px;background:rgba(8,14,28,.86);border:1px solid var(--line)}
 .overlay .msg.big[style*="block"]{display:flex!important}
 .overlay .msg.big b{font-size:19px}.overlay .msg.big span{color:var(--mut);font-size:15px}.overlay .msg.big .mact{justify-content:center;margin-top:10px}
@@ -2801,7 +2806,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=94;
+const APP_VER="4.0",APP_BUILD=95;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

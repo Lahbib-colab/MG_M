@@ -156,3 +156,6 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 
 ## Changement de chaîne
 - Les flèches de changement de chaîne sont regroupées dans une petite barre verticale à droite du lecteur TV (flèche haut = chaîne précédente, flèche bas = suivante). Elle s'estompe avec les autres commandes.
+
+## Chargement des vidéos et chaînes
+- Le cercle de chargement (démarrage, mise en mémoire, reconnexion) est remplacé par le logo MG qui pulse doucement, entouré d'un anneau bleu-vert qui tourne. Il ralentit en mode économie d'énergie ou « réduire les animations ».
