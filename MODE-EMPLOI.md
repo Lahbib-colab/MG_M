@@ -338,3 +338,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Le zapping (chaîne précédente / suivante) suit cet ordre. Quand une catégorie ou une recherche est affichée, seul l'ordre des chaînes visibles change entre elles.
 - La vue « Récentes » reste triée par dernière lecture.
 - Testé en simulation (souris), pas au doigt sur la tablette.
+
+## Barre des catégories de films modernisée
+
+- Chaque catégorie a une icône (Action, Aventure, Animation, Comédie, Drame, Fantastique, Science-fiction, Horreur, Thriller, Policier, Romance, Guerre, Western, Documentaire, Famille, Musical, Historique, Biopic, Tous, Sans genre) et sa puce de verre individuelle ; la catégorie active est en bleu brillant avec son compteur.
+- « Par genre » est un bouton rond (icône calques). « Revérifier » est un bouton rond avec une icône d'actualisation (plus d'émoji) ; s'il reste des films sans genre, un bouton « Détecter » avec le nombre s'affiche à la place.
+- Thèmes sombre et clair. Fonctionnement des filtres inchangé. Testé en simulation.

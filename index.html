@@ -1235,26 +1235,24 @@ html[data-theme=light] .tvmain{background:rgba(255,255,255,.45);border-color:rgb
 html[data-theme=light] .tvside{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 14px 34px -14px rgba(30,60,120,.35)}
 html[data-theme=light] #tvEmpty{color:var(--mut)}
 
-/* ===== Catégories (genres) des films : Liquid Glass ===== */
-.gchips{align-items:center;gap:6px;padding:6px;margin:2px 0 12px;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(10,16,34,.38);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.gchips button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--txt2);font-size:15px;font-weight:500;letter-spacing:.01em;scroll-snap-align:center;transition:background .25s,color .25s,box-shadow .25s,transform .2s}
+/* ===== Catégories (genres) des films : puces de verre avec icônes ===== */
+.gchips{align-items:center;gap:8px;padding:6px 22px 14px 2px;margin:0 -2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.gchips button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:var(--txt);font-size:15px;font-weight:500;letter-spacing:.01em;scroll-snap-align:start;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(14,22,46,.42);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 6px 16px -6px rgba(0,0,0,.45);backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);transition:transform .2s,background .25s,box-shadow .25s,color .25s}
 .gchips button:active{transform:scale(.95)}
-.gchips button small{margin:0;opacity:1;min-width:22px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600;color:var(--mut)}
-.gchips button.on{color:#fff;background:linear-gradient(180deg,#5aa6ff,#1f78f0);border-color:rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(31,120,240,.5),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,40,120,.25)}
-.gchips button.on small{background:rgba(255,255,255,.28);color:#fff}
-.gchips button[data-by]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
-.gchips button[data-by].on{background:linear-gradient(135deg,#7a6bff,#4b7bff)}
-.gchips button[data-det]{color:var(--acc2);background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.28)}
-.gchips .sep{width:1px;height:22px;align-self:center;margin:0 4px;background:rgba(255,255,255,.2)}
-html[data-theme=light] .gchips{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.6));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 10px 26px -10px rgba(30,60,120,.3)}
+.gchips .gic2{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.gchips button small{margin:0;min-width:24px;height:22px;padding:0 7px;display:inline-grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600;color:var(--txt2);opacity:1}
+.gchips button.on{color:#fff;border-color:rgba(255,255,255,.5);background:linear-gradient(180deg,#5aa6ff,#1f78f0);box-shadow:0 8px 22px -4px rgba(31,120,240,.65),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -2px 5px rgba(0,40,120,.25)}
+.gchips button.on .gic2{opacity:1}.gchips button.on small{background:rgba(255,255,255,.28);color:#fff}
+.gchips button.rnd{width:46px;padding:0;justify-content:center;flex:none}.gchips button.rnd .gic2{width:22px;height:22px}
+.gchips button.rnd.on{background:linear-gradient(135deg,#8a7bff,#4b7bff)}
+.gchips button.det{color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc) 6%,transparent))}
+.gchips .sep{flex:none;width:1px;height:26px;margin:0 2px;background:rgba(255,255,255,.2)}
+html[data-theme=light] .gchips button{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.65));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1.5px 0 #fff,0 6px 16px -8px rgba(30,60,120,.35)}
 html[data-theme=light] .gchips button small{background:rgba(20,50,110,.1)}
-html[data-theme=light] .gchips button.on small{background:rgba(255,255,255,.3)}
-html[data-theme=light] .gchips button[data-by]{background:rgba(20,50,110,.07);border-color:transparent}
-html[data-theme=light] .gchips button[data-by].on{background:linear-gradient(135deg,#7a6bff,#4b7bff)}
-html[data-theme=light] .gchips button[data-det]{background:transparent;border-color:rgba(31,120,240,.4)}
+html[data-theme=light] .gchips button.on{background:linear-gradient(180deg,#4b9bff,#1f78f0)}html[data-theme=light] .gchips button.on small{background:rgba(255,255,255,.3)}
+html[data-theme=light] .gchips button.rnd.on{background:linear-gradient(135deg,#8a7bff,#4b7bff)}
 html[data-theme=light] .gchips .sep{background:rgba(30,60,120,.18)}
-html[data-eco] .gchips{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,34,60,.85)}html[data-eco][data-theme=light] .gchips{background:rgba(255,255,255,.92)}
-
+html[data-eco] .gchips button{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,34,60,.85)}html[data-eco][data-theme=light] .gchips button{background:rgba(255,255,255,.92)}html[data-eco] .gchips button.on{background:#1f78f0}
 /* ===== Sélection d'une jaquette : liseré de verre, halo doux, badge « en lecture » ===== */
 .card.cur{transform:translateY(-2px)}
 .card.cur .cov{box-shadow:0 14px 30px -10px rgba(31,120,240,.65),0 8px 22px rgba(0,0,0,.4)}
@@ -1615,12 +1613,17 @@ async function renderLib(){
   fillCovers(items,thumbs,ty)
 }
 /* Genres : filtre par puce, rangement par genre (titres de section en grille/liste), détection automatique (Wikipédia) et choix manuel. */
+
+/* icônes des catégories de films (traits fins, même famille que le reste de l'interface) */
+const GICP={all:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",none:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.200a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 16.800h.01",by:"M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5",spark:"M12 3l1.800 4.700L18.500 9.500l-4.700 1.800L12 16l-1.800-4.700L5.500 9.500l4.700-1.800zM19 15l.8 2.200L22 18l-2.200.8L19 21l-.8-2.200L16 18l2.200-.8z",refresh:"M20 11a8 8 0 0 0-14.500-4M4 4.500V9h4.500M4 13a8 8 0 0 0 14.500 4M20 19.500V15h-4.500",
+ "Action":"M13 2L4 14h7l-1 8 9-12h-7z","Aventure":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z","Animation":"M12 3v3.500M12 17.500V21M3 12h3.500M17.500 12H21M5.600 5.600L8 8M16 16l2.400 2.400M18.400 5.600L16 8M8 16l-2.400 2.400","Comédie":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.500 2.500 4 2.500S16 14 16 14M9 9.500h.01M15 9.500h.01","Drame":"M4 5h10v7a5 5 0 0 1-10 0zM8 9.500h.01M11 9.500h.01M6.500 13c1 1.200 3 1.200 4 0M14 8h6v6a4 4 0 0 1-6 3.400","Fantastique":"M5 19L15 9M14 3.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500L10.500 7l2.500-1zM19 14l.6 1.400L21 16l-1.400.6L19 18l-.6-1.400L17 16l1.400-.6z","Science-fiction":"M12 15a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 12a9 3.200 0 1 0 18 0 9 3.200 0 1 0-18 0","Horreur":"M6 20V10a6 6 0 0 1 12 0v10l-3-2-3 2-3-2zM9.500 10h.01M14.500 10h.01","Thriller":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z","Policier":"M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20","Romance":"M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.600-7 10-7 10z","Guerre":"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z","Western":"M12 3l2.500 5.600 6 .6-4.500 4 1.300 6L12 16l-5.300 3.200 1.300-6-4.500-4 6-.6z","Documentaire":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18z","Famille":"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.500 2.500 0 1 0 0-5M21 19c0-2-1.500-3.500-3.500-4","Musical":"M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z","Historique":"M3 9l9-5 9 5M5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 20h18","Biopic":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-7 8-7s8 3 8 7"};
+const GIC=k=>`<svg class="gic2" viewBox="0 0 24 24" aria-hidden="true"><path d="${GICP[k]||GICP.none}"/></svg>`;
 const GORD=g=>{const i=MGP.GENRES.indexOf(g);return g?(i<0?99:i):100};
 function genreBar(all,box){const by=LS.get(pk("bygenre"),true),sel=LS.get(pk("genre"),""),cnt=new Map();let none=0;all.forEach(f=>{if(f.genre)cnt.set(f.genre,(cnt.get(f.genre)||0)+1);else none++});
-  const gs=[...cnt.keys()].sort((a,b)=>GORD(a)-GORD(b)||a.localeCompare(b,"fr")),chip=(k,t,n)=>`<button class="${sel===k?"on":""}" data-g="${esc(k)}">${esc(t)}${n!=null?`<small>${n}</small>`:""}</button>`;
+  const gs=[...cnt.keys()].sort((a,b)=>GORD(a)-GORD(b)||a.localeCompare(b,"fr")),chip=(k,t,n)=>`<button class="${sel===k?"on":""}" data-g="${esc(k)}">${GIC(k===""?"all":k==="∅"?"none":k)}<span>${esc(t)}</span>${n!=null?`<small>${n}</small>`:""}</button>`;
   const sel2=sel==="∅"||gs.includes(sel)?sel:"";if(sel2!==sel)LS.set(pk("genre"),sel2);
   box.className="gchips on";
-  box.innerHTML=`<button class="${by?"on":""}" data-by="1">Par genre</button><i class="sep"></i>`+chip("","Tous",all.length)+gs.map(g=>chip(g,g,cnt.get(g))).join("")+(none&&gs.length?chip("∅","Sans genre",none):"")+(isKids()?"":`<i class="sep"></i><button data-det="1">${none?`✨ Détecter les genres (${none})`:"✨ Revérifier"}</button>`);
+  box.innerHTML=`<button class="rnd ${by?"on":""}" data-by="1" aria-label="Classer par genre" title="Classer par genre">${GIC("by")}</button><i class="sep"></i>`+chip("","Tous",all.length)+gs.map(g=>chip(g,g,cnt.get(g))).join("")+(none&&gs.length?chip("∅","Sans genre",none):"")+(isKids()?"":`<i class="sep"></i>${none?`<button class="det" data-det="1">${GIC("spark")}<span>Détecter</span><small>${none}</small></button>`:`<button class="rnd" data-det="1" aria-label="Revérifier les genres" title="Revérifier les genres">${GIC("refresh")}</button>`}`);
   box.onclick=async e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.by){LS.set(pk("bygenre"),!LS.get(pk("bygenre"),true));renderLib();return}
     if(b.dataset.det){await detectGenres(all);return}
@@ -3356,7 +3359,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=128;
+const APP_VER="4.0",APP_BUILD=129;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
