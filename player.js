@@ -183,7 +183,9 @@
       else if (l.startsWith("#")) continue;
       else { const url = absUrl(l, base); if (!isHttp(url)) { pend = null; continue; } entries.push({ url, name: clean(pend && pend.name), logo: pend && pend.logo ? absUrl(pend.logo, base) : "", group: clean((pend && pend.group) || grp), id: (pend && pend.id) || "", dur: pend ? pend.dur : 0 }); pend = null; }
     }
-    return entries.length ? { kind: "list", entries } : { kind: "unknown" };
+    const hd = L.find(l => /^#EXTM3U/i.test(l)) || "", epg = [];
+    for (const m of hd.matchAll(/(?:url-tvg|x-tvg-url|tvg-url)\s*=\s*"([^"]+)"/gi)) m[1].split(",").map(x => x.trim()).filter(isHttp).forEach(x => { if (!epg.includes(x)) epg.push(x); });
+    return entries.length ? { kind: "list", entries, epg } : { kind: "unknown" };
   }
   MGP.parseM3U = parseM3U;
 
@@ -349,7 +351,7 @@
     for (const it of items) {
       if (!it || !isHttp(it.url)) continue;
       const prev = map.get(it.url);
-      if (!prev) map.set(it.url, { url: it.url, title: it.title || "", image: it.image || "", group: it.group || "", auto: !!it.auto, alts: (it.alts || []).slice() });
+      if (!prev) map.set(it.url, { url: it.url, title: it.title || "", image: it.image || "", group: it.group || "", tid: it.tid || "", auto: !!it.auto, alts: (it.alts || []).slice() });
       else { if (!prev.title && it.title) prev.title = it.title; if (!prev.image && it.image) prev.image = it.image; if (!prev.group && it.group) prev.group = it.group; if (it.alts) prev.alts = [...new Set([...(prev.alts || []), ...it.alts])]; }
     }
     const out = [...map.values()];
@@ -379,7 +381,7 @@
     if (!t) return { kind: "empty", items: [], frames: [], note: "Le contenu est vide." };
     if (/^#EXTM3U/i.test(t) || (/^#EXT/m.test(t) && /\.m3u8?(?:[?#]|$)/i.test(url)) || /mpegurl/.test(ct)) {
       const p = parseM3U(t, url);
-      if (p.kind === "list") return { kind: "list", items: finalize(p.entries.map(e => ({ url: e.url, title: e.name, image: e.logo, group: e.group })), url), frames: [], note: "" };
+      if (p.kind === "list") return { kind: "list", items: finalize(p.entries.map(e => ({ url: e.url, title: e.name, image: e.logo, group: e.group, tid: e.id })), url), frames: [], note: "", epg: p.epg || [] };
       if (p.kind === "master" || p.kind === "media") return { kind: "hls", items: finalize([{ url, title: p.title || o.title || "" }], url), frames: [], note: p.kind === "master" ? "Flux unique avec " + p.variants.length + " qualité(s)." : "Flux unique." };
     }
     if (/json/.test(ct) || /^[\[{]/.test(t)) { try { const items = finalize(fromJson(JSON.parse(t), url), url); return { kind: "json", items, frames: [], note: items.length ? "" : "Aucun lien m3u8 dans ces données." }; } catch { /* continue : texte */ } }
@@ -472,6 +474,7 @@
     const err = new Error("Impossible de récupérer cette adresse (" + reasons.join(" ; ") + ")"); err.reasons = reasons; throw err;
   }
   MGP.fetchText = (u, o) => get(u, "text", o);
+  MGP.fetchRaw = (u, o) => get(u, "blob", o);   // contenu brut (guides XMLTV, éventuellement compressés)
   MGP.fetchBlob = async (u, o) => {
     const r = await get(u, "blob", o), b = r.data;
     if (!b || b.size < 120) throw new Error("image vide");
@@ -676,8 +679,8 @@
   /* Adresse M3U d'un fournisseur Xtream (get.php?username=…&password=…) -> { server, user, pass }, sinon null. */
   XT.fromUrl = u => { try { const x = new URL(u), user = x.searchParams.get("username"), pass = x.searchParams.get("password"); return user && pass && /\.php$/i.test(x.pathname) ? { server: XT.norm(x.origin + x.pathname), user, pass } : null; } catch { return null; } };
   XT.url = (c, id, ext) => c.server + "/live/" + encodeURIComponent(c.user) + "/" + encodeURIComponent(c.pass) + "/" + id + "." + (ext || "m3u8");
-  XT.api = async (c, action) => {
-    const q = "username=" + encodeURIComponent(c.user) + "&password=" + encodeURIComponent(c.pass) + (action ? "&action=" + action : "");
+  XT.api = async (c, action, extra) => {
+    const q = "username=" + encodeURIComponent(c.user) + "&password=" + encodeURIComponent(c.pass) + (action ? "&action=" + action : "") + (extra || "");
     const r = await get(c.server + "/player_api.php?" + q, "text", { timeout: action ? 60000 : 20000 });
     try { return { json: JSON.parse(r.data), via: r.via }; } catch { throw new Error("Ce serveur ne répond pas comme un serveur Xtream (réponse illisible : adresse ou port incorrect ?)."); }
   };
@@ -694,7 +697,7 @@
     const [cats, str] = await Promise.all([XT.api(c, "get_live_categories"), XT.api(c, "get_live_streams")]);
     const cm = new Map(); (Array.isArray(cats.json) ? cats.json : []).forEach(x => cm.set(String(x.category_id), clean(x.category_name)));
     const list = Array.isArray(str.json) ? str.json : [];
-    return { via: str.via, channels: list.filter(x => x && x.stream_id != null).map(x => ({ sid: x.stream_id, title: clean(x.name), image: isHttp(x.stream_icon) ? x.stream_icon : "", group: cm.get(String(x.category_id)) || "Sans catégorie", epg: x.epg_channel_id || "", url: XT.url(c, x.stream_id) })) };
+    return { via: str.via, channels: list.filter(x => x && x.stream_id != null).map(x => ({ sid: x.stream_id, title: clean(x.name), image: isHttp(x.stream_icon) ? x.stream_icon : "", group: cm.get(String(x.category_id)) || "Sans catégorie", epg: x.epg_channel_id || "", tid: x.epg_channel_id || "", url: XT.url(c, x.stream_id) })) };
   };
   MGP.xtream = XT;
   /* Une page https ne peut pas lire un flux http:// (contenu mixte bloqué par le navigateur). */

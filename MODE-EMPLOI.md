@@ -142,3 +142,9 @@ Comme pour les films, toute musique sans pochette intégrée au fichier voit sa 
 
 ### SoundCloud (build 90)
 Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés depuis MG Remote, onglet Musique › Liens) : titre, artiste et pochette sont lus via l'oEmbed public de SoundCloud ; le morceau est ajouté à Musique et lu dans le lecteur officiel SoundCloud (iframe), qui s'affiche en plein écran. Sans compte ni clé d'API ; connexion Internet nécessaire, publicités possibles. Limites : pas de recherche ni de connexion à un compte SoundCloud (l'API est fermée aux nouvelles applications), pas de téléchargement ni de conversion mp3 des titres SoundCloud, pas de contrôle depuis MG Remote pendant la lecture SoundCloud ni de file de lecture avec les autres morceaux.
+
+## Guide des programmes TV (EPG)
+- Dans le lecteur TV, un bandeau « En ce moment / Ensuite » apparaît en haut à gauche : titre, horaires, barre de progression, résumé, et le bouton « Tout le programme ». Les lignes de la liste des chaînes affichent aussi le programme en cours. Rien ne s’affiche si aucun guide n’existe pour la chaîne.
+- Playlist M3U : le guide XMLTV est lu automatiquement via l’adresse `url-tvg` / `x-tvg-url` de la playlist (fichiers `.xml` ou `.xml.gz`), puis réduit aux chaînes de la playlist (association par `tvg-id`, sinon par nom). Il est gardé sur la tablette et relu toutes les 6 h. Pour une playlist sans guide : Playlists › bouton **EPG** › collez l’adresse XMLTV.
+- Playlist Xtream : les programmes de la chaîne sont demandés au serveur à chaque sélection (rafraîchis toutes les 5 min).
+- Testé uniquement en simulation (guides factices, gzip compris), jamais avec de vrais serveurs de guide ni sur la tablette.
