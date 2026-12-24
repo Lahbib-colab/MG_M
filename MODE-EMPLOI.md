@@ -370,3 +370,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 ## Liste et lecteur TV plus hauts
 
 - La liste des chaînes et le lecteur TV (hors plein écran) s'étendent jusqu'à environ 28 px au-dessus de la barre de navigation du bas (au lieu d'environ 110 px de marge). Mesure en simulation à 1280×800 ; le rendu sur la tablette dépend de sa taille d'écran.
+
+## Liste des chaînes épurée
+
+- Les trois petits points sont supprimés de la liste ; il ne reste que l'étoile des favoris.
+- Pour modifier ou supprimer une chaîne : appui long (environ 0,6 s) sur sa ligne.
+- La mention de qualité est masquée dans les noms affichés (« TF1 (1080p) » → « TF1 », « M6 HD » → « M6 », « Arte [FHD] » → « Arte ») : liste, bandeau, sélecteur de chaînes, guide et bouton « Reprendre ». Le nom d'origine est conservé (recherche, regroupement des versions, modification). La pastille « HD · 3 versions » reste affichée quand une chaîne existe en plusieurs qualités.
+- Testé en simulation (clic souris maintenu pour l'appui long) ; pas au doigt sur la tablette.
