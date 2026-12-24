@@ -366,3 +366,7 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Cause : fermer le lecteur TV (retour, flèche, ✕…) démontait toute la partie Chaînes TV tout en laissant l'écran « Chaînes TV » ouvert ; il réapparaissait alors avec le contenu périmé de la bibliothèque Films (comme sur la photo).
 - Correction : depuis l'onglet Chaînes TV, fermer le lecteur arrête seulement la chaîne et laisse la liste des chaînes affichée. La partie TV n'est démontée que lorsqu'on quitte réellement l'onglet (accueil ou autre onglet), et son contenu périmé est effacé.
 - Vérifié en simulation pour : bouton « Accueil » de l'en-tête, flèche retour, retour système (historique) et bouton Accueil de la barre ; un film lancé ensuite depuis l'accueil s'affiche bien. Pas vérifié sur la tablette.
+
+## Liste et lecteur TV plus hauts
+
+- La liste des chaînes et le lecteur TV (hors plein écran) s'étendent jusqu'à environ 28 px au-dessus de la barre de navigation du bas (au lieu d'environ 110 px de marge). Mesure en simulation à 1280×800 ; le rendu sur la tablette dépend de sa taille d'écran.
