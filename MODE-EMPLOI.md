@@ -188,3 +188,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Tuiles : icône, titre, description, pictogrammes des modes de jeu disponibles et meilleur score quand il existe. La grille s'adapte à l'écran (4 colonnes en paysage, 3 en portrait, 2 sur téléphone). Les vues Liste et Flux restent disponibles avec le sélecteur en haut à droite.
 
 - Menu des jeux (ajustement) : en paysage, le bandeau est réduit et les tuiles sont plus compactes pour afficher 2 rangées complètes d'un coup ; la troisième apparaît en estompé en bas pour indiquer qu'on peut faire défiler. Toutes les tuiles sont atteignables en faisant défiler et sélectionnables au toucher.
+
+## Casse-briques : menu pause et améliorations
+- **Menu pause** (bouton ⏸ sur le jeu, bouton « Menu » de la barre, touche P ou Échap, ou automatique si l'application passe en arrière-plan) : panneau sur le jeu avec score, niveau, vies (cœurs), record, bonus actifs (laser, raquette), bouton **Reprendre** (compte à rebours 3-2-1), Nouvelle partie, Son oui/non, légende des Bonus, Retour aux jeux et choix de la difficulté (relance une partie).
+- **Fin de partie** : panneau « Perdu ! » ou « Nouveau record ! » avec score, niveau, combo max, briques cassées, temps de jeu, et bouton Rejouer.
+- **Combo** : enchaîner les briques sans toucher la raquette augmente le multiplicateur de points (jusqu'à ×5, affiché en haut à droite). Une traînée lumineuse suit la bille (désactivée en mode économie d'énergie).
+- Les règles du jeu, les niveaux et les bonus ne changent pas ; seuls le combo (points) et la traînée sont nouveaux.
