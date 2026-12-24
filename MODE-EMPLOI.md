@@ -405,3 +405,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Barre de catégories reprise du style Liquid Glass des genres de films : puces vitrées avec icône par catégorie (Tout, Vidéo, Musique, Navigation, Radio et podcasts, Autres) et compteur ; la catégorie active est en bleu.
 - Icônes d'application plus grandes (96 px, coins « squircle », reflet glossy, ombre profonde) posées sur des tuiles vitrées ; titres plus lisibles, pastille d'état agrandie, bandeau d'information et intitulés de sections harmonisés. Thèmes sombre et clair.
 - Testé en simulation ; pas sur la tablette.
+
+## Bouton « Reprendre » adapté à la dernière lecture
+
+- Le bouton de l'accueil retient la dernière source lue et s'adapte :
+  - **Chaîne TV** : logo de la chaîne, « Reprendre : nom », « Chaîne TV · programme en cours (si guide disponible) ou En direct » ; un appui ouvre Chaînes TV et relance la chaîne.
+  - **Radio** : logo ou pochette de la radio, « Radio · en direct » ; un appui relance la radio.
+  - **Film / Musique** : pochette quand elle existe, titre et position de reprise (comme avant).
+- Pendant une lecture audio, le bouton affiche toujours « En lecture » avec pause.
+- Testé en simulation (chaîne puis radio) ; pas sur la tablette.

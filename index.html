@@ -1356,6 +1356,13 @@ html[data-theme=light] .dock .ib.act{background:rgba(255,255,255,.85);box-shadow
 #appsBody .apst{right:-5px;top:-5px;width:20px;height:20px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 html[data-theme=light] #appsBody div.apt{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.6));border-color:rgba(0,0,0,.06);box-shadow:0 6px 18px -10px rgba(0,0,0,.25)}
 html[data-theme=light] #appsBody .apinfo{background:rgba(255,255,255,.78);border-color:rgba(0,0,0,.08)}
+
+/* bouton Reprendre : visuel de la dernière lecture */
+.resume .pl.cv{border-radius:14px;background-size:cover;background-position:center;background-color:#fff;position:relative;color:#fff;font-size:0;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.4)}
+.resume[data-k=tv] .pl.cv,.resume[data-k=radio] .pl.cv{background-size:contain;background-repeat:no-repeat;background-origin:content-box;padding:5px}
+.resume .pl.cv .ico{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;padding:5px;border-radius:50%;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.55);font-size:12px}
+.resume[data-k=tv] .t2::before,.resume[data-k=radio] .t2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff453a;margin-right:7px;box-shadow:0 0 0 3px rgba(255,69,58,.22);vertical-align:1px}
+.resume[data-k=tv] .t2,.resume[data-k=radio] .t2{display:block}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -1984,7 +1991,7 @@ function openVOpts(){const lv=P.levels,inf=P.info(),row=(k,t,s,on)=>`<div class=
 /* --- chaînes TV --- */
 const tvAll=()=>{const a=LS.get("mg.tv",[]);let ch=false;a.forEach(c=>{if(!c.id){c.id=rid();ch=true}});if(ch)LS.set("mg.tv",a);return a};
 const tvSave=a=>{try{localStorage.setItem("mg.tv",JSON.stringify(a));return true}catch{toast("Espace de stockage plein : liste non enregistrée");return false}};
-function tvPlay(c,list,exact){if(!exact){c=tvResolve(c);TV.tried=new Set([c.id])}TV.cur=c.id;if(list)TV.view=list;c.ts=Date.now();const a=tvAll(),x=a.find(y=>y.id===c.id);if(x){x.ts=c.ts;tvSave(a)}LS.set("mg.tv.last",c.id);tvChips();
+function tvPlay(c,list,exact){if(!exact){c=tvResolve(c);TV.tried=new Set([c.id])}TV.cur=c.id;if(list)TV.view=list;c.ts=Date.now();const a=tvAll(),x=a.find(y=>y.id===c.id);if(x){x.ts=c.ts;tvSave(a)}LS.set("mg.tv.last",c.id);LS.set(pk("lastk"),{k:"tv",id:c.id});tvChips();
   vCtx={o:{tv:true,inline:true,title:tvName(c),sub:(c.group||"")+(tvMembers(c).length>1&&cfg("tvdup")?(c.group?" · ":"")+TVQL(TVQN(c)):""),logo:c.logo||""}};playVideo(c.url,true,null,vCtx.o);$$("#tvList .item[data-id]").forEach(e=>e.classList.toggle("cur",e.dataset.id===c.id||(TVV.get(e.dataset.id)||[]).some(m=>m.id===c.id)));epgStart(c);tvReveal();if(narrowTv())tvSide(false);else tvArm()}
 /* garde la chaîne en cours visible dans la liste : elle défile au fur et à mesure du zapping */
 function tvReveal(){const box=$("#tvList");if(!box)return;let el=box.querySelector(".item.cur");
@@ -2317,7 +2324,7 @@ async function xfSwap(start){const tok=++XF.tok;if(!aud.paused&&aud.src&&!aud.en
   const up=()=>{aud.removeEventListener("playing",up);xfRamp(0,1,650,tok)};aud.addEventListener("playing",up);setTimeout(()=>{if(tok===XF.tok&&aud.volume===0)xfRamp(0,1,650,tok)},2500)}
 const swapAnim=()=>{try{$("#mCov").animate([{opacity:0,transform:"scale(.82)"},{opacity:1,transform:"none"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});$("#mInfo").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"})}catch{}};
 function playRadio(st){if(!XF.go&&aud.src&&!aud.paused&&!aud.ended)return xfSwap(()=>playRadio(st));
-  const a=aud;cur={cat:"radio",id:"radio:"+st.url,name:st.name,radio:true,st};if(audUrl){URL.revokeObjectURL(audUrl);audUrl=""}
+  const a=aud;cur={cat:"radio",id:"radio:"+st.url,name:st.name,radio:true,st};LS.set(pk("lastk"),{k:"radio",st});if(audUrl){URL.revokeObjectURL(audUrl);audUrl=""}
   a.src=st.url;a.playbackRate=1;applyVol();a.play().catch(()=>{});RADIO.cur=st.url;
   const art=radioArt(st);$("#mini").classList.add("on","rad");$("#mInfo").innerHTML=`<b class="mq">${esc(st.name)}</b><small class="mq">Radio en direct</small>`;
   $("#mCov").innerHTML=`<img src="${esc(st.logo||art)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${art}'">`;swapAnim();
@@ -3469,7 +3476,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=139;
+const APP_VER="4.0",APP_BUILD=140;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3721,15 +3728,32 @@ let shuf=false,last=LS.get(pk("last"),null);
 async function counts(){const pl=(n,a,b)=>n?n+" "+(n>1?b:a):"Vide";
   for(const c of["films","musique","livres","photos"]){const n=(await dbAll(c)).filter(vis).length;const e=$('[data-cnt="'+c+'"]');if(e)e.textContent=pl(n,{films:"titre",musique:"titre",livres:"livre",photos:"photo"}[c],{films:"titres",musique:"titres",livres:"livres",photos:"photos"}[c])}
   $('[data-cnt="tv"]').textContent=pl(LS.get("mg.tv",[]).length,"chaîne","chaînes");$('[data-cnt="jeux"]').textContent=GAMES.length+" jeux"}
-function setLast(it){last={cat:it.cat,id:it.id,name:it.name};LS.set(pk("last"),last)}
+function setLast(it){last={cat:it.cat,id:it.id,name:it.name};LS.set(pk("last"),last);LS.set(pk("lastk"),{k:"item"})}
 const catName={films:"Films & Séries",musique:"Musique",livres:"Livres"};
+/* bouton « Reprendre » : adapté à la dernière lecture (chaîne TV, radio, film, musique) */
+let rsKey="";
+function rsCov(url){const e=$("#rPl");e.classList.toggle("cv",!!url);e.style.backgroundImage=url?`url("${url}")`:""}
+function rsLast(){const lk=LS.get(pk("lastk"),null),pl=$("#rPl"),r=$("#resume");r.dataset.k="";
+  if(lk&&lk.k==="tv"){const c=tvAll().find(x=>x.id===lk.id);if(c){const nn=(typeof epgNowNext==="function")&&epgNowNext(c),n=nn&&nn.now;r.dataset.k="tv";pl.innerHTML=ICON.play;rsCov(c.logo||"");
+    $("#rT1").textContent="Reprendre : "+tvName(c);$("#rT2").textContent="Chaîne TV · "+(n?(n[2]||"Programme"):"En direct");return true}}
+  if(lk&&lk.k==="radio"&&lk.st){const st=lk.st;r.dataset.k="radio";pl.innerHTML=ICON.play;let u="";try{u=st.logo||radioArt(st)}catch{}rsCov(u);
+    $("#rT1").textContent="Reprendre : "+st.name;$("#rT2").textContent="Radio · en direct";return true}
+  if(last&&last.cat!=="livres"&&(last.cat==="films"||last.cat==="musique")){const id=last.id;r.dataset.k=last.cat;
+    const m=TH.get(id);if(m){const key="th"+id;if(rsKey!==key){rsKey=key;if(rsCov.u)URL.revokeObjectURL(rsCov.u);rsCov.u=URL.createObjectURL(m)}rsCov(rsCov.u)}else{rsCov("");coverFor(id).then(bl=>{if(bl&&last&&last.id===id&&!cur)renderShelf()}).catch(()=>{})}
+    return false}
+  rsCov("");return false}
 function renderShelf(){const r=$("#resume"),playing=cur&&!aud.paused;r.classList.toggle("live",!!playing);$(".shelf").classList.toggle("playing",!!playing);
-  if(playing){$("#rPl").innerHTML=ICON.pause;$("#rT1").textContent=titleOf(cur);$("#rT2").textContent="En lecture · "+catName[cur.cat]}
+  if(playing){rsCov("");$("#rPl").innerHTML=ICON.pause;$("#rT1").textContent=titleOf(cur);$("#rT2").textContent="En lecture · "+catName[cur.cat]}
+  else if(rsLast()){}
   else if(last){const bk=isEpub(last);$("#rPl").innerHTML=bk?ICON.book:ICON.play;$("#rT1").textContent=(bk?"Continuer : ":"Reprendre : ")+(((META_CACHE.get(last.id)||{}).title)||last.name.replace(/\.[^.]+$/,"").replace(/^Démo – /,""));const p=pos(last.id);$("#rT2").textContent=catName[last.cat]+(bk?(bookPct(last.id)>0?" · "+bookPct(last.id)+" %":""):(p>2?" · à "+fmt(p):""))}
   else{$("#rPl").innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 16l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>';$("#rT1").textContent=isKids()?"Bienvenue "+prof().name:"Bienvenue à bord";$("#rT2").textContent=isKids()?"Que voulez-vous regarder, écouter ou jouer ?":"Ajoutez vos films, musiques et photos pour commencer"}
   $("#chShuf").classList.toggle("on",!!(shuf&&playing));shelfProg();dockSync()}
 function shelfProg(){const b=$("#rBar");if(b&&cur&&aud.duration)b.style.width=aud.currentTime/aud.duration*100+"%"}
-$("#resume").onclick=async()=>{if(cur&&!aud.paused)return aud.pause();if(cur&&cur.id===last?.id)return aud.play();
+$("#resume").onclick=async()=>{if(cur&&!aud.paused)return aud.pause();
+  {const lk=LS.get(pk("lastk"),null);
+   if(lk&&lk.k==="tv"){const c=tvAll().find(x=>x.id===lk.id);if(c){open("tv");setTimeout(()=>tvPlay(c,TV.view&&TV.view.length?TV.view:tvAll()),350);return}}
+   if(lk&&lk.k==="radio"&&lk.st){if(cur&&cur.radio&&cur.st&&cur.st.url===lk.st.url&&aud.src)return aud.play();shuf=false;return playRadio(lk.st)}}
+if(cur&&cur.id===last?.id)return aud.play();
   if(!last)return open("films");const it=await tx("readonly",s=>s.get(last.id));
   if(!it||!vis(it)){last=null;LS.set(pk("last"),null);toast("Fichier introuvable");return renderShelf()}
   items=(await dbAll(it.cat)).filter(vis);if(it.cat==="films")playVideo(URL.createObjectURL(it.blob),false,it);else if(kindOf(it)==="book")openBook(it);else{shuf=false;playAudio(it)}};
