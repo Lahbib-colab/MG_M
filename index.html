@@ -1859,7 +1859,16 @@ vid.poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAA
 let vReadyT=0;const vReady=()=>{clearTimeout(vReadyT);$("#ovV").classList.add("vready")};
 ["playing","loadeddata","error"].forEach(ev=>vid.addEventListener(ev,()=>{if(ev==="loadeddata"&&vid.paused&&vid.readyState<2)return;vReady()}));
 function playVideo(src,live,it,o){if(REMLOCK)return;o=o||{};{const ov0=$("#ovV");ov0.classList.remove("vready");clearTimeout(vReadyT);vReadyT=setTimeout(vReady,7000)}aud.pause();if(vidUrl&&vidUrl!==src)URL.revokeObjectURL(vidUrl);const viaP=!/^blob:/.test(src);vidUrl=viaP?"":src;
-  vid.onloadedmetadata=()=>{if(cfg("resume")&&it&&pos(it.id)>2&&pos(it.id)<vid.duration-5)vid.currentTime=pos(it.id)};vid.ontimeupdate=()=>{if(it&&Math.floor(vid.currentTime)%5===0){LS.set(pk("pos.")+it.id,vid.currentTime);if(isFinite(vid.duration))LS.set("mg.dur."+it.id,vid.duration)}};vid.onended=()=>{if(it)LS.set(pk("pos.")+it.id,0)};
+  /* reprise : position restaurée de façon fiable (métadonnées, puis lecture), sauvegarde régulière et à la fermeture */
+  {const rp=it&&!live&&(cfg("resume")||o.resume)?pos(it.id):0;let want=rp>2?rp:0,lastSv=0,done=false;
+   const okT=()=>want&&isFinite(vid.duration)&&want<vid.duration-5;
+   const apply=()=>{if(done||!okT())return;if(Math.abs(vid.currentTime-want)>1.5)try{vid.currentTime=want}catch(e){}if(Math.abs(vid.currentTime-want)<=1.5)done=true};
+   const save=(force)=>{if(!it||live||vid.ended)return;if(!done&&want&&!force)return;const t=vid.currentTime,n=Date.now();if(!(t>=0)||!isFinite(vid.duration)&&!t)return;if(!force&&n-lastSv<2500)return;if(t<1&&pos(it.id)>2&&!vid.ended)return;lastSv=n;LS.set(pk("pos.")+it.id,t);if(isFinite(vid.duration))LS.set("mg.dur."+it.id,vid.duration)};
+   vid.onloadedmetadata=apply;vid.oncanplay=apply;vid.onplaying=()=>{apply();if(!want)done=true};
+   vid.ontimeupdate=()=>save(false);vid.onpause=()=>{if(!vid.ended)save(true)};
+   vid.onended=()=>{if(it)LS.set(pk("pos.")+it.id,0)};
+   vid.__saveNow=()=>save(true);}
+
   if(it)setLast(it);vid.querySelectorAll("track").forEach(t=>t.remove());curFilm=null;curSubs=[];if(it&&!live)loadSubs(it);
   const ov=$("#ovV"),was=ov.classList.contains("on"),inl=!!o.inline&&ov.parentElement&&ov.parentElement.id==="tvMain";ov.classList.add("on");ov.classList.toggle("tv",!!o.tv);ov.classList.toggle("inl",inl);ov.classList.toggle("auto",viaP);ov.classList.remove("idle");if(!was&&!inl)pushNav({o:1});
   const m=$("#vMsg");m.style.display="none";m.className="msg";m.dataset.k="";vCtx={o,it:it||null};applyVol();
@@ -1890,7 +1899,7 @@ $("#subIn").onchange=async e=>{const fs=[...e.target.files].filter(isSub);e.targ
   if(curFilm&&curFilm.id===f.id){await loadSubs(f);LS.set(pk("sub.")+f.id,"auto");applySub("auto");openCC()}else openSubs(f)};
 async function openSubs(it){const list=await subsOf(it.id);modal(`<h3>Sous-titres</h3><p class="msub">${esc(titleOf(it))}</p>${list.length?list.map(x=>`<div class="mrow" style="cursor:default"><span class="mt"><b>${esc(x.label)}</b><small>${esc(x.name)}</small></span><button class="x" data-ds="${x.id}" aria-label="Supprimer">${ICON.del}</button></div>`).join(""):'<p class="mempty">Aucun fichier de sous-titres. Ajoutez un fichier .srt ou .vtt, ou choisissez-le en même temps que le film.</p>'}<div class="mact"><button class="btn" data-add>Ajouter un fichier</button><button class="btn ghost" data-close>Fermer</button></div>`,m=>{
   const prev=m.parentElement.onclick;m.parentElement.onclick=async e=>{prev(e);const d=e.target.closest("[data-ds]");if(d){await dbDel(+d.dataset.ds);openSubs(it);return}if(e.target.closest("[data-add]")){subFor=it;$("#subIn").click()}}})}
-function closeOv(){{const sc=$("#ovS");if(sc&&sc.classList.contains("on")){sc.classList.remove("on");$("#scF").removeAttribute("src")}}closeModal();if(cat==="tv"&&$("#v-lib").classList.contains("on")&&$("#tvSplit").classList.contains("on"))tvStop();else tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
+function closeOv(){try{vid.__saveNow&&vid.__saveNow()}catch(e){}{const sc=$("#ovS");if(sc&&sc.classList.contains("on")){sc.classList.remove("on");$("#scF").removeAttribute("src")}}closeModal();if(cat==="tv"&&$("#v-lib").classList.contains("on")&&$("#tvSplit").classList.contains("on"))tvStop();else tvLeave();if(P)P.destroy();clearInterval(vTick);clearTimeout(vIdle);if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=""}subUrls.forEach(URL.revokeObjectURL);subUrls=[];curFilm=null;vid.querySelectorAll("track").forEach(t=>t.remove());vid.pause();vid.removeAttribute("src");vid.load();$("#ovV").classList.remove("on","tv","auto","idle","inl");$("#vSpin").classList.remove("on");$("#vMsg").style.display="none";$("#ovP").classList.remove("on");clearInterval(slide);slide=null}
 $$("[data-ovx]").forEach(b=>b.onclick=()=>history.back());
 
 /* ---------- Lecteur de flux (chaînes TV, films en ligne), chaînes et import depuis un lien ---------- */
@@ -3208,6 +3217,7 @@ vid.addEventListener("play",()=>{if(!aud.paused)aud.pause();dockSync()});
 ["pause","ended","emptied","loadstart","durationchange"].forEach(e=>vid.addEventListener(e,dockSync));
 aud.addEventListener("pause",dockSync);
 setInterval(dockSync,900);
+addEventListener("pagehide",()=>{try{vid.__saveNow&&vid.__saveNow()}catch(e){}});document.addEventListener("visibilitychange",()=>{if(document.hidden)try{vid.__saveNow&&vid.__saveNow()}catch(e){}});
 vid.addEventListener("timeupdate",()=>{if(dockSrc()!=="film")return;$("#mCur").textContent=fmt(vid.currentTime);$("#mDur").textContent=fmt(vid.duration);const k=$("#mSeek");if(!k.dragging){k.value=vid.duration?vid.currentTime/vid.duration*1000:0;pct(k)}});$("#btnHub").onclick=()=>openHub();
 /* témoins réels : batterie de la tablette et état de la synchronisation (aucune donnée du véhicule) */
 if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{const l=Math.round(b.level*100);$("#battLv").setAttribute("width",String(Math.max(0,13*b.level)));$("#battP").textContent=l+"%";$("#batt").classList.toggle("low",l<=15&&!b.charging);LOWBAT=l<=20&&!b.charging;applyEco();$("#batt").title=b.charging?"Batterie de la tablette (en charge)":"Batterie de la tablette";$("#batt").hidden=false;$("#battSep").hidden=false};b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u);u()}).catch(()=>{});
@@ -3480,7 +3490,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=142;
+const APP_VER="4.0",APP_BUILD=143;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3760,7 +3770,7 @@ $("#resume").onclick=async()=>{if(cur&&!aud.paused)return aud.pause();
 if(cur&&cur.id===last?.id)return aud.play();
   if(!last)return open("films");const it=await tx("readonly",s=>s.get(last.id));
   if(!it||!vis(it)){last=null;LS.set(pk("last"),null);toast("Fichier introuvable");return renderShelf()}
-  items=(await dbAll(it.cat)).filter(vis);if(it.cat==="films")playVideo(URL.createObjectURL(it.blob),false,it);else if(kindOf(it)==="book")openBook(it);else{shuf=false;playAudio(it)}};
+  items=(await dbAll(it.cat)).filter(vis);if(it.cat==="films")playVideo(URL.createObjectURL(it.blob),false,it,{resume:true});else if(kindOf(it)==="book")openBook(it);else{shuf=false;playAudio(it)}};
 $("#chShuf").onclick=async()=>{const l=(await dbAll("musique")).filter(vis);if(!l.length){toast(isKids()?"Aucune musique autorisée":"Ajoutez d’abord de la musique");return open("musique")}items=l;shuf=true;playAudio(l[Math.random()*l.length|0]);toast("Lecture aléatoire")};
 const SL=[0,15,30,60];let slI=0,slEnd=0,slT;
 $("#chSleep").onclick=()=>{slI=(slI+1)%SL.length;clearTimeout(slT);slEnd=SL[slI]?Date.now()+SL[slI]*60000:0;

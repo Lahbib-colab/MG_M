@@ -420,3 +420,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 ## « Profitez du voyage » reste fixe
 
 - La zone du bouton « Reprendre » garde sa place même quand elle est masquée pendant une lecture : le titre de l'accueil ne descend plus quand une musique ou une radio démarre. Position du titre mesurée en simulation (4 tailles d'écran, avant/après affichage du bouton, changement de source, lecture) : aucun déplacement. Pas testé sur la tablette.
+
+## Reprise des films fiabilisée
+
+- La position d'un film est maintenant enregistrée toutes les 2,5 s environ, à la mise en pause, à la fermeture du lecteur et quand l'application passe en arrière-plan (avant : seulement quand la seconde tombait pile sur un multiple de 5, donc souvent 0 à 5 s de retard ou rien).
+- À la reprise, la position est rétablie dès les métadonnées, puis revérifiée au démarrage de la lecture (certains lecteurs Android ignorent le premier repositionnement). Le bouton « Reprendre » de l'accueil reprend toujours à la position, même si l'option de reprise automatique est désactivée.
+- Testé en simulation (lecture, saut, fermeture, bouton Reprendre, mise en arrière-plan) ; pas sur la tablette avec de vrais films.
