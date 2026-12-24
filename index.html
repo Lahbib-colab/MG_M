@@ -1363,6 +1363,7 @@ html[data-theme=light] #appsBody .apinfo{background:rgba(255,255,255,.78);border
 .resume .pl.cv .ico{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;padding:5px;border-radius:50%;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.55);font-size:12px}
 .resume[data-k=tv] .t2::before,.resume[data-k=radio] .t2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff453a;margin-right:7px;box-shadow:0 0 0 3px rgba(255,69,58,.22);vertical-align:1px}
 .resume[data-k=tv] .t2,.resume[data-k=radio] .t2{display:block}
+.resume.hp .bar{display:block}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3476,7 +3477,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=140;
+const APP_VER="4.0",APP_BUILD=141;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -3733,12 +3734,12 @@ const catName={films:"Films & Séries",musique:"Musique",livres:"Livres"};
 /* bouton « Reprendre » : adapté à la dernière lecture (chaîne TV, radio, film, musique) */
 let rsKey="";
 function rsCov(url){const e=$("#rPl");e.classList.toggle("cv",!!url);e.style.backgroundImage=url?`url("${url}")`:""}
-function rsLast(){const lk=LS.get(pk("lastk"),null),pl=$("#rPl"),r=$("#resume");r.dataset.k="";
+function rsLast(){const lk=LS.get(pk("lastk"),null),pl=$("#rPl"),r=$("#resume");r.dataset.k="";r.classList.remove("hp");
   if(lk&&lk.k==="tv"){const c=tvAll().find(x=>x.id===lk.id);if(c){const nn=(typeof epgNowNext==="function")&&epgNowNext(c),n=nn&&nn.now;r.dataset.k="tv";pl.innerHTML=ICON.play;rsCov(c.logo||"");
     $("#rT1").textContent="Reprendre : "+tvName(c);$("#rT2").textContent="Chaîne TV · "+(n?(n[2]||"Programme"):"En direct");return true}}
-  if(lk&&lk.k==="radio"&&lk.st){const st=lk.st;r.dataset.k="radio";pl.innerHTML=ICON.play;let u="";try{u=st.logo||radioArt(st)}catch{}rsCov(u);
+  if(lk&&lk.k==="radio"&&lk.st&&!isKids()){const st=lk.st;r.dataset.k="radio";pl.innerHTML=ICON.play;let u="";try{u=st.logo||radioArt(st)}catch{}rsCov(u);
     $("#rT1").textContent="Reprendre : "+st.name;$("#rT2").textContent="Radio · en direct";return true}
-  if(last&&last.cat!=="livres"&&(last.cat==="films"||last.cat==="musique")){const id=last.id;r.dataset.k=last.cat;
+  if(last&&last.cat!=="livres"&&(last.cat==="films"||last.cat==="musique")){const id=last.id;r.dataset.k=last.cat;{const p=pos(id),d=LS.get("mg.dur."+id,0),hp=last.cat==="films"&&p>2&&d>p;r.classList.toggle("hp",hp);if(hp)$("#rBar").style.width=Math.min(100,p/d*100)+"%"}
     const m=TH.get(id);if(m){const key="th"+id;if(rsKey!==key){rsKey=key;if(rsCov.u)URL.revokeObjectURL(rsCov.u);rsCov.u=URL.createObjectURL(m)}rsCov(rsCov.u)}else{rsCov("");coverFor(id).then(bl=>{if(bl&&last&&last.id===id&&!cur)renderShelf()}).catch(()=>{})}
     return false}
   rsCov("");return false}
@@ -3751,8 +3752,8 @@ function renderShelf(){const r=$("#resume"),playing=cur&&!aud.paused;r.classList
 function shelfProg(){const b=$("#rBar");if(b&&cur&&aud.duration)b.style.width=aud.currentTime/aud.duration*100+"%"}
 $("#resume").onclick=async()=>{if(cur&&!aud.paused)return aud.pause();
   {const lk=LS.get(pk("lastk"),null);
-   if(lk&&lk.k==="tv"){const c=tvAll().find(x=>x.id===lk.id);if(c){open("tv");setTimeout(()=>tvPlay(c,TV.view&&TV.view.length?TV.view:tvAll()),350);return}}
-   if(lk&&lk.k==="radio"&&lk.st){if(cur&&cur.radio&&cur.st&&cur.st.url===lk.st.url&&aud.src)return aud.play();shuf=false;return playRadio(lk.st)}}
+   if(lk&&lk.k==="tv"&&!isKids()){const c=tvAll().find(x=>x.id===lk.id);if(c){open("tv");setTimeout(()=>tvPlay(c,TV.view&&TV.view.length?TV.view:tvAll()),350);return}}
+   if(lk&&lk.k==="radio"&&lk.st&&!isKids()){if(cur&&cur.radio&&cur.st&&cur.st.url===lk.st.url&&aud.src)return aud.play();shuf=false;return playRadio(lk.st)}}
 if(cur&&cur.id===last?.id)return aud.play();
   if(!last)return open("films");const it=await tx("readonly",s=>s.get(last.id));
   if(!it||!vis(it)){last=null;LS.set(pk("last"),null);toast("Fichier introuvable");return renderShelf()}

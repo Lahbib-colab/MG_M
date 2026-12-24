@@ -414,3 +414,5 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
   - **Film / Musique** : pochette quand elle existe, titre et position de reprise (comme avant).
 - Pendant une lecture audio, le bouton affiche toujours « En lecture » avec pause.
 - Testé en simulation (chaîne puis radio) ; pas sur la tablette.
+
+- Reprise vérifiée : un film reprend à sa position (barre de progression visible sur le bouton), la musique reprend ou se met en pause, la chaîne TV et la radio se relancent. Le mode enfant ne propose pas la reprise d'une chaîne ou d'une radio. Testé en simulation ; pas sur la tablette.
