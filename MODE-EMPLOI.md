@@ -452,3 +452,9 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Dans les jeux** : barre du jeu corrigée (l'icône et le bouton Menu ne sont plus coupés sur les bords) et en verre ; scores en pastilles de verre lumineuses ; plateau sur fond lumineux.
 - **Plateaux** : Morpion, Memory et Pierre-feuille-ciseaux en cases de verre en relief (cases gagnantes et paires qui brillent) ; Puissance 4 avec plateau brillant et jetons rouges/jaunes en relief ; 2048 et Taquin avec tuiles brillantes ; Démineur en cases biseautées ; Simon avec touches lumineuses en relief ; cadre lumineux autour de Snake et du Casse-briques.
 - Aucune règle de jeu modifiée (CSS uniquement). Testé en simulation (parties de Morpion, Puissance 4, 2048, Memory, Simon, rendu des 12 jeux) ; pas sur la tablette.
+
+## Pierre-feuille-ciseaux et Qui est-ce ? : plateaux premium
+
+- **Pierre-feuille-ciseaux** : nouvelles illustrations (pierre taillée en facettes, feuille avec coin plié et lignes, ciseaux métalliques à anneaux rouges) ; arène avec deux joueurs (avatar, nom, score en grand), emplacements de choix face à face avec « VS » ; la manche gagnée s'illumine en vert, la perdue s'estompe, l'égalité en doré ; boutons de choix en verre avec légende (Pierre, Feuille, Ciseaux) et choix sélectionné lumineux. Règles et score inchangés.
+- **Qui est-ce ?** : plateau en verre, cartes en relief avec le nom sur un bandeau ; un personnage éliminé se retourne en carte « ? » (dos à motif) au lieu de simplement se griser, et se remet face visible en le touchant ; votre personnage porte l'étiquette « ★ Votre personnage » ; questions en pastilles de verre, historique Oui/Non coloré, panneau de droite en verre.
+- Testé en simulation (manches, scores, remise à zéro, élimination de personnages) ; pas sur la tablette.

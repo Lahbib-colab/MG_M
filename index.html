@@ -1431,6 +1431,53 @@ html[data-eco] #gBody .ghero::after{animation:none}
 /* Pierre-feuille-ciseaux */
 .pfc button{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(20,32,66,.55);border:1px solid rgba(255,255,255,.2);box-shadow:var(--gl-hi),0 14px 30px -12px rgba(0,0,0,.7);transition:transform .15s}.pfc button:not(:disabled):active{transform:scale(.93)}
 html[data-theme=light] .ttt button,html[data-theme=light] .mem button,html[data-theme=light] .pfc button{background:linear-gradient(180deg,#fff,#e6ecfb);border-color:rgba(0,0,0,.08);box-shadow:0 8px 20px -10px rgba(30,50,110,.4),inset 0 1.5px 0 #fff}
+
+/* Pierre-feuille-ciseaux : arène premium */
+.pfa{display:grid;grid-template-columns:minmax(96px,1fr) auto minmax(96px,1fr);align-items:center;gap:clamp(8px,2vw,28px);width:min(94vw,880px)}
+.pfp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(14,22,46,.5);border:1px solid rgba(255,255,255,.14);box-shadow:var(--gl-hi),0 12px 28px -14px rgba(0,0,0,.7)}
+.pfp .pa{width:clamp(38px,7vh,56px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2f8bff,#7a5cff);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 16px rgba(60,100,255,.45)}
+.pfp.op .pa{background:linear-gradient(135deg,#ff8a5c,#e0362c);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 16px rgba(224,54,44,.4)}
+.pfp .pa svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pfp b{font-size:clamp(13px,2vh,16px);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfp .pts{font-style:normal;font-size:clamp(26px,5vh,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(120,170,255,.5)}
+.pfa .pfr{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,18px);min-height:0;padding:0}
+.pfs{display:grid;place-items:center;width:clamp(90px,24vh,190px);aspect-ratio:1;border-radius:30px;background:radial-gradient(90% 80% at 50% 20%,rgba(255,255,255,.2),rgba(255,255,255,.03)),rgba(14,22,46,.55);border:1px solid rgba(255,255,255,.16);box-shadow:var(--gl-hi),0 18px 40px -16px rgba(0,0,0,.75);transition:transform .35s,box-shadow .35s,opacity .35s}
+.pfs svg{width:78%;height:78%;animation:gpop .4s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.pfs u{text-decoration:none;font-size:clamp(34px,8vh,70px);font-weight:800;color:rgba(255,255,255,.25)}
+.pfs.op svg{transform:scaleX(-1)}
+.pfs.win{box-shadow:var(--gl-hi),0 0 0 2px #34d399,0 0 40px rgba(52,211,153,.55);transform:scale(1.06)}
+.pfs.lose{opacity:.55;transform:scale(.94);filter:saturate(.6)}
+.pfs.tie{box-shadow:var(--gl-hi),0 0 0 2px #fbbf24,0 0 30px rgba(251,191,36,.4)}
+.pfv{font-style:normal;font-weight:800;font-size:clamp(13px,2.2vh,18px);letter-spacing:.1em;color:#fff;padding:7px 10px;border-radius:999px;background:linear-gradient(135deg,#ff8a5c,#e0362c);box-shadow:0 6px 16px rgba(224,54,44,.5),inset 0 1.5px 0 rgba(255,255,255,.5)}
+.pfc{gap:clamp(10px,2vw,22px)}
+.pfc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:clamp(104px,22vh,200px);aspect-ratio:auto;padding:clamp(10px,1.8vh,18px) 10px clamp(8px,1.4vh,14px);border-radius:28px}
+.pfc button .pi{display:block;width:100%}.pfc button svg{width:76%;height:auto;margin:0 auto;display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.pfc button small{font-size:clamp(12px,1.9vh,15px);font-weight:600;letter-spacing:.04em;color:var(--mut)}
+.pfc button.on{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05)),rgba(47,139,255,.45);border-color:rgba(255,255,255,.5);box-shadow:var(--gl-hi),0 0 0 2px #2f8bff,0 0 34px rgba(47,139,255,.6);transform:translateY(-4px)}
+.pfc button.on small{color:#fff}
+@media (hover:hover){.pfc button:not(:disabled):hover{transform:translateY(-3px)}}
+html[data-theme=light] .pfp{background:rgba(255,255,255,.8);border-color:rgba(0,0,0,.08)}html[data-theme=light] .pfs{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.08)}
+/* Qui est-ce ? : plateau de jeu premium */
+.qe{position:relative;padding:12px;border-radius:30px;background:radial-gradient(100% 70% at 30% 0,rgba(90,110,255,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.12);box-shadow:var(--gl-hi),0 26px 60px -24px rgba(0,0,0,.75)}
+.qeb{gap:8px}
+.qc{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04)),rgba(20,30,64,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 8px 16px -8px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.16);transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .25s,opacity .3s,filter .3s}
+.qc svg{border-radius:14px 14px 4px 4px}
+.qc b{background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35));padding:3px 0 6px;font-weight:600;letter-spacing:.01em}
+@media (hover:hover){.qc:not(.off):hover{transform:translateY(-4px) scale(1.03);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 16px 26px -10px rgba(0,0,0,.75),0 0 0 1px rgba(120,170,255,.6)}}
+.qc:not(.off):active{transform:scale(.96)}
+.qc::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;font-size:clamp(28px,6vh,54px);font-weight:800;color:rgba(255,255,255,.55);background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,rgba(255,255,255,0) 6px 12px),linear-gradient(160deg,#3b4a8f,#1c2552);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14);opacity:0;transform:rotateX(-80deg) scale(.9);transform-origin:50% 100%;transition:opacity .3s,transform .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.qc.off{opacity:1;filter:none;transform:none}.qc.off::after{opacity:1;transform:none}
+.qc.off>*{filter:grayscale(1) brightness(.5)}
+.qc.me{outline:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 0 0 3px #ffd23f,0 0 28px rgba(255,210,63,.55)}
+.qc.me::before{content:"★ Votre personnage";position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;font-size:clamp(8px,1.3vh,11px);font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:999px;background:#ffd23f;color:#3a2600;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.qc.sel{outline:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 0 0 3px #22c55e,0 0 28px rgba(34,197,94,.55)}
+.qep{padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(14,22,46,.5);border:1px solid rgba(255,255,255,.14);box-shadow:var(--gl-hi),0 14px 34px -16px rgba(0,0,0,.7);position:sticky;top:0}
+.qq button{padding:9px 13px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(30,44,90,.55);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3);transition:transform .15s,background .2s}
+.qq button:not(:disabled):active{transform:scale(.94)}
+@media (hover:hover){.qq button:not(:disabled):hover{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08)),rgba(47,139,255,.5)}}
+.qq button.used{opacity:.4}
+.qlog span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:4px 10px}.qlog .y{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.35)}.qlog .n{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.35)}
+.qrev svg{box-shadow:0 10px 24px -8px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25)}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -2855,16 +2902,18 @@ function gMemory(el,ctx){const solo=ctx.opp==="solo",PM={easy:.3,mid:.6,hard:.95
   reset(first,ctx.opp==="remote"?ctx.o.deck:null)}
 
 /* ----- Pierre-feuille-ciseaux ----- */
-function gPfc(el,ctx){let w=0,l=0,n=0,mine=null,theirs=null,busy=false;const hist=[],E={p:FL.rock,f:FL.paper,c:FL.scis},K=["p","f","c"],beat={p:"c",f:"p",c:"f"};
-  el.innerHTML=gHdr(ctx)+'<div class="pfc">'+K.map(k=>`<button data-k="${k}">${E[k]}</button>`).join("")+'</div><div class="pfr"></div><div class="st big">Faites votre choix</div><div class="st sc"></div>';
-  const big=el.querySelector(".big"),sc=el.querySelector(".sc"),pr=el.querySelector(".pfr"),btns=[...el.querySelectorAll("[data-k]")];
+const PFI={p:'<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="pfG1" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#e3e8f3"/><stop offset=".55" stop-color="#99a2b8"/><stop offset="1" stop-color="#586175"/></linearGradient></defs><ellipse cx="60" cy="106" rx="40" ry="7" fill="#000" opacity=".3"/><path d="M20 80 L14 54 L34 28 L64 17 L94 28 L108 56 L100 84 L76 100 L42 100 Z" fill="url(#pfG1)"/><path d="M34 28 L64 17 L58 50 L28 60Z" fill="#fff" opacity=".42"/><path d="M64 17 L94 28 L84 54 L58 50Z" fill="#fff" opacity=".14"/><path d="M14 54 L28 60 L42 100 L20 80Z" fill="#000" opacity=".1"/><path d="M84 54 L108 56 L100 84 L76 100 L66 76Z" fill="#000" opacity=".26"/><path d="M58 50 L84 54 L66 76 L42 100 L28 60Z" fill="#000" opacity=".06"/><path d="M58 50 L66 76 M28 60 L42 100" stroke="#3b4358" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M40 34 L60 26" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></svg>',f:'<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="pfG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5ddf2"/></linearGradient></defs><ellipse cx="60" cy="108" rx="34" ry="6" fill="#000" opacity=".28"/><g transform="rotate(-6 60 60)"><path d="M28 14 H76 L98 36 V100 a7 7 0 0 1-7 7 H35 a7 7 0 0 1-7-7 Z" fill="url(#pfG2)"/><path d="M76 14 V29 a7 7 0 0 0 7 7 H98 Z" fill="#aebbe6"/><path d="M76 14 L98 36 H83 a7 7 0 0 1-7-7Z" fill="#fff" opacity=".35"/><rect x="38" y="48" width="50" height="5.500" rx="2.700" fill="#6f86f0"/><rect x="38" y="61" width="50" height="5.500" rx="2.700" fill="#9aabf5"/><rect x="38" y="74" width="50" height="5.500" rx="2.700" fill="#9aabf5"/><rect x="38" y="87" width="30" height="5.500" rx="2.700" fill="#c3cff9"/></g></svg>',c:'<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="pfG3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7fc"/><stop offset=".5" stop-color="#aab4c8"/><stop offset="1" stop-color="#e9eef7"/></linearGradient><linearGradient id="pfG4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e0362c"/></linearGradient></defs><ellipse cx="60" cy="109" rx="36" ry="6" fill="#000" opacity=".28"/><g transform="rotate(-14 60 64)"><path d="M58 64 L38 8 L47 5 L64 58Z" fill="url(#pfG3)" stroke="#7b869c" stroke-width="1"/><path d="M62 64 L82 8 L73 5 L56 58Z" fill="url(#pfG3)" stroke="#7b869c" stroke-width="1"/><path d="M57 66 L42 84 M63 66 L78 84" stroke="#8a93a8" stroke-width="7" stroke-linecap="round"/><ellipse cx="36" cy="95" rx="15" ry="13" fill="none" stroke="url(#pfG4)" stroke-width="8"/><ellipse cx="84" cy="95" rx="15" ry="13" fill="none" stroke="url(#pfG4)" stroke-width="8"/><circle cx="60" cy="63" r="5.500" fill="#cfd6e4" stroke="#6d778c" stroke-width="1.500"/><circle cx="60" cy="63" r="1.800" fill="#6d778c"/></g></svg>'},PFN={p:"Pierre",f:"Feuille",c:"Ciseaux"},PFAV={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',op:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',tab:'<svg viewBox="0 0 24 24"><rect x="5" y="2.500" width="14" height="19" rx="3"/><path d="M11 18.500h2"/></svg>'};
+function gPfc(el,ctx){let w=0,l=0,n=0,mine=null,theirs=null,busy=false;const hist=[],E=PFI,K=["p","f","c"],beat={p:"c",f:"p",c:"f"};
   const other=ctx.opp==="remote"?ctx.peer:"Ordinateur";
+  const slots=(a,b,c1,c2)=>`<span class="pfs me ${c1||""}">${a?E[a]:"<u>?</u>"}</span><i class="pfv">VS</i><span class="pfs op ${c2||""}">${b?E[b]:"<u>?</u>"}</span>`;
+  el.innerHTML=gHdr(ctx)+`<div class="pfa"><div class="pfp me"><span class="pa">${PFAV.me}</span><b>Vous</b><em class="pts">0</em></div><div class="pfr">${slots()}</div><div class="pfp op"><span class="pa">${ctx.opp==="remote"?PFAV.tab:PFAV.op}</span><b>${esc(other)}</b><em class="pts">0</em></div></div><div class="st big">Faites votre choix</div><div class="pfc">`+K.map(k=>`<button data-k="${k}" aria-label="${PFN[k]}"><span class="pi">${E[k]}</span><small>${PFN[k]}</small></button>`).join("")+'</div><div class="st sc"></div>';
+  const big=el.querySelector(".big"),sc=el.querySelector(".sc"),pr=el.querySelector(".pfr"),btns=[...el.querySelectorAll("[data-k]")],pts=el.querySelectorAll(".pts");
   const aiPick=()=>{let pred=null;if(ctx.lvl!=="easy"&&hist.length>=2){const cnt={p:0,f:0,c:0};(ctx.lvl==="hard"?hist.slice(-6):hist).forEach(k=>cnt[k]++);pred=K.sort((a,b)=>cnt[b]-cnt[a])[0]}
     const pr2=ctx.lvl==="hard"?.65:ctx.lvl==="mid"?.4:0;return pred&&Math.random()<pr2?K.find(k=>beat[k]===pred):pick(K)};
-  const reveal=(m,o)=>{busy=true;n++;hist.push(m);pr.innerHTML=E[m]+E[o];let r,cl="";
-    if(m===o){r="Égalité";sfx.draw();haptic("sel")}else if(beat[m]===o){w++;r="Gagné !";cl="win";sfx.win();haptic("win")}else{l++;r="Perdu…";cl="lose";sfx.lose();haptic("lose")}
+  const reveal=(m,o)=>{busy=true;n++;hist.push(m);let r,cl="",sw="",so="";
+    if(m===o){r="Égalité";sw=so="tie";sfx.draw();haptic("sel")}else if(beat[m]===o){w++;r="Gagné !";cl="win";sw="win";so="lose";sfx.win();haptic("win")}else{l++;r="Perdu…";cl="lose";sw="lose";so="win";sfx.lose();haptic("lose")}pr.innerHTML=slots(m,o,sw,so);pts[0].textContent=w;pts[1].textContent=l;
     big.textContent=r;big.className="st big "+cl;sc.textContent="Vous "+w+" – "+l+" "+other+" · "+n+" manche"+(n>1?"s":"");
-    setTimeout(()=>{mine=null;theirs=null;busy=false;btns.forEach(b=>b.classList.remove("on"));if(!(ctx.net&&ctx.net.left)){big.textContent="Manche suivante : faites votre choix";big.className="st big"}},1700)};
+    setTimeout(()=>{mine=null;theirs=null;busy=false;btns.forEach(b=>b.classList.remove("on"));pr.innerHTML=slots();if(!(ctx.net&&ctx.net.left)){big.textContent="Manche suivante : faites votre choix";big.className="st big"}},1700)};
   btns.forEach(b=>b.onclick=()=>{if(busy||mine||(ctx.net&&ctx.net.left))return;const k=b.dataset.k;mine=k;b.classList.add("on");sfx.tick();
     if(ctx.opp==="cpu")return reveal(k,aiPick());
     ctx.net.send({op:"c",k});if(theirs)reveal(mine,theirs);else{big.textContent="En attente de "+ctx.peer+"…";big.className="st big"}});
@@ -3556,7 +3605,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=147;
+const APP_VER="4.0",APP_BUILD=148;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
