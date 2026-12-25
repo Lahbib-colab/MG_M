@@ -445,3 +445,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Réglages > Vidéo de démarrage : interrupteur pour revenir à l'animation classique. Si la vidéo ne démarre pas en 3 s (fichier absent, format non lu), l'animation classique prend automatiquement le relais. « Revoir » rejoue l'écran de démarrage choisi.
 - La vidéo est mise en cache avec l'application pour fonctionner sans réseau.
 - Testé en simulation (lecture complète, fermeture automatique, option coupée, fichier absent) ; pas sur la tablette.
+
+## Jeux : graphisme et interface premium
+
+- **Menu des jeux** : tuiles Liquid Glass (dégradé à la couleur du jeu, reflet brillant, icônes plus grandes avec liseré), bandeau « À la une » avec reflet qui passe, bouton Jouer en relief, filtres en puces de verre, record en pastille dorée.
+- **Dans les jeux** : barre du jeu corrigée (l'icône et le bouton Menu ne sont plus coupés sur les bords) et en verre ; scores en pastilles de verre lumineuses ; plateau sur fond lumineux.
+- **Plateaux** : Morpion, Memory et Pierre-feuille-ciseaux en cases de verre en relief (cases gagnantes et paires qui brillent) ; Puissance 4 avec plateau brillant et jetons rouges/jaunes en relief ; 2048 et Taquin avec tuiles brillantes ; Démineur en cases biseautées ; Simon avec touches lumineuses en relief ; cadre lumineux autour de Snake et du Casse-briques.
+- Aucune règle de jeu modifiée (CSS uniquement). Testé en simulation (parties de Morpion, Puissance 4, 2048, Memory, Simon, rendu des 12 jeux) ; pas sur la tablette.

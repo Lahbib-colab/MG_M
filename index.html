@@ -1374,6 +1374,63 @@ html[data-theme=light] #appsBody .apinfo{background:rgba(255,255,255,.78);border
 @media (max-aspect-ratio:1/1){#splash .sp-vid{object-fit:contain}}
 #splash.vmode .sp-ph,#splash.vmode .sp-shade,#splash.vmode img.mg,#splash.vmode .sp-say,#splash.vmode .sp-bar,#splash.vmode .hint{display:none!important}
 #splash.vmode .sp-skip{z-index:3}
+
+/* ---------- Jeux premium : Liquid Glass, reliefs, lumières (CSS seul, sans toucher aux règles des jeux) ---------- */
+:root{--gl-hi:inset 0 1.5px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.06);--gl-sh:0 14px 34px -12px rgba(0,0,0,.6)}
+/* menu des jeux */
+#gBody .gfil{gap:10px;padding:4px 2px 6px}
+#gBody .gfil button{position:relative;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(18,28,56,.45);border:1px solid rgba(255,255,255,.16);box-shadow:var(--gl-hi),0 6px 16px -8px rgba(0,0,0,.5);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);transition:transform .18s,background .25s,box-shadow .25s}
+#gBody .gfil button:active{transform:scale(.95)}
+#gBody .gfil button.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#2f8bff,#5a6cff);border-color:rgba(255,255,255,.4);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 8px 22px -6px rgba(47,139,255,.7)}
+#gBody .gtile{border-radius:26px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 42%,#0b1226),color-mix(in srgb,var(--gc) 14%,#070b18));box-shadow:var(--gl-hi),var(--gl-sh)}
+#gBody .gtile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%),radial-gradient(120% 80% at 100% 0,rgba(255,255,255,.1),transparent 60%)}
+#gBody .gti{width:clamp(54px,10vh,88px);filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#gBody .gti .gic.im,#gBody .ghi .gic.im{border-radius:24%;box-shadow:0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 0 rgba(255,255,255,.45)}
+#gBody .gtt b{font-size:clamp(17px,2.4vh,21px);letter-spacing:.005em;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+#gBody .gbk{background:linear-gradient(180deg,#ffe28a,#f5b73b);color:#4a2f00;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(245,183,59,.35)}
+#gBody .gmd i{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#gBody .ghero{border-radius:30px;border:1px solid rgba(255,255,255,.18);box-shadow:var(--gl-hi),0 20px 46px -16px rgba(0,0,0,.7)}
+#gBody .ghero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.12) 48%,transparent 60%);transform:translateX(-120%);animation:ghsheen 5.5s 1.2s ease-in-out infinite}
+@keyframes ghsheen{60%,100%{transform:translateX(120%)}}
+html[data-eco] #gBody .ghero::after{animation:none}
+#gBody .ghp{background:linear-gradient(180deg,#fff,#dfe8ff);box-shadow:0 8px 24px -4px rgba(0,0,0,.5),inset 0 -2px 0 rgba(0,0,0,.08)}
+/* barre de jeu et statistiques */
+.gbar{box-sizing:border-box;max-width:100%;width:100%;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.035)),rgba(14,22,46,.5);box-shadow:var(--gl-hi),0 14px 34px -14px rgba(0,0,0,.65)}
+.gbar .gic{border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.4)}
+.gbar .gmenu{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 8px 22px -6px rgba(63,110,255,.75)}
+.gshell .ghd>span{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(14,22,46,.45);border:1px solid rgba(255,255,255,.14);box-shadow:var(--gl-hi),0 6px 16px -8px rgba(0,0,0,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.gshell .ghd>span b{text-shadow:0 0 14px rgba(120,170,255,.45)}
+.gplay .gcard{background:radial-gradient(90% 70% at 50% 0,rgba(90,130,255,.12),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);box-shadow:var(--gl-hi),0 24px 60px -24px rgba(0,0,0,.7)}
+.gfoot .st,.gcard>.st{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 16px}
+/* Morpion et Memory : cases en verre */
+.ttt button,.mem button{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(20,32,66,.55);border:1px solid rgba(255,255,255,.2);box-shadow:var(--gl-hi),0 10px 22px -10px rgba(0,0,0,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ttt button:not(:disabled):active,.mem button:not(:disabled):active{transform:scale(.94)}
+.ttt button.w{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05)),rgba(47,139,255,.5);box-shadow:var(--gl-hi),0 0 26px rgba(47,139,255,.65)}
+.mem button.up{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06)),rgba(47,139,255,.4);box-shadow:var(--gl-hi),0 0 22px rgba(47,139,255,.5)}
+.mem button.ok{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05)),rgba(52,211,120,.4);box-shadow:var(--gl-hi),0 0 22px rgba(52,211,120,.45)}
+/* Puissance 4 : plateau brillant, jetons en relief */
+.p4{background:linear-gradient(160deg,#2f6bff,#1a45b8 60%,#143a9c);box-shadow:0 22px 50px -14px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.28)}
+.p4 button{background:radial-gradient(circle at 50% 40%,#0a1d4e,#04103a);box-shadow:inset 0 5px 10px rgba(0,0,0,.7),0 1.5px 0 rgba(255,255,255,.2)}
+.p4 button.r{background:radial-gradient(circle at 35% 28%,#ff8a80,#e53935 55%,#a31515);box-shadow:inset 0 -5px 9px rgba(0,0,0,.3),inset 0 4px 7px rgba(255,255,255,.4),0 0 16px rgba(229,57,53,.35)}
+.p4 button.y{background:radial-gradient(circle at 35% 28%,#fff6a8,#fdd835 55%,#c79a00);box-shadow:inset 0 -5px 9px rgba(0,0,0,.25),inset 0 4px 7px rgba(255,255,255,.5),0 0 16px rgba(253,216,53,.35)}
+/* 2048 : plateau et tuiles brillantes */
+.b2k{background:linear-gradient(160deg,#243452,#162033);box-shadow:0 22px 50px -14px rgba(0,0,0,.7),inset 0 1.5px 0 rgba(255,255,255,.2)}
+.b2k .bg i{background:rgba(255,255,255,.07);box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.b2k .t{box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 10px rgba(0,0,0,.2),0 8px 16px -4px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,255,255,.18)}
+.b2k .t::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 50%)}
+/* Démineur, Taquin, canevas (Snake, Casse-briques) */
+.mines{background:linear-gradient(160deg,#16213a,#0c1426);box-shadow:0 22px 50px -14px rgba(0,0,0,.7),inset 0 1.5px 0 rgba(255,255,255,.14)}
+.mines button{background:linear-gradient(180deg,#4a5b7c,#303d58);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -3px 5px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.3)}
+.mines button.o{background:#101a30;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.tq{background:linear-gradient(160deg,#1d2b4a,#101a30);box-shadow:0 22px 50px -14px rgba(0,0,0,.7),inset 0 1.5px 0 rgba(255,255,255,.16)}
+.tq .tl{box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 10px rgba(0,0,0,.22),0 8px 16px -4px rgba(0,0,0,.5)}
+.gcv{border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 50px -14px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04),0 0 60px -20px rgba(70,130,255,.5)}
+/* Simon : touches lumineuses en relief */
+.simon>button[data-p]{opacity:.62;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -12px 26px rgba(0,0,0,.4),0 10px 24px -8px rgba(0,0,0,.6);background-image:radial-gradient(120% 120% at 30% 25%,rgba(255,255,255,.35),transparent 55%)}
+.simon .ctr button{background:radial-gradient(circle at 35% 30%,#1b2a4a,#070d1a);border:3px solid rgba(255,255,255,.28);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 8px 22px rgba(0,0,0,.6)}
+/* Pierre-feuille-ciseaux */
+.pfc button{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(20,32,66,.55);border:1px solid rgba(255,255,255,.2);box-shadow:var(--gl-hi),0 14px 30px -12px rgba(0,0,0,.7);transition:transform .15s}.pfc button:not(:disabled):active{transform:scale(.93)}
+html[data-theme=light] .ttt button,html[data-theme=light] .mem button,html[data-theme=light] .pfc button{background:linear-gradient(180deg,#fff,#e6ecfb);border-color:rgba(0,0,0,.08);box-shadow:0 8px 20px -10px rgba(30,50,110,.4),inset 0 1.5px 0 #fff}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -3499,7 +3556,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=146;
+const APP_VER="4.0",APP_BUILD=147;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
