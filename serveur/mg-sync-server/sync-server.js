@@ -337,7 +337,7 @@ function attachRemote(c, id, name) {
   log("INFO", "Télécommande connectée", { id, name, ip: c.ip });
   c.send({ t: "ready", v: 1 }); c.send(remSnapshot()); bc({ t: "remote", on: true });   // les tablettes n'envoient leur télémétrie que si quelqu'un l'écoute
 }
-const RCMDS = new Set(["sync", "unlock", "lock", "volume", "tts"]);
+const RCMDS = new Set(["sync", "unlock", "lock", "volume", "tts", "radio"]);
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 function onRemote(c, m) {
   const r = c.rem;
@@ -354,6 +354,9 @@ function onRemote(c, m) {
     p.action = m.action; const at = +m.at; p.at = isFinite(at) && at > t - 5000 && at < t + 15000 ? Math.round(at) : t + 600; p.lead = Math.max(0, Math.min(10000, Math.round(+m.lead || 0)));
   } else if (cmd === "volume") {
     const v = +m.value; if (!isFinite(v) || v < 0 || v > 100) return fail("volume invalide"); p.value = Math.round(v);
+  } else if (cmd === "radio") {
+    if (m.op !== "play" && m.op !== "stop") return fail("action radio invalide"); p.op = m.op;
+    if (m.op === "play") { p.name = clean(m.name, 80); if (!p.name) return fail("nom de radio vide"); }
   } else if (cmd === "tts") {
     p.text = clean(m.text, 240); if (!p.text) return fail("texte vide"); p.lang = /^[a-z]{2}(-[A-Z]{2})?$/.test(String(m.lang || "")) ? m.lang : "fr-FR";
   }
@@ -370,7 +373,7 @@ function cleanTel(m) {
   const n = (v, a, b) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : undefined, o = {};
   const put = (k, v) => { if (v !== undefined) o[k] = v; };
   put("battery", n(m.battery, 0, 100)); put("charging", typeof m.charging === "boolean" ? m.charging : undefined); put("volume", n(m.volume, 0, 100));
-  put("media", typeof m.media === "string" ? clean(m.media, 120) : undefined); put("playing", typeof m.playing === "boolean" ? m.playing : undefined); put("locked", typeof m.locked === "boolean" ? m.locked : undefined);
+  put("media", typeof m.media === "string" ? clean(m.media, 120) : undefined); put("playing", typeof m.playing === "boolean" ? m.playing : undefined); put("locked", typeof m.locked === "boolean" ? m.locked : undefined); put("radio", typeof m.radio === "string" ? clean(m.radio, 80) : undefined);
   o.seen = now(); return o;
 }
 

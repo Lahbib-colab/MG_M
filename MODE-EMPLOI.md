@@ -516,3 +516,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 ## Pendu : plateau épuré
 
 Le potence est toujours visible dans un cadre dédié (le pendu apparaît erreur après erreur), le mot s'affiche en lettres soulignées, les erreurs sont des pastilles rouges, le clavier est plus discret et centré, le fond du jeu est assombri pour ne plus gêner la lecture.
+
+## Radio pilotable depuis la remote iPhone
+
+Nouvelle carte « Radio » dans l'application MG Remote : radio précédente / arrêt / suivante, 16 stations en un toucher (France Inter, franceinfo, France Culture, France Musique, FIP, Mouv', RTL, NRJ, RFM, Skyrock, Europe 1, RMC, Fun Radio, Nostalgie, Chérie FM, Virgin Radio) et un champ « Autre radio (nom) ». La station en écoute est surlignée (retour d'état de la tablette). La commande vise la tablette choisie (1, 2 ou les deux).
+
+La tablette retrouve la station par son nom : liste Radio France intégrée, sinon annuaire radio-browser (Internet requis). Refusée si le contenu est bloqué ou si une vidéo est ouverte.
+
+**Important : mettre à jour le serveur Termux** (bouton « Copier la commande » dans les réglages de synchro, ou `mettre-a-jour.sh`), sinon il répondra « commande inconnue ». Rouvrez aussi la remote (nouvelle version du cache).

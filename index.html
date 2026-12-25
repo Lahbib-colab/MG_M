@@ -4175,7 +4175,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=156;
+const APP_VER="4.0",APP_BUILD=157;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
@@ -5187,12 +5187,22 @@ function doSync(m,ack){
   ack(true)}
 /* télémétrie : batterie, volume, média, état — seulement quand une télécommande écoute */
 let batt=null;try{if(navigator.getBattery)navigator.getBattery().then(b=>{batt=b;["levelchange","chargingchange"].forEach(e=>b.addEventListener(e,()=>tel()))}).catch(()=>{})}catch{}
-function snap(){const md=media();return{battery:batt?Math.round(batt.level*100):undefined,charging:batt?!!batt.charging:undefined,volume:muted?0:vol,media:md?md.kind+" · "+md.label():"",playing:!!(md&&!md.el.paused&&!md.el.ended),locked:REMLOCK}}
+function snap(){const md=media();return{battery:batt?Math.round(batt.level*100):undefined,charging:batt?!!batt.charging:undefined,volume:muted?0:vol,media:md?md.kind+" · "+md.label():"",playing:!!(md&&!md.el.paused&&!md.el.ended),locked:REMLOCK,radio:(typeof cur!=="undefined"&&cur&&cur.radio&&aud.getAttribute("src")&&!aud.paused&&!aud.ended)?cur.name:""}}
 let telT=0,telLast=0;
 function tel(force){const M=window.MGSync;if(!M||!M.online||!M.online())return;if(!force&&!(M.remoteOn&&M.remoteOn()))return;
   const n=Date.now();if(n-telLast<250){clearTimeout(telT);telT=setTimeout(()=>tel(force),260);return}telLast=n;M.sendTel(snap())}
 setInterval(()=>tel(),3000);
 [aud,vid].forEach(m=>["play","pause","ended","volumechange","loadedmetadata","emptied"].forEach(e=>m.addEventListener(e,()=>tel())));
+/* radio pilotée par la télécommande : la station est retrouvée par son nom (liste intégrée, annuaire déjà chargé, sinon recherche en ligne) */
+async function radioByName(n){const q=String(n).toLowerCase().trim(),eq=r=>r.name.toLowerCase()===q,inc=r=>r.name.toLowerCase().includes(q);
+  let st=RADIOS.find(eq)||(RADIO.net||[]).find(eq)||RADIOS.find(inc)||(RADIO.net||[]).find(inc);if(st)return st;
+  const l=await radioSearch(n);return l.find(eq)||l.find(inc)||l[0]||null}
+function remRadio(m,ack){
+  if(m.op==="stop"){if(typeof cur!=="undefined"&&cur&&cur.radio){try{aud.pause()}catch{}}tel(true);return ack(true)}
+  if(m.op!=="play")return ack(false,"action radio inconnue");
+  if(REMLOCK)return ack(false,"contenu bloqué");
+  const o=$("#ovV");if(o&&o.classList.contains("on"))return ack(false,"une vidéo est ouverte sur la tablette");
+  radioByName(m.name).then(st=>{if(!st)return ack(false,"radio introuvable");playRadio(st);setTimeout(()=>tel(true),1200);rlog("info","radio : "+st.name);ack(true)}).catch(()=>ack(false,"annuaire de radios injoignable (Internet ?)"))}
 window.MGRemoteHost={
   exec(m,ack){switch(m.cmd){
     case"sync":return doSync(m,ack);
@@ -5200,6 +5210,7 @@ window.MGRemoteHost={
     case"unlock":setLock(false);return ack(true);
     case"volume":setVolume(m.value);tel(true);return ack(true);
     case"tts":return speak(m.text,m.lang,ack);
+    case"radio":return remRadio(m,ack);
     default:return ack(false,"commande inconnue")}},
   onListen(on){if(on){tel(true);rlog("info","tablette prête")}},
   state:()=>({locked:REMLOCK,snap:snap()}),setLock};

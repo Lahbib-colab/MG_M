@@ -114,6 +114,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 input[type=range]:focus-visible{outline:2px solid var(--acc2);outline-offset:4px;border-radius:8px}
 
+/* Radio */
+.rnow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:-2px 0 12px;min-height:22px}.rnow b{color:var(--txt);font-weight:650}.rnow i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;flex:none}
+.rctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;margin-bottom:12px}.rctl button{height:56px;border-radius:18px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);transition:transform .12s,background .15s}.rctl button:active{transform:scale(.94);background:rgba(37,99,235,.25)}.rctl svg{width:26px;height:26px}.rctl .bad{color:#fecaca}
+.rgrid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.rgrid button{min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:620;background:var(--glass2);border:1px solid var(--line);transition:transform .12s,background .15s}.rgrid button:active{transform:scale(.95)}.rgrid button.on{color:#fff;background:var(--acc);border-color:transparent;box-shadow:0 8px 20px -8px var(--acc-glow)}
 /* Annonces vocales */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .say{border-radius:20px;padding:14px 6px 12px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:640;line-height:1.2;text-align:center;background:var(--glass2);border:1px solid var(--line);position:relative;transition:transform .12s,background .2s,border-color .2s}
@@ -208,6 +212,17 @@ input[type=range]:focus-visible{outline:2px solid var(--acc2);outline-offset:4px
     </div>
   </section>
 
+  <section class="card glass" aria-labelledby="hRad">
+    <h2 id="hRad"><span id="icRad"></span>Radio</h2>
+    <div class="rnow" id="rNow" aria-live="polite"></div>
+    <div class="rctl"><button id="rPrev" aria-label="Radio précédente"></button><button id="rStop" class="bad" aria-label="Arrêter la radio"></button><button id="rNext" aria-label="Radio suivante"></button></div>
+    <div class="rgrid" id="rGrid"></div>
+    <form class="free" id="rFree" autocomplete="off">
+      <input id="rQ" type="text" enterkeyhint="send" maxlength="80" placeholder="Autre radio (nom)…" aria-label="Nom d’une autre radio">
+      <button class="send" id="rSend" type="submit" disabled>Lire</button>
+    </form>
+  </section>
+
   <section class="card glass" aria-labelledby="hSay">
     <h2 id="hSay"><span id="icSay"></span>Annonces vocales</h2>
     <div class="grid3" id="grid3"></div>
@@ -266,8 +281,13 @@ const P={ /* icônes en traits fins (24×24) */
   bolt:'<path d="M13 2.5L5.5 13H11l-1 8.5L18.5 10H13z" fill="currentColor" stroke="none"/>',
   vol:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/>',
   share:'<path d="M12 15V3.5M8 7l4-4 4 4M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/>',
-  send:'<path d="M21 3L10.5 13.5M21 3l-6.5 18-4-8.5L2 8.5z"/>'
+  send:'<path d="M21 3L10.5 13.5M21 3l-6.5 18-4-8.5L2 8.5z"/>',
+  radio:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/>',
+  prev:'<path d="M7 5v14" /><path d="M18 6l-8 6 8 6z" fill="currentColor" stroke="none"/>',
+  next:'<path d="M17 5v14"/><path d="M6 6l8 6-8 6z" fill="currentColor" stroke="none"/>'
 };
+const RADIOS=["France Inter","franceinfo","France Culture","France Musique","FIP","Mouv'","RTL","NRJ","RFM","Skyrock","Europe 1","RMC","Fun Radio","Nostalgie","Chérie FM","Virgin Radio"];
 const ic=(n,cls="")=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const fill=(id,n)=>{const e=$("#"+id);if(e)e.innerHTML=ic(n)};
 
@@ -329,11 +349,16 @@ function drawTab(d){
   $("[data-media] span",c).textContent=!s.seen?"Aucune donnée pour l’instant":!s.online?"Hors ligne":s.media||"Aucun média";
   $("[data-chips]",c).innerHTML=(!s.seen?`<span class="chip">Non connectée</span>`:s.online?`<span class="chip ${s.playing?"on":""}">${s.playing?"Lecture":"Pause"}</span>`:`<span class="chip bad">Hors ligne</span>`)+(s.locked==null?"":`<span class="chip ${s.locked?"bad":"ok"}">${s.locked?"Bloqué":"Autorisé"}</span>`);
 }
-const drawTabs=()=>{drawTab("t1");drawTab("t2");drawPrimary()};
+const radioNow=()=>{for(const d of targets()){const r=S.tabs[d].radio;if(r&&S.tabs[d].playing)return r}return""};
+function drawRadio(){const n=radioNow();$("#rNow").innerHTML=n?`<i></i><span>En écoute : <b>${n.replace(/[<&]/g,"")}</b></span>`:"Aucune radio en cours";
+  $$("#rGrid button").forEach(b=>b.classList.toggle("on",!!n&&b.dataset.n.toLowerCase()===n.toLowerCase()))}
+function playRadio(name){name=String(name).trim();if(!name)return false;return cmd("radio",{op:"play",name},"Radio : "+name)}
+function stepRadio(d){const n=radioNow().toLowerCase(),k=RADIOS.findIndex(x=>x.toLowerCase()===n),i=k<0?(d>0?0:RADIOS.length-1):(k+d+RADIOS.length)%RADIOS.length;playRadio(RADIOS[i])}
+const drawTabs=()=>{drawTab("t1");drawTab("t2");drawPrimary();drawRadio()};
 function applyState(d,m){
   if(!S.tabs[d])return;const s=S.tabs[d];
-  for(const k of ["name","battery","charging","volume","media","playing","locked"])if(m[k]!==undefined)s[k]=m[k];
-  s.online=m.online!==undefined?!!m.online:true;s.seen=Date.now();drawTab(d);drawPrimary();
+  for(const k of ["name","battery","charging","volume","media","playing","locked","radio"])if(m[k]!==undefined)s[k]=m[k];
+  s.online=m.online!==undefined?!!m.online:true;s.seen=Date.now();drawTab(d);drawPrimary();drawRadio();
   if(d&&!S.drag&&targets().includes(d)&&m.volume!=null)setVol(m.volume,true);
 }
 
@@ -430,6 +455,7 @@ function DemoLink(h){
           else if(m.cmd==="unlock")s.locked=false;
           else if(m.cmd==="lock"){s.locked=true;s.playing=false}
           else if(m.cmd==="sync"){const wait=Math.max(0,(m.at||0)-(Date.now()+37));later(()=>{s.playing=m.action==="play";push(d)},wait)}
+          else if(m.cmd==="radio"){if(m.op==="play"){s.radio=m.name;s.playing=true;s.media="Musique · "+m.name}else{s.radio="";s.playing=false}}
           else if(m.cmd==="tts")later(()=>h.msg({t:"log",dev:d,level:"info",msg:"annonce lue : « "+m.text+" »"}),500);
           h.msg({t:"ack",id:m.id,dev:d,ok,err:msg});push(d);
         },120+Math.random()*220+i*60);
@@ -531,6 +557,12 @@ function checkWarn(){
 function init(){
   fill("gear","gear");fill("icCtl","ctl");fill("icUn","unlock");fill("icLk","lock");fill("icVd","vd");fill("icVu","vu");fill("icSay","say");fill("jChev","chev");$("#sendBtn").innerHTML=ic("send")+"Envoyer";
   $("#grid3").innerHTML=SAYS.map((s,i)=>`<button class="say" data-i="${i}"><span class="ring">${ic(s.k)}</span>${s.l}</button>`).join("");
+  fill("icRad","radio");fill("rPrev","prev");fill("rStop","stop");fill("rNext","next");
+  $("#rGrid").innerHTML=RADIOS.map(n=>`<button data-n="${n}">${n}</button>`).join("");
+  $("#rGrid").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)playRadio(b.dataset.n)});
+  $("#rPrev").onclick=()=>stepRadio(-1);$("#rNext").onclick=()=>stepRadio(1);$("#rStop").onclick=()=>cmd("radio",{op:"stop"},"Arrêt de la radio");
+  $("#rQ").addEventListener("input",()=>{$("#rSend").disabled=!$("#rQ").value.trim()});
+  $("#rFree").addEventListener("submit",e=>{e.preventDefault();if(playRadio($("#rQ").value)){$("#rQ").value="";$("#rSend").disabled=true;$("#rQ").blur()}});
   buildTabs();drawTabs();setVol(50);drawLog();
   /* cible */
   $$("#seg button").forEach((b,i)=>b.onclick=()=>{
