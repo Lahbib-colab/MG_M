@@ -483,3 +483,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Évolution** : Larve → Serpent (8 points) → Cobra (20) → Dragon (35). Chaque stade grossit le serpent et ajoute langue, cornes puis aura ; barre de progression au-dessus du plateau.
 - **Mode Néon** : bouton « Néon » (retenu pour la prochaine fois) — fond noir à grille lumineuse, bords roses, serpent et pommes qui brillent.
 - Testé en simulation (clavier, évolution jusqu'à Cobra, skins, néon). Le geste tactile et la fluidité sur la tablette n'ont pas pu être essayés.
+
+## Qui est-ce ? : nouveaux personnages, voix, questions — et jeux centrés
+
+- **Personnages redessinés** : visages avec dégradés de peau et de cheveux, yeux avec iris et reflet, sourcils, nez, joues, lèvres, ombres, cols de chemise, lunettes, chapeaux et boucles d'oreilles plus soignés (mêmes 24 personnages et mêmes caractéristiques, le jeu ne change pas).
+- **Voix** (bouton haut-parleur du panneau, activé par défaut) : l'ordinateur lit ses questions à voix haute, annonce « Oui » / « Non » à vos questions, et lit le résultat de la partie. En partie à deux tablettes, la question de l'autre joueur est lue et sa réponse annoncée.
+- **Questions à voix haute** (bouton « Parler ») : dites par exemple « a-t-il des lunettes ? », « cheveux blonds », « une femme » ; dites « oui » ou « non » pour répondre à l'ordinateur ; dites « c'est Alice » (ou le prénom en choisissant « Je devine ») pour deviner. La reconnaissance vocale dépend de la tablette : elle fonctionne dans Chrome, mais pas dans l'application Android (le navigateur intégré ne la fournit pas) ; le bouton l'indique alors.
+- **Panneau de questions** : questions rangées par catégories (Genre, Cheveux, Visage et accessoires), compteur de suspects restants, grand bandeau Oui/Non pour la dernière réponse, boutons Oui/Non avec icônes.
+- **Jeux centrés** : tous les jeux sont maintenant centrés horizontalement et verticalement (la carte de jeu ne dépasse plus à droite).
+- Testé en simulation avec une fausse reconnaissance vocale ; ni le micro ni la voix réels de la tablette n'ont pu être essayés.

@@ -1566,7 +1566,7 @@ html:has(#gBody.ing) #v-games>.vh{display:none}
 @media (max-width:640px){#gBody .gsu .opp.n3,#gBody .gsu .opp{grid-template-columns:1fr}}
 
 /* Snake : grand plateau, évolution, skins, néon */
-.gplay:has(.gcv.snw){--bh:max(240px,calc(100vh - 364px))}
+.gplay:has(.gcv.snw){--bh:max(240px,calc(100vh - 372px))}
 .gcv.snw{width:min(98vw,calc(var(--bh)*1.6),1180px);aspect-ratio:8/5;height:auto}
 .snhud{display:flex;align-items:center;gap:10px;width:min(98vw,calc(var(--bh)*1.6),1180px)}
 .snev{flex:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
@@ -1582,6 +1582,36 @@ html:has(#gBody.ing) #v-games>.vh{display:none}
 .sksg button i{display:block;height:14px;border-radius:99px}.sksg button b{font-size:15px;font-weight:600}.sksg button small{font-size:12px;opacity:.65}
 .sksg button.on{border-color:#7df9ff;box-shadow:0 0 0 1px #7df9ff}.sksg button.lk{opacity:.6}.sksg button.lk i{filter:grayscale(.8) brightness(.7)}
 .sksg button u{position:absolute;left:0;bottom:0;height:3px;background:#2f8bff}
+
+/* Qui est-ce ? : panneau de questions, voix, visages */
+#gBody .gplay{width:100%;box-sizing:border-box;justify-content:safe center;align-items:center}
+#gBody .gplay>*{max-width:100%}
+#gBody .gbar,#gBody .gplay .gcard,#gBody .gplay:has(.gbar) .gcard{width:min(100%,1280px);max-width:100%;box-sizing:border-box;margin-inline:auto}
+.snhud{max-width:100%;box-sizing:border-box}
+#gBody.ing .gplay{min-height:100%}
+.qe{align-items:stretch;gap:12px}
+.qc{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.qep{max-height:calc(100vh - 250px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;gap:9px;padding:12px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(10,16,34,.5);border:1px solid rgba(255,255,255,.14)}
+.qep::-webkit-scrollbar{display:none}
+.qph{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.qph small{color:var(--mut);font-size:12px}
+.qturn{font-size:clamp(16px,2.3vh,21px);font-weight:600}
+.qbig{font-size:clamp(18px,2.8vh,25px);font-weight:600;padding:12px;border-radius:16px;background:rgba(255,255,255,.08);line-height:1.25}
+.qrem{display:grid;justify-items:center;padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}.qrem b{font-size:22px;line-height:1.1}.qrem small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.qtool{display:flex;gap:8px;justify-content:center;align-items:center}
+.qmic{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 55%),linear-gradient(135deg,#2f8bff,#6a5cff);border:1px solid rgba(255,255,255,.3);box-shadow:var(--gl-hi),0 10px 22px -10px rgba(63,110,255,.9)}
+.qmic.on{background:linear-gradient(135deg,#ef4444,#f97316);animation:qpulse 1.1s infinite}.qmic.na{opacity:.45;filter:grayscale(.5)}
+@keyframes qpulse{50%{box-shadow:0 0 0 8px rgba(239,68,68,.25)}}
+.qmic svg,.qvo svg,.qans i svg,.yn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qvo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:rgba(255,255,255,.55);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}.qvo.on{color:#7df9ff;border-color:rgba(125,249,255,.5)}
+.qheard{min-height:1.2em;font-size:13px;color:#a9c7ff;font-style:italic}
+.qgs{display:grid;gap:8px}.qg{display:grid;gap:5px;text-align:left}.qg h4{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600;margin:0}
+.qq{justify-content:flex-start;gap:5px}.qq button{padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.08);transition:transform .12s,background .2s}.qq button:active{transform:scale(.95)}.qq button:not(:disabled):hover{background:rgba(47,139,255,.25)}
+.qans{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;text-align:left;animation:gpop .35s ease;font-size:14px}
+.qans i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none}.qans span{flex:1;color:rgba(255,255,255,.8)}.qans b{font-size:18px}
+.qans.y{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45)}.qans.y i{background:#22c55e;color:#fff}.qans.y b{color:#86efac}
+.qans.n{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4)}.qans.n i{background:#ef4444;color:#fff}.qans.n b{color:#fca5a5}
+.yn .btn{display:inline-flex;align-items:center;gap:8px;min-width:110px;justify-content:center;border-radius:999px}.qyes{background:linear-gradient(135deg,#22c55e,#16a34a)!important;color:#fff;border-color:transparent}
+.qgu{border-radius:999px;align-self:center}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -2895,7 +2925,7 @@ const GBG=g=>`url("data:image/svg+xml,${encodeURIComponent(GBGC(g.id,g.c)).repla
 const LVI=n=>`<svg class="lvi" viewBox="0 0 24 24">${[0,1,2].map(i=>`<rect x="${4+i*6}" y="${15-i*4}" width="4" height="${5+i*4}" rx="1.5" opacity="${i<n?1:.28}"/>`).join("")}</svg>`;
 const GPLAY='<svg class="pi" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
 function gBgSet(g){const r=document.documentElement.style;if(g){r.setProperty("--gbg",GBG(g));r.setProperty("--gc",g.c);$("#gBody").classList.add("gbgx")}else{r.removeProperty("--gbg");r.removeProperty("--gc");$("#gBody").classList.remove("gbgx","ing")}}
-document.addEventListener("touchmove",e=>{const b=$("#gBody");if(!gameOpen||!b||!b.classList.contains("ing"))return;if(e.target.closest&&e.target.closest("#mdl"))return;if(b.scrollHeight>b.clientHeight+4)return;if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{const b=$("#gBody");if(!gameOpen||!b||!b.classList.contains("ing"))return;if(e.target.closest&&e.target.closest("#mdl,.qep,[data-scroll]"))return;if(b.scrollHeight>b.clientHeight+4)return;if(e.cancelable)e.preventDefault()},{passive:false});
 
 function playGame(g){$("#gBody").classList.remove("gbh");gBgSet(g);LS.set(pk("glast"),g.id);gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
 function gSetup(g,el){const pb=el.parentElement&&el.parentElement.querySelector(".gbar");if(pb)pb.remove();el.classList.remove("gshell","gover");if(el.__mo){el.__mo.disconnect();el.__mo=null}const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
@@ -3374,60 +3404,107 @@ const qeAns=(c,qid)=>{const q=QE_Q.find(x=>x.id===qid);return!!(q&&q.f(c))};
 function qeAiQuestion(cand,asked,lvl){const n=cand.length,sc=QE_Q.filter(q=>!asked.includes(q.id)).map(q=>{const y=cand.filter(c=>q.f(c)).length;return{q,y,d:Math.abs(y-n/2)}}).filter(x=>x.y>0&&x.y<n);
   if(!sc.length)return null;sc.sort((a,b)=>a.d-b.d||Math.random()-.5);
   const pool=lvl==="hard"?sc.slice(0,1):lvl==="mid"?sc.slice(0,3):sc;return pick(pool).q}
-function qeFace(c,big){const sk=QE_SKIN[c.skin],hc=QE_HAIR[c.h],hr=c.h==="chauve"?"#6b4226":hc,sh=QE_SHIRT[c.shirt],ht=QE_HATC[c.hatc],dk="#2b2220";
-  let s=`<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.n)}"><rect width="100" height="124" fill="${QE_BG[c.id%6]}"/>`;
-  if(c.long&&c.h!=="chauve")s+=`<path d="M21 52C19 14 81 14 79 52L84 104C70 114 30 114 16 104Z" fill="${hc}"/>`;
-  s+=`<path d="M10 124C12 100 30 94 50 94C70 94 88 100 90 124Z" fill="${sh}"/><rect x="43" y="76" width="14" height="22" rx="5" fill="${sk}"/><path d="M43 90Q50 98 57 90" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>`;
-  s+=`<circle cx="26" cy="56" r="5.5" fill="${sk}"/><circle cx="74" cy="56" r="5.5" fill="${sk}"/><ellipse cx="50" cy="54" rx="24" ry="29" fill="${sk}"/>`;
-  if(c.ear)s+=`<circle cx="25.500" cy="64" r="2.800" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="74.500" cy="64" r="2.800" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/>`;
-  if(c.h!=="chauve")s+=c.long?`<path d="M26 54C23 26 77 26 74 54C70 40 62 34 50 34C38 34 30 40 26 54Z" fill="${hc}"/>`:`<path d="M26 50C24 24 76 24 74 50C70 40 62 33 50 33C38 33 30 40 26 50Z" fill="${hc}"/>`;
-  else s+=`<ellipse cx="42" cy="35" rx="7" ry="3" fill="#fff" opacity=".35"/>`;
-  s+=`<ellipse cx="41" cy="54" rx="4.200" ry="4.600" fill="#fff"/><ellipse cx="59" cy="54" rx="4.200" ry="4.600" fill="#fff"/><circle cx="41.500" cy="54.500" r="2.400" fill="${dk}"/><circle cx="58.500" cy="54.500" r="2.400" fill="${dk}"/>`;
-  s+=`<path d="M35 47Q41 44 46 47M54 47Q59 44 65 47" fill="none" stroke="${hr}" stroke-width="2.200" stroke-linecap="round"/>`;
-  if(c.f)s+=`<path d="M36 52L34 50M64 52L66 50" stroke="${dk}" stroke-width="1.400" stroke-linecap="round"/>`;
-  s+=`<path d="M50 56Q47 63 50 65" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="1.800" stroke-linecap="round"/>`;
-  if(c.fr)s+=`<g fill="#a0522d" opacity=".6"><circle cx="38" cy="62" r="1"/><circle cx="42" cy="63.500" r="1"/><circle cx="36" cy="65" r="1"/><circle cx="62" cy="62" r="1"/><circle cx="58" cy="63.500" r="1"/><circle cx="64" cy="65" r="1"/></g>`;
-  if(c.beard)s+=`<path d="M26 58Q27 88 50 91Q73 88 74 58Q70 76 50 78Q30 76 26 58Z" fill="${hr}"/>`;
-  if(c.mus)s+=`<path d="M37 68Q43 62 50 66Q57 62 63 68Q57 70 50 68Q43 70 37 68Z" fill="${hr}"/>`;
-  s+=c.smile?`<path d="M40 70Q50 82 60 70Z" fill="#fff" stroke="${dk}" stroke-width="1.600" stroke-linejoin="round"/>`:`<path d="M43 72Q50 75 57 72" fill="none" stroke="${c.f?"#c2415a":dk}" stroke-width="2" stroke-linecap="round"/>`;
-  if(c.gl)s+=`<g fill="rgba(255,255,255,.25)" stroke="${dk}" stroke-width="1.800"><circle cx="41" cy="54" r="8"/><circle cx="59" cy="54" r="8"/><path d="M49 54H51M33 53L27 51M67 53L73 51" fill="none"/></g>`;
-  if(c.hat)s+=c.id%2?`<path d="M25 40C25 12 75 12 75 40Z" fill="${ht}"/><rect x="19" y="37" width="62" height="7" rx="3.500" fill="${ht}"/><rect x="25" y="33" width="50" height="4" fill="rgba(255,255,255,.35)"/>`:`<path d="M26 40C26 18 74 18 74 40Z" fill="${ht}"/><path d="M22 40Q50 32 78 40L76 45Q50 38 24 45Z" fill="${ht}"/><circle cx="50" cy="15" r="4" fill="#fff" opacity=".8"/>`;
+const QV_MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',QV_SPK='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7"/></svg>',QV_OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6"/></svg>',QV_OK='<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',QV_NO='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const qeNorm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g," ");
+const QE_VR=[["fr",/tache|rousseur|grain de beaute|lentille/],["mus",/moustache/],["beard",/barbe/],["ear",/boucle|oreille|bijou/],["gl",/lunette/],["hat",/chapeau|casquette|bonnet/],["smile",/sourire|sourit|dents?\b/],["chauve",/chauve|crane|pas de cheveux/],["long",/\blongs?\b|cheveux longs/],["noir",/\bnoirs?\b/],["brun",/brun|chatain|marron/],["blond",/blond/],["roux",/\broux\b|\brousse\b|rouquin/],["gris",/\bgris\b|blancs?\b|poivre/],["f",/femme|fille|dame|feminin|une femme/]];
+const qeMatchQ=t=>{const n=qeNorm(t);const r=QE_VR.find(([id,re])=>re.test(n));return r?r[0]:null};
+const qeName=t=>{const n=qeNorm(t);const c=QE.find(c=>new RegExp("\\b"+qeNorm(c.n)+"\\b").test(n));return c?c.id:null};
+const qeYN=t=>{const n=qeNorm(t);if(/\bnon\b|\bnan\b|negatif|pas du tout|jamais/.test(n))return false;if(/\boui\b|ouais|exact|affirmatif|tout a fait|bien sur|yes/.test(n))return true;return null};
+const QVS={on:()=>LS.get(pk("qevoice"),true),sr:()=>window.SpeechRecognition||window.webkitSpeechRecognition,cur:null,
+  say(t){if(!QVS.on())return;try{const NT=window.MGNative;if(NT&&typeof NT.speak==="function"){NT.speak(String(t),"fr-FR");return}if(!("speechSynthesis"in window))return;speechSynthesis.cancel();speechSynthesis.speak(mkUtt(String(t)))}catch{}},
+  silence(){try{speechSynthesis.cancel()}catch{}},
+  listen(cb,end){const R=QVS.sr();if(!R)return false;QVS.silence();const r=new R();r.lang="fr-FR";r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+    r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";cb(t.trim(),e.results[e.results.length-1].isFinal)};r.onerror=e=>end&&end(e.error);r.onend=()=>end&&end();
+    try{r.start()}catch{return false}QVS.cur=r;return true},
+  stop(){try{QVS.cur&&QVS.cur.abort()}catch{}QVS.cur=null}};
+const qeSh=(h,a)=>{if(!/^#[0-9a-f]{6}$/i.test(h))return h;const n=parseInt(h.slice(1),16),t=a<0?0:255,p=Math.abs(a),r=Math.round(((n>>16)-t)*(1-p)+t),g=Math.round((((n>>8)&255)-t)*(1-p)+t),b=Math.round(((n&255)-t)*(1-p)+t);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+function qeFace(c,big){const sk=QE_SKIN[c.skin],hc0=QE_HAIR[c.h],hc=hc0==="none"?"#6b4226":hc0,sh=QE_SHIRT[c.shirt],ht=QE_HATC[c.hatc],dk="#2b2220",bg=QE_BG[c.id%6],u="q"+c.id,iris=["#5b3a1e","#2f6fb5","#3f8f5a"][c.id%3];
+  const L=(h,a)=>qeSh(h,a),sk1=L(sk,.18),sk2=L(sk,-.16),hr1=L(hc,.22),hr2=L(hc,-.28),sh1=L(sh,.2),sh2=L(sh,-.25);
+  let s=`<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.n)}"><defs>`+
+   `<radialGradient id="${u}b" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="${L(bg,.55)}"/><stop offset="1" stop-color="${L(bg,-.12)}"/></radialGradient>`+
+   `<linearGradient id="${u}s" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${sk1}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${sk2}"/></linearGradient>`+
+   `<linearGradient id="${u}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hr1}"/><stop offset=".6" stop-color="${hc}"/><stop offset="1" stop-color="${hr2}"/></linearGradient>`+
+   `<linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh1}"/><stop offset="1" stop-color="${sh2}"/></linearGradient>`+
+   `<radialGradient id="${u}v" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient></defs>`+
+   `<rect width="100" height="124" fill="url(#${u}b)"/><ellipse cx="50" cy="122" rx="46" ry="9" fill="rgba(0,0,0,.12)"/>`;
+  if(c.long&&c.h!=="chauve")s+=`<path d="M20 54C16 8 84 8 80 54L88 110C70 122 30 122 12 110Z" fill="url(#${u}h)"/>`;
+  s+=`<path d="M5 124C7 100 28 92 50 92C72 92 93 100 95 124Z" fill="url(#${u}t)"/><path d="M5 124C7 100 28 92 50 92" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.4"/>`;
+  s+=`<path d="M40 92Q50 106 60 92L57 90Q50 98 43 90Z" fill="${sk2}"/><rect x="42.500" y="72" width="15" height="24" rx="6" fill="url(#${u}s)"/><path d="M42 92L50 104L58 92" fill="none" stroke="${sh2}" stroke-width="2.600" stroke-linejoin="round"/><path d="M38 91L50 103L62 91" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.200"/>`;
+  s+=`<ellipse cx="50" cy="82" rx="12" ry="5" fill="rgba(0,0,0,.16)"/>`;
+  s+=`<ellipse cx="25" cy="55" rx="4.600" ry="7" fill="url(#${u}s)"/><ellipse cx="75" cy="55" rx="4.600" ry="7" fill="url(#${u}s)"/><ellipse cx="25.500" cy="56" rx="2" ry="3.800" fill="${sk2}" opacity=".55"/><ellipse cx="74.500" cy="56" rx="2" ry="3.800" fill="${sk2}" opacity=".55"/>`;
+  if(c.ear)s+=`<circle cx="24.500" cy="64.500" r="3" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="75.500" cy="64.500" r="3" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="23.800" cy="63.700" r=".9" fill="#fff" opacity=".9"/><circle cx="74.800" cy="63.700" r=".9" fill="#fff" opacity=".9"/>`;
+  s+=`<path d="M26 50C26 28 38 21 50 21C62 21 74 28 74 50C74 68 64 83 50 83C36 83 26 68 26 50Z" fill="url(#${u}s)"/><path d="M26 50C26 28 38 21 50 21C62 21 74 28 74 50C74 68 64 83 50 83C36 83 26 68 26 50Z" fill="url(#${u}v)"/>`;
+  if(c.h==="chauve")s+=`<ellipse cx="42" cy="31" rx="9" ry="4" fill="#fff" opacity=".32" transform="rotate(-18 42 31)"/><path d="M28 44C30 28 40 23 50 23C60 23 70 28 72 44C66 32 58 28 50 28C42 28 34 32 28 44Z" fill="${L(sk,-.08)}" opacity=".55"/>`;
+  else if(c.long)s+=`<path d="M25 58C19 16 81 16 75 58C75 42 68 31 56 29C48 36 36 37 29 33C27 40 25 48 25 58Z" fill="url(#${u}h)"/><path d="M25 58C24 76 25 92 19 108L31 102C30 84 29 66 30 50Z" fill="url(#${u}h)"/><path d="M75 58C76 76 75 92 81 108L69 102C70 84 71 66 70 50Z" fill="url(#${u}h)"/><path d="M36 26C46 22 58 23 66 30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28"/>`;
+  else s+=`<path d="M25 52C20 17 80 17 75 52C74 42 70 35 62 31C54 37 40 37 32 31C27 36 26 44 25 52Z" fill="url(#${u}h)"/><path d="M34 24C44 19 58 20 67 27" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".3"/>`;
+  s+=`<ellipse cx="33.500" cy="63" rx="6" ry="4" fill="#ff7a8a" opacity=".2"/><ellipse cx="66.500" cy="63" rx="6" ry="4" fill="#ff7a8a" opacity=".2"/>`;
+  const br=c.h==="chauve"?L(sk,-.55):hr2;
+  s+=`<path d="M32 45Q39 40 47 44.500" fill="none" stroke="${br}" stroke-width="${c.f?2.2:3}" stroke-linecap="round"/><path d="M53 44.500Q61 40 68 45" fill="none" stroke="${br}" stroke-width="${c.f?2.2:3}" stroke-linecap="round"/>`;
+  for(const ex of[40,60]){s+=`<ellipse cx="${ex}" cy="53" rx="5.200" ry="4.200" fill="#fff"/><circle cx="${ex+.4}" cy="53.300" r="3" fill="${iris}"/><circle cx="${ex+.4}" cy="53.300" r="1.500" fill="#0b0b0b"/><circle cx="${ex-.8}" cy="52" r="1" fill="#fff"/><path d="M${ex-5.400} 52.500Q${ex} 47.500 ${ex+5.400} 52.500" fill="none" stroke="${dk}" stroke-width="1.500" stroke-linecap="round"/>`;
+    if(c.f)s+=`<path d="M${ex-5.400} 52.500L${ex-7} 50.500M${ex+5.400} 52.500L${ex+7} 50.500" stroke="${dk}" stroke-width="1.100" stroke-linecap="round"/>`}
+  s+=`<path d="M50 55Q46.500 63.500 48.500 65.500Q50 66.800 52.500 65.500" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="49.500" cy="60" rx="1.400" ry="3" fill="#fff" opacity=".2"/>`;
+  if(c.fr)s+=`<g fill="#a0522d" opacity=".65"><circle cx="36" cy="60.500" r=".9"/><circle cx="40" cy="62" r=".9"/><circle cx="37" cy="63.600" r=".9"/><circle cx="64" cy="60.500" r=".9"/><circle cx="60" cy="62" r=".9"/><circle cx="63" cy="63.600" r=".9"/><circle cx="43" cy="59.500" r=".7"/><circle cx="57" cy="59.500" r=".7"/></g>`;
+  if(c.beard)s+=`<path d="M26 58Q25 90 50 90Q75 90 74 58Q71 72 62 74Q50 70 38 74Q29 72 26 58Z" fill="url(#${u}h)"/>`;
+  if(c.mus)s+=`<path d="M36.500 68.500Q43 61.500 50 65.500Q57 61.500 63.500 68.500Q57 70.500 50 68Q43 70.500 36.500 68.500Z" fill="url(#${u}h)"/>`;
+  s+=c.smile?`<path d="M39.500 70Q50 83 60.500 70Q50 73.500 39.500 70Z" fill="#fff" stroke="${c.beard?"#3a2a22":"#b0394d"}" stroke-width="1.500" stroke-linejoin="round"/><path d="M42 75.500Q50 80 58 75.500" fill="#d4566b" opacity=".75"/>`:`<path d="M42.500 72Q50 75.500 57.500 72Q50 70.500 42.500 72Z" fill="${c.f?"#d6405e":"#b06a62"}" stroke="${c.f?"#b0294a":"#8a4d47"}" stroke-width=".9" stroke-linejoin="round"/>`;
+  if(c.gl)s+=`<g fill="rgba(170,215,255,.2)" stroke="#262626" stroke-width="1.700"><rect x="30" y="46" width="19" height="14.500" rx="6.500"/><rect x="51" y="46" width="19" height="14.500" rx="6.500"/><path d="M49 52Q50 50.500 51 52M30 50L25.500 48.500M70 50L74.500 48.500" fill="none"/></g><path d="M33 49.500L37 49.500M54 49.500L58 49.500" stroke="#fff" stroke-width="1.500" stroke-linecap="round" opacity=".7"/>`;
+  if(c.hat)s+=c.id%2?`<ellipse cx="50" cy="39" rx="37" ry="7.500" fill="${L(ht,-.18)}"/><path d="M29 39C29 12 71 12 71 39Z" fill="${ht}"/><path d="M29 39C29 12 71 12 71 39" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.200"/><rect x="29" y="31" width="42" height="6" fill="${L(ht,-.4)}"/><ellipse cx="50" cy="39" rx="37" ry="7.500" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`:`<path d="M27 41C26 16 74 16 73 41Z" fill="${ht}"/><path d="M27 41C26 16 74 16 73 41" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.200"/><path d="M22 42Q50 31 80 43Q72 49 50 45Q30 49 22 42Z" fill="${L(ht,-.22)}"/><circle cx="50" cy="16.500" r="3.500" fill="${L(ht,.5)}"/>`;
   return s+"</svg>"}
 Object.assign(FL,{quiest:'<svg viewBox="0 0 96 96"><circle cx="48" cy="46" r="26" fill="#fff"/><circle cx="39" cy="42" r="4" fill="#4338ca"/><circle cx="57" cy="42" r="4" fill="#4338ca"/><path d="M36 56Q48 67 60 56" fill="none" stroke="#4338ca" stroke-width="5" stroke-linecap="round"/><path d="M26 34Q48 6 70 34Q48 22 26 34Z" fill="#fbbf24"/><circle cx="76" cy="20" r="13" fill="#ff5a5f"/><text x="76" y="26" font-size="18" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">?</text></svg>'});
 function gQuiEst(el,ctx){
-  el.style.width="min(97vw,1180px)";
+  el.style.width="min(100%,1180px)";
   const remote=ctx.opp==="remote",cpu=ctx.opp==="cpu",solo=ctx.opp==="solo";
   let ph,mine,theirs,off,asked,log,turn,first=remote?(ctx.o.first|0):Math.random()<.5?0:1,cand,nq,guess,pend,rdy,over;
   el.innerHTML=gHdr(ctx,["joueur 1","joueur 2"])+'<div class="qe"><div class="qeb"></div><div class="qep"></div></div>';
   const board=el.querySelector(".qeb"),pan=el.querySelector(".qep");
   const myTurn=()=>solo||turn===(remote?ctx.me:0);
-  const reset=f=>{first=f;ph=solo?"play":"pick";mine=null;theirs=solo||cpu?pick(QE):null;off=new Set();asked=[];log=[];cand=QE.slice();cpuAsked.length=0;nq=0;guess=null;pend=null;rdy={me:false,peer:false};over=false;turn=first;draw()};
+  const reset=f=>{first=f;ph=solo?"play":"pick";mine=null;theirs=solo||cpu?pick(QE):null;off=new Set();asked=[];log=[];cand=QE.slice();cpuAsked.length=0;nq=0;guess=null;pend=null;rdy={me:false,peer:false};over=false;turn=first;lastA=null;heard="";stopMic();draw()};
   const secretName=c=>`<b>${esc(c.n)}</b>`;
   const drawBoard=()=>{board.innerHTML=QE.map(c=>`<button class="qc${off.has(c.id)?" off":""}${mine&&mine.id===c.id?" me":""}${guess===c.id?" sel":""}" data-i="${c.id}" aria-label="${esc(c.n)}">${qeFace(c)}<b>${esc(c.n)}</b></button>`).join("");board.querySelectorAll(".qc").forEach(b=>b.onclick=()=>tapCard(+b.dataset.i))};
-  const logHtml=()=>log.length?'<div class="qlog">'+log.slice(-6).map(l=>`<span class="${l.v?"y":"n"}">${esc(l.s)} : ${l.v?"Oui":"Non"}</span>`).join("")+"</div>":"";
-  const qBtns=dis=>'<div class="qq">'+QE_Q.map(q=>{const u=asked.includes(q.id);return`<button data-q="${q.id}" class="${u?"used":""}" ${u||dis?"disabled":""}>${esc(q.s)}</button>`}).join("")+"</div>";
-  const drawPanel=()=>{let h="",st="";
-    if(over){h=`<div class="st big ${over.win?"win":"lose"}">${over.msg}</div><div class="qrev">${mine?`<div>Le vôtre<br>${qeFace(mine)}</div>`:""}${theirs?`<div>${solo?"Le mystère":"Le sien"}<br>${qeFace(theirs)}</div>`:""}</div>`+(solo?`<div class="gsub">${nq} question${nq>1?"s":""}${over.rec?" · record !":""}</div>`:"")+'<button class="btn" data-again>Nouvelle partie</button>'}
-    else if(ph==="pick"){h=`<div class="st big">Choisissez votre personnage secret</div><p class="gsub">Touchez-en un : ${remote?esc(ctx.peer):"l’ordinateur"} devra le deviner. Ne le montrez pas !</p>`}
-    else if(ph==="wait"){h=`<div class="st big">${mine?"Votre personnage : "+secretName(mine):""}</div><p class="gsub">En attente de ${esc(ctx.peer)}…</p>`}
-    else if(pend&&pend.by==="cpu"){h=`<div class="st big">L’ordinateur demande :</div><div class="st">« ${esc(pend.q.t)} »</div><p class="gsub">Votre personnage : ${secretName(mine)}</p><div class="yn"><button class="btn" data-yn="1">Oui</button><button class="btn ghost" data-yn="0">Non</button></div>`+logHtml()}
-    else if(guess!==null&&guess>=0){const c=QE[guess];h=`<div class="st big">C’est ${esc(c.n)} ?</div><div class="qrev"><div>${qeFace(c)}</div></div><div class="yn"><button class="btn" data-ok>Oui, je choisis</button><button class="btn ghost" data-no>Annuler</button></div>`}
-    else if(myTurn()){h=`<div class="st big">${solo?"Posez une question":"À vous de jouer"}</div>`+(mine?`<p class="gsub">Votre personnage : ${secretName(mine)}</p>`:"")+qBtns(false)+logHtml()+'<p class="gsub">Les personnages éliminés se grisent. Touchez-en un pour le remettre.</p><button class="btn ghost" data-guess>Je devine : choisir un personnage</button>'}
-    else{h=`<div class="st big">${cpu?"L’ordinateur réfléchit…":"Au tour de "+esc(ctx.peer)}</div>`+(mine?`<p class="gsub">Votre personnage : ${secretName(mine)}</p>`:"")+logHtml()}
+  let listening=false,heard="",lastA=null;
+  const QGR=[["Genre",["f"]],["Cheveux",["noir","brun","blond","roux","gris","chauve","long"]],["Visage et accessoires",["gl","hat","beard","mus","ear","smile","fr"]]];
+  const qBtns=dis=>'<div class="qgs">'+QGR.map(([t,ids])=>`<div class="qg"><h4>${t}</h4><div class="qq">${ids.map(id=>{const q=QE_Q.find(x=>x.id===id),u=asked.includes(id);return`<button data-q="${id}" class="${u?"used":""}" ${u||dis?"disabled":""}>${esc(q.s)}</button>`}).join("")}</div></div>`).join("")+"</div>";
+  const logHtml=()=>log.length?'<div class="qlog">'+log.slice(-5).map(l=>`<span class="${l.v?"y":"n"}">${esc(l.s)} · ${l.v?"Oui":"Non"}</span>`).join("")+"</div>":"";
+  const remain=()=>QE.length-off.size;
+  const tool=mic=>`<div class="qtool">${mic?`<button class="qmic${QVS.sr()?"":" na"}${listening?" on":""}" data-mic>${QV_MIC}<span>${listening?"J’écoute…":"Parler"}</span></button>`:""}<button class="qvo${QVS.on()?" on":""}" data-vo aria-label="Voix">${QVS.on()?QV_SPK:QV_OFF}</button></div>${mic?`<div class="qheard">${heard?"« "+esc(heard)+" »":""}</div>`:""}`;
+  const ansHtml=()=>lastA?`<div class="qans ${lastA.v?"y":"n"}"><i>${lastA.v?QV_OK:QV_NO}</i><span>${esc(lastA.s)}</span><b>${lastA.v?"Oui":"Non"}</b></div>`:"";
+  const stopMic=()=>{QVS.stop();listening=false};
+  const handleVoice=(t,mode)=>{stopMic();
+    if(mode==="yn"){const v=qeYN(t);if(v===null){toast("Dites « oui » ou « non »");QVS.say("Dites oui ou non.");return}return answerCpu(v)}
+    const nm=qeName(t);
+    if(mode==="name"){if(nm!==null){guess=nm;sfx.tick();draw()}else{toast("Personnage non reconnu : dites son prénom");QVS.say("Je n’ai pas compris le prénom.")}return}
+    if(nm!==null&&/c ?est|je pense|devine|je choisis|est ce/.test(qeNorm(t))&&!qeMatchQ(t)){guess=nm;sfx.tick();draw();return}
+    const id=qeMatchQ(t);if(!id){toast("Question non reconnue. Essayez : « lunettes », « cheveux blonds », « une femme »…");QVS.say("Je n’ai pas compris la question.");return}
+    if(asked.includes(id)){toast("Question déjà posée");QVS.say("Vous avez déjà posé cette question.");return}
+    ask(id)};
+  const startMic=()=>{if(!QVS.sr())return toast("La reconnaissance vocale n’est pas disponible ici (elle fonctionne dans Chrome sur la tablette, pas dans l’application Android).");
+    if(listening){stopMic();drawPanel();return}
+    const mode=pend&&pend.by==="cpu"?"yn":guess===-1?"name":"q";heard="";listening=true;let fin=false;
+    const ok=QVS.listen((t,f)=>{heard=t;const hd=pan.querySelector(".qheard");if(hd)hd.textContent="« "+t+" »";if(f&&!fin){fin=true;handleVoice(t,mode)}},err=>{const was=listening;listening=false;if(err&&err!=="no-speech"&&err!=="aborted")toast("Micro : "+(err==="not-allowed"?"autorisation refusée":err));if(was&&!over)drawPanel()});
+    if(!ok){listening=false;toast("Micro indisponible")}else drawPanel()};
+  const bindTool=()=>{const m=pan.querySelector("[data-mic]");if(m)m.onclick=startMic;const v=pan.querySelector("[data-vo]");if(v)v.onclick=()=>{LS.set(pk("qevoice"),!QVS.on());if(!QVS.on())QVS.silence();draw()}};
+  const drawPanel=()=>{let h="";
+    if(over){h=`<div class="st big ${over.win?"win":"lose"}">${over.msg}</div><div class="qrev">${mine?`<div>Le vôtre<br>${qeFace(mine)}</div>`:""}${theirs?`<div>${solo?"Le mystère":"Le sien"}<br>${qeFace(theirs)}</div>`:""}</div>`+(solo?`<div class="gsub">${nq} question${nq>1?"s":""}${over.rec?" · record !":""}</div>`:"")+'<button class="btn" data-again>Nouvelle partie</button>'+tool(false)}
+    else if(ph==="pick"){h=`<div class="qturn">Choisissez votre personnage secret</div><p class="gsub">Touchez-en un : ${remote?esc(ctx.peer):"l’ordinateur"} devra le deviner. Ne le montrez pas !</p>`+tool(false)}
+    else if(ph==="wait"){h=`<div class="qturn">${mine?"Votre personnage : "+secretName(mine):""}</div><p class="gsub">En attente de ${esc(ctx.peer)}…</p>`+tool(false)}
+    else if(pend&&pend.by==="cpu"){h=`<div class="qturn">L’ordinateur demande</div><div class="qbig">« ${esc(pend.q.t)} »</div><p class="gsub">Votre personnage : ${secretName(mine)}</p><div class="yn"><button class="btn qyes" data-yn="1">${QV_OK}Oui</button><button class="btn ghost qno" data-yn="0">${QV_NO}Non</button></div>`+tool(true)+logHtml()}
+    else if(guess!==null&&guess>=0){const c=QE[guess];h=`<div class="qturn">C’est ${esc(c.n)} ?</div><div class="qrev"><div>${qeFace(c)}</div></div><div class="yn"><button class="btn qyes" data-ok>Oui, je choisis</button><button class="btn ghost" data-no>Annuler</button></div>`}
+    else if(myTurn()){h=`<div class="qph"><div><div class="qturn">${solo?"Posez une question":"À vous de jouer"}</div>${mine?`<small>Votre personnage : ${secretName(mine)}</small>`:""}</div><div class="qrem"><b>${remain()}</b><small>suspects</small></div></div>`+tool(true)+ansHtml()+qBtns(false)+logHtml()+'<button class="btn ghost qgu" data-guess>Je devine : choisir un personnage</button><p class="gsub">Touchez un visage pour le griser ou le remettre.</p>'}
+    else{h=`<div class="qturn">${cpu?"L’ordinateur réfléchit…":"Au tour de "+esc(ctx.peer)}</div>`+(mine?`<p class="gsub">Votre personnage : ${secretName(mine)}</p>`:"")+ansHtml()+logHtml()+tool(false)}
     pan.innerHTML=h;
     pan.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q));pan.querySelectorAll("[data-yn]").forEach(b=>b.onclick=()=>answerCpu(b.dataset.yn==="1"));
     const g=pan.querySelector("[data-guess]");if(g)g.onclick=()=>{guess=-1;sfx.tick();draw()};
     const ok=pan.querySelector("[data-ok]");if(ok)ok.onclick=()=>makeGuess(guess);const no=pan.querySelector("[data-no]");if(no)no.onclick=()=>{guess=null;draw()};
-    const ag=pan.querySelector("[data-again]");if(ag)ag.onclick=()=>{const f=remote?1-first:Math.random()<.5?0:1;if(remote)ctx.net.send({op:"again",first:f});reset(f)}};
-  const draw=()=>{drawBoard();drawPanel();if(guess===-1){pan.innerHTML=`<div class="st big">Touchez le personnage à deviner</div><button class="btn ghost" data-no>Annuler</button>`;pan.querySelector("[data-no]").onclick=()=>{guess=null;draw()}}};
-  const finish=(win,msg)=>{const rec=solo&&win&&(!LS.get(pk("qebest"),0)||nq<LS.get(pk("qebest"),0));if(rec)LS.set(pk("qebest"),nq);over={win,msg,rec};win?(sfx.win(),haptic("win"),confetti()):(sfx.lose(),haptic("lose"));draw()};
+    const ag=pan.querySelector("[data-again]");if(ag)ag.onclick=()=>{const f=remote?1-first:Math.random()<.5?0:1;if(remote)ctx.net.send({op:"again",first:f});reset(f)};bindTool()};
+  const draw=()=>{drawBoard();drawPanel();if(guess===-1){pan.innerHTML=`<div class="qturn">Touchez le personnage à deviner</div><p class="gsub">ou dites son prénom</p>`+tool(true)+`<button class="btn ghost" data-no>Annuler</button>`;pan.querySelector("[data-no]").onclick=()=>{stopMic();guess=null;draw()};bindTool()}};
+  const finish=(win,msg)=>{const rec=solo&&win&&(!LS.get(pk("qebest"),0)||nq<LS.get(pk("qebest"),0));if(rec)LS.set(pk("qebest"),nq);over={win,msg,rec};QVS.say(msg.replace(/<[^>]+>/g,""));win?(sfx.win(),haptic("win"),confetti()):(sfx.lose(),haptic("lose"));draw()};
   const eliminate=(q,v)=>{QE.forEach(c=>{if(qeAns(c,q.id)!==v)off.add(c.id)})};
   function tapCard(i){if(over)return;
     if(ph==="pick"){mine=QE[i];sfx.tick();if(remote){rdy.me=true;ctx.net.send({op:"ready"});ph=rdy.peer?"play":"wait";draw()}else{ph="play";draw();if(cpu&&!myTurn())setTimeout(cpuPlay,900)}return}
     if(guess===-1){guess=i;draw();return}
     if(ph==="wait"||pend)return;off.has(i)?off.delete(i):off.add(i);drawBoard()}
   function ask(qid){if(over||!myTurn()||pend||ph!=="play")return;const q=QE_Q.find(x=>x.id===qid);if(!q)return;asked.push(qid);nq++;sfx.tick();
-    if(solo||cpu){const v=qeAns(theirs,qid);pend={by:"me"};setTimeout(()=>{pend=null;log.push({s:q.s,v});eliminate(q,v);v?sfx.match():sfx.miss();if(!solo){turn=1;}draw();if(cpu)setTimeout(cpuPlay,1000)},solo?150:600);return}
+    if(solo||cpu){const v=qeAns(theirs,qid);pend={by:"me"};setTimeout(()=>{pend=null;log.push({s:q.s,v});lastA={s:q.s,v};eliminate(q,v);v?sfx.match():sfx.miss();QVS.say(v?"Oui.":"Non.");if(!solo){turn=1;}draw();if(cpu)setTimeout(cpuPlay,1000)},solo?150:600);return}
     ctx.net.send({op:"q",k:qid});turn=1-ctx.me;draw()}
   function makeGuess(i){if(over)return;const c=QE[i];guess=null;
     if(solo){if(c.id===theirs.id){nq++;return finish(true,"Bravo, c’était "+esc(c.n)+" !")}nq+=2;off.add(i);sfx.miss();haptic("err");log.push({s:"Ce n’est pas "+c.n,v:false});draw();return}
@@ -3437,14 +3514,14 @@ function gQuiEst(el,ctx){
   function cpuPlay(){if(over||!cpu)return;const n=cand.length,lvl=ctx.lvl;
     const gs=n===1||(n===2&&(lvl==="easy"||lvl==="mid"&&Math.random()<.4));const q=gs?null:qeAiQuestion(cand,cpuAsked.map(x=>x.id),lvl);
     if(gs||!q){const c=pick(cand);return c.id===mine.id?finish(false,"L’ordinateur a trouvé : "+esc(c.n)+". Il gagne !"):finish(true,"L’ordinateur se trompe (il pensait à "+esc(c.n)+"). Vous gagnez !")}
-    cpuAsked.push({id:q.id,cpu:1});pend={by:"cpu",q};sfx.tick();draw()}
+    cpuAsked.push({id:q.id,cpu:1});pend={by:"cpu",q};sfx.tick();draw();QVS.say(q.t)}
   const cpuAsked=[];
   function answerCpu(v){const q=pend.q;if(qeAns(mine,q.id)!==v){sfx.error();haptic("err");toast("Regardez bien votre personnage : ce n’est pas la bonne réponse");return}
     cand=cand.filter(c=>qeAns(c,q.id)===v);pend=null;turn=0;log.push({s:"Ordinateur — "+q.s,v});sfx.tick();draw()}
   if(ctx.net)ctx.net.on=d=>{
     if(d.op==="ready"){rdy.peer=true;if(rdy.me&&ph==="wait"){ph="play";draw()}}
-    else if(d.op==="q"){const q=QE_Q.find(x=>x.id===d.k);if(!q||!mine)return;const v=qeAns(mine,q.id);ctx.net.send({op:"a",k:q.id,v});log.push({s:ctx.peer+" — "+q.s,v});turn=ctx.me;sfx.tick();draw()}
-    else if(d.op==="a"){const q=QE_Q.find(x=>x.id===d.k);if(!q)return;log.push({s:q.s,v:d.v});eliminate(q,d.v);d.v?sfx.match():sfx.miss();turn=1-ctx.me;draw()}
+    else if(d.op==="q"){const q=QE_Q.find(x=>x.id===d.k);if(!q||!mine)return;const v=qeAns(mine,q.id);ctx.net.send({op:"a",k:q.id,v});log.push({s:ctx.peer+" — "+q.s,v});turn=ctx.me;sfx.tick();QVS.say(q.t);draw()}
+    else if(d.op==="a"){const q=QE_Q.find(x=>x.id===d.k);if(!q)return;log.push({s:q.s,v:d.v});lastA={s:q.s,v:!!d.v};eliminate(q,d.v);d.v?sfx.match():sfx.miss();QVS.say(d.v?"Oui.":"Non.");turn=1-ctx.me;draw()}
     else if(d.op==="g"){const win=!!mine&&d.id===mine.id;ctx.net.send({op:"r",win,secret:mine?mine.id:-1});theirs=null;finish(!win,win?esc(ctx.peer)+" a trouvé votre personnage : perdu.":esc(ctx.peer)+" se trompe : vous gagnez !");}
     else if(d.op==="r"){theirs=QE[d.secret]||theirs;finish(!!d.win,d.win?"Trouvé : "+esc(theirs.n)+" ! Vous gagnez !":"Raté : ce n’était pas lui. "+esc(ctx.peer)+" gagne.")}
     else if(d.op==="again")reset(d.first);else if(d.op==="left")say(pan.querySelector(".st")||pan,ctx.peer+" a quitté la partie")};
@@ -3791,7 +3868,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=151;
+const APP_VER="4.0",APP_BUILD=152;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
