@@ -458,3 +458,10 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Pierre-feuille-ciseaux** : nouvelles illustrations (pierre taillée en facettes, feuille avec coin plié et lignes, ciseaux métalliques à anneaux rouges) ; arène avec deux joueurs (avatar, nom, score en grand), emplacements de choix face à face avec « VS » ; la manche gagnée s'illumine en vert, la perdue s'estompe, l'égalité en doré ; boutons de choix en verre avec légende (Pierre, Feuille, Ciseaux) et choix sélectionné lumineux. Règles et score inchangés.
 - **Qui est-ce ?** : plateau en verre, cartes en relief avec le nom sur un bandeau ; un personnage éliminé se retourne en carte « ? » (dos à motif) au lieu de simplement se griser, et se remet face visible en le touchant ; votre personnage porte l'étiquette « ★ Votre personnage » ; questions en pastilles de verre, historique Oui/Non coloré, panneau de droite en verre.
 - Testé en simulation (manches, scores, remise à zéro, élimination de personnages) ; pas sur la tablette.
+
+## Puissance 4 réaliste et Memory à thèmes
+
+- **Puissance 4** : jetons rouges et jaunes réalistes (rebord, rainure intérieure, reflet brillant, ombre dans l'alvéole) ; les quatre jetons gagnants clignotent en lumière à la fin de la partie.
+- **Memory** : 5 thèmes au choix au-dessus du plateau — Classique, Animaux (chat, chien, renard, panda, lapin, grenouille, lion, cochon), Planètes (Mercure à Neptune, dont Saturne avec ses anneaux), Chiffres (1 à 8) et Lettres (A à H). Le thème se change en cours de partie sans perdre sa progression et est retenu pour la prochaine fois ; en partie à deux tablettes, il suit le choix de l'hôte et un changement est transmis à l'autre tablette.
+- Cartes : dos de carte à motif, retournement animé, paires trouvées gardées visibles avec une coche verte (avant : remplacées par une coche).
+- Testé en simulation (thèmes, partie, victoire à Puissance 4) ; le changement de thème entre deux tablettes n'a pas pu être essayé.
