@@ -465,3 +465,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Memory** : 5 thèmes au choix au-dessus du plateau — Classique, Animaux (chat, chien, renard, panda, lapin, grenouille, lion, cochon), Planètes (Mercure à Neptune, dont Saturne avec ses anneaux), Chiffres (1 à 8) et Lettres (A à H). Le thème se change en cours de partie sans perdre sa progression et est retenu pour la prochaine fois ; en partie à deux tablettes, il suit le choix de l'hôte et un changement est transmis à l'autre tablette.
 - Cartes : dos de carte à motif, retournement animé, paires trouvées gardées visibles avec une coche verte (avant : remplacées par une coche).
 - Testé en simulation (thèmes, partie, victoire à Puissance 4) ; le changement de thème entre deux tablettes n'a pas pu être essayé.
+
+## Menus des jeux : refonte premium
+
+- **Écran de choix** (adversaire / difficulté) : carte en verre compacte, options en tuiles discrètes avec pastille de sélection, niveaux de difficulté avec petites icônes à barres, gros bouton remplacé par un bouton « Jouer » arrondi avec icône. Tout tient à l'écran sans défilement.
+- **Barre de jeu** : le bouton « Menu » est devenu un bouton en verre discret (icône ⋯). Les boutons « Nouvelle partie » / « Mélanger » ont une icône de rotation.
+- **Menu pause** : même style (bouton Reprendre arrondi aux couleurs du jeu, tuiles harmonisées).
+- **Fonds illustrés** : chaque jeu a sa propre ambiance (couleur du jeu + motifs : grille et croix du Morpion, cartes du Memory, grille de jetons de Puissance 4, tuiles 2048, serpent, briques, etc.), visible derrière l'écran de choix, la partie et le menu pause.
+- **Plus de glissement vers le bas en partie** : le défilement et le « tirer pour rafraîchir » sont bloqués pendant la partie ; le titre de la page est masqué (déjà dans la barre du jeu) pour que tout le jeu tienne à l'écran. Seul « Qui est-ce ? » peut encore défiler sur un petit écran (le bouton « Je devine » serait sinon inaccessible).
+- Testé en simulation (écran 1280×800, 1180×820, 1024×600) ; le geste tactile réel sur la tablette n'a pas pu être essayé.

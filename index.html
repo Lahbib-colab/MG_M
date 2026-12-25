@@ -1506,6 +1506,64 @@ html[data-eco] .p4 button.wl{animation:none;filter:brightness(1.25)}
 .mem button.ok svg:not(.k){opacity:.9}
 .mem button .ck{position:absolute;right:6%;top:6%;width:26%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#22c55e;box-shadow:0 2px 6px rgba(0,0,0,.4)}.mem button .ck svg{width:68%;height:68%;filter:none}
 html[data-eco] .mem button.nf{animation:none}
+
+/* ---------- Menus des jeux : refonte premium (build 150) ---------- */
+html:has(#gBody.ing),html:has(#gBody.ing) body,#gBody.ing{overscroll-behavior:none}
+#gBody.gbgx{background:linear-gradient(180deg,rgba(5,10,24,.28),rgba(5,10,24,.58)),var(--gbg) center/cover no-repeat;border-radius:26px}
+#gBody.ing{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* écran de choix */
+#gBody .gplay{align-content:center;min-height:100%}
+#gBody .gsu{max-width:680px;gap:10px;padding:clamp(14px,2.6vh,24px) clamp(14px,2.4vw,26px);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03)),rgba(10,16,34,.62);border:1px solid rgba(255,255,255,.16);box-shadow:var(--gl-hi),0 24px 60px -18px rgba(0,0,0,.7);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+#gBody .gsu .gsh{gap:14px;padding-bottom:4px}
+#gBody .gsu .gsh .gic{width:56px;height:56px;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.45)}
+#gBody .gsu .gsh h3{font-size:clamp(21px,2.3vw,28px);letter-spacing:.01em}
+#gBody .gsu .gsl{display:flex;align-items:center;gap:10px;margin:4px 2px -2px;font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+#gBody .gsu .gsl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent)}
+#gBody .gsu .opp{grid-template-columns:repeat(2,1fr);gap:8px}
+#gBody .gsu .opp.n1,#gBody .gsu .opp.n3:not(.x){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+#gBody .gsu .opp.n3{grid-template-columns:repeat(3,1fr)}
+#gBody .gsu .opp.n2{grid-template-columns:repeat(2,1fr)}
+#gBody .gsu .opp button{padding:10px 12px;gap:11px;border-radius:16px;min-height:60px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:none;transition:background .2s,border-color .2s,transform .15s}
+#gBody .gsu .opp button:active{transform:scale(.97)}
+#gBody .gsu .opp button .oi{width:38px;height:38px;border-radius:11px;font-size:20px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.82)}
+#gBody .gsu .opp button .oi svg{width:22px;height:22px}
+#gBody .gsu .opp button b{font-size:15px;font-weight:600}
+#gBody .gsu .opp button small{font-size:12px;line-height:1.25;opacity:.62;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#gBody .gsu .opp button::after{right:10px;top:10px;margin:0;width:16px;height:16px;border:1.5px solid rgba(255,255,255,.28);background:none;opacity:.9}
+#gBody .gsu .opp button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--gc,#2f8bff) 38%,transparent),rgba(255,255,255,.05));border-color:color-mix(in srgb,var(--gc,#2f8bff) 70%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--gc,#2f8bff) 40%,transparent),0 10px 26px -12px var(--gc,#2f8bff)}
+#gBody .gsu .opp button.on .oi{background:color-mix(in srgb,var(--gc,#2f8bff) 55%,transparent);color:#fff}
+#gBody .gsu .opp button.on::after{border-color:#fff;background:#fff radial-gradient(circle,var(--gc,#2f8bff) 0 40%,transparent 44%)}
+#gBody .gsu .opp button:disabled{opacity:.4}
+#gBody .gsu .opp.n3 button{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+#gBody .gsu .seg{padding:4px;gap:4px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+#gBody .gsu .seg button{display:flex;align-items:center;justify-content:center;gap:8px;padding:.62em .4em;border-radius:12px;background:none;border:0;color:rgba(255,255,255,.7);font-size:15px;font-weight:500}
+#gBody .gsu .seg button .lvi{width:18px;height:18px;fill:currentColor}
+#gBody .gsu .seg button.on{background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06)),color-mix(in srgb,var(--gc,#2f8bff) 55%,transparent);color:#fff;box-shadow:var(--gl-hi),0 6px 16px -8px var(--gc,#2f8bff)}
+#gBody .gsu .btn[data-go]{display:inline-flex;align-items:center;justify-content:center;gap:10px;align-self:center;width:auto;min-width:min(260px,100%);margin-top:6px;padding:.78em 2.4em;border-radius:999px;font-size:17px;font-weight:600;letter-spacing:.02em;color:#fff;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 55%),linear-gradient(135deg,color-mix(in srgb,var(--gc,#2f8bff) 85%,#2f8bff),#5b6cff);box-shadow:var(--gl-hi),0 12px 28px -10px var(--gc,#2f8bff)}
+#gBody .gsu .btn[data-go]:active{transform:scale(.97)}
+.pi{width:1.15em;height:1.15em;fill:currentColor;flex:none}
+/* barre de jeu : bouton Menu discret */
+#gBody .gbar .gmenu{min-height:40px;padding:0 16px 0 12px;gap:8px;font-size:15px;font-weight:500;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(18,28,56,.55);border:1px solid rgba(255,255,255,.2);box-shadow:var(--gl-hi),0 6px 16px -8px rgba(0,0,0,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(255,255,255,.92)}
+#gBody .gbar .gmenu svg{width:22px;height:22px;fill:currentColor;opacity:.85}
+#gBody .gbar .gmenu i{display:none}
+/* bouton Nouvelle partie / Mélanger */
+#gBody [data-r]::before{content:"";width:1.05em;height:1.05em;margin-right:.55em;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5'/%3E%3C/svg%3E") center/contain no-repeat}
+#gBody .gshell.gover [data-r]{display:inline-flex;align-items:center;border-radius:999px;padding:.7em 1.8em;font-size:16px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 55%),linear-gradient(135deg,#2f8bff,#6a5cff);box-shadow:var(--gl-hi),0 12px 28px -10px rgba(63,110,255,.8)}
+/* liste des jeux */
+.gpl{display:inline-flex;align-items:center;gap:6px}
+
+/* en partie : on libère la hauteur (le titre est déjà dans la barre du jeu) et on supprime le défilement */
+html:has(#gBody.ing) #v-games>.vh{display:none}
+#gBody.ing{padding-bottom:4px;scroll-padding-bottom:0}
+#gBody.ing .gplay{min-height:0}
+#gBody .gcard:has(.gsu){background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+/* menu pause */
+.gpm .brkp.gmx{background:linear-gradient(160deg,rgba(22,34,66,.9),rgba(6,10,24,.95)),var(--gbg) center/cover no-repeat;border:1px solid rgba(255,255,255,.18)}
+.gpm .brkp.gmx .bpmain{border-radius:999px;padding:clamp(11px,1.8cqw,16px);font-size:clamp(16px,2.3cqw,21px);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 55%),linear-gradient(135deg,color-mix(in srgb,var(--gc,#2f8bff) 85%,#2f8bff),#5b6cff);border:1px solid rgba(255,255,255,.3);box-shadow:var(--gl-hi),0 12px 28px -12px var(--gc,#2f8bff)}
+.gpm .brkp.gmx .bpg3 button{border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.gpm .brkp.gmx .bpg3 button span svg{width:22px;height:22px}
+.gpm .brkp.gmx .bpb{background:linear-gradient(135deg,color-mix(in srgb,var(--gc,#2f8bff) 80%,#2f8bff),#5b6cff)}
+@media (max-width:640px){#gBody .gsu .opp.n3,#gBody .gsu .opp{grid-template-columns:1fr}}
 </style>
 <style id="cueStyle"></style>
 </head>
@@ -2742,10 +2800,10 @@ const GAMES=[
 const GICONS=new Set(["morpion","memory","p4","pfc","nombre","g2048","snake","casse","mines","simon","taquin","quiest"]);
 const gicon=g=>GICONS.has(g.id)?`<span class="gic im"><img src="icons/jeux/${g.id}.webp" alt="" decoding="async"></span>`:`<span class="gic" style="background:${g.c}">${FL[g.id]}</span>`;
 const gameCover=g=>GICONS.has(g.id)?`<div class="cov g im"><img src="icons/jeux/${g.id}.webp" alt="" loading="lazy" decoding="async"></div>`:`<div class="cov g" style="background:${g.c}"><span class="ci">${FL[g.id]}</span></div>`;
-function renderGames(){$("#gBody").classList.remove("gbh");gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";let mode=LS.get(pk("view.jeux"),"grid");if(!["list","grid","flow"].includes(mode))mode="grid";
+function renderGames(){$("#gBody").classList.remove("gbh");gBgSet(null);gLeave();gameOpen=false;$("#gTitle").textContent="Jeux";let mode=LS.get(pk("view.jeux"),"grid");if(!["list","grid","flow"].includes(mode))mode="grid";
   $("#gExtra").innerHTML=toggleHtml(["list","grid","flow"],mode);bindToggle($("#gExtra"),pk("view.jeux"),renderGames);
   if(mode==="list"){const rec=LS.get(pk("gbest"),{});
-    $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}">${gicon(g)}<span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl">▶ Jouer</span></button>`).join("")+"</div>";
+    $("#gBody").innerHTML='<div class="glist">'+GAMES.map((g,i)=>`<button class="grow" data-i="${i}">${gicon(g)}<span class="gtx"><b>${esc(g.t)}</b><small>${esc(g.d)}</small></span><span class="gmd">${g.modes.map(m=>`<i title="${esc(OPPN[m][0])}">${OPPN[m][2]}</i>`).join("")}</span><span class="gpl"><svg class="pi" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>Jouer</span></button>`).join("")+"</div>";
     $("#gBody").querySelectorAll(".grow").forEach(b=>b.onclick=()=>playGame(GAMES[+b.dataset.i]));return}
   if(mode==="grid")return renderGameHub();
   showCards($("#gBody"),GAMES,mode,{kind:"game",thumbs:new Map(),title:g=>g.t,sub:g=>g.d,cover:gameCover,open:playGame,playLabel:()=>"▶ Jouer"})}
@@ -2767,8 +2825,8 @@ function renderGameHub(){const body=$("#gBody"),last=GAMES.find(g=>g.id===LS.get
 const GHOW={morpion:"Placez trois X (ou O) alignés — ligne, colonne ou diagonale — avant votre adversaire.",memory:"Retournez deux cartes : si elles sont identiques, elles restent visibles. Trouvez toutes les paires.",p4:"Faites tomber vos jetons dans les colonnes. Le premier qui aligne 4 jetons gagne.",pfc:"Pierre bat ciseaux, ciseaux bat feuille, feuille bat pierre. Le premier à manches gagnantes l’emporte.",nombre:"Devinez le nombre secret entre 1 et 100 ; on vous dit s’il est plus grand ou plus petit.",g2048:"Glissez pour déplacer toutes les tuiles. Deux tuiles identiques fusionnent. Atteignez 2048 !",snake:"Glissez ou utilisez les flèches pour diriger le serpent. Mangez sans vous toucher ni heurter le mur.",casse:"Déplacez la raquette pour renvoyer la bille et casser les briques. Attrapez les bonus : billes, laser, raquette, vie.",mines:"Touchez une case pour la révéler ; les chiffres indiquent les mines voisines. Mode drapeau pour marquer une mine.",simon:"Observez la séquence de couleurs et de sons, puis répétez-la dans le même ordre.",taquin:"Faites glisser les tuiles dans la case vide pour les remettre dans l’ordre.",quiest:"Posez des questions oui/non pour deviner le personnage de l’adversaire avant qu’il ne trouve le vôtre."};
 function gShell(g,el,ctx){const box=el.parentElement;if(!box||!box.classList.contains("gplay"))return;box.querySelectorAll(".gbar").forEach(b=>b.remove());
   const sub=(el.querySelector(".gsub")||{}).textContent||g.d,remote=ctx.opp==="remote";
-  const bar=document.createElement("div");bar.className="gbar";bar.innerHTML=`${gicon(g)}<div class="gbt"><b>${esc(g.t)}</b><small>${esc(sub)}</small></div><button class="gmenu" aria-label="Menu du jeu"><i></i>Menu</button>`;
-  box.insertBefore(bar,el);el.classList.add("gshell");
+  const bar=document.createElement("div");bar.className="gbar";bar.innerHTML=`${gicon(g)}<div class="gbt"><b>${esc(g.t)}</b><small>${esc(sub)}</small></div><button class="gmenu" aria-label="Menu du jeu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Menu</button>`;
+  box.insertBefore(bar,el);el.classList.add("gshell");$("#gBody").classList.add("ing");
   const upd=()=>{el.classList.toggle("gover",g.id!=="pfc"&&[...el.querySelectorAll(".st")].some(s=>/\b(win|lose)\b/.test(s.className)))};
   const mo=new MutationObserver(upd);mo.observe(el,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});el.__mo=mo;upd();
   bar.querySelector(".gmenu").onclick=()=>gMenu(g,el,ctx)}
@@ -2800,11 +2858,32 @@ function remoteState(){const M=window.MGSync;if(!M)return{ok:false,why:"Synchron
 function gLeave(){const c=GNET.cur;GNET.cur=null;if(c&&!c.left&&window.MGSync)try{MGSync.gameSend({gid:c.gid,op:"leave"})}catch{}}
 const OPPN={cpu:["Ordinateur","Trois niveaux de difficulté",ICON.cpu],local:["À deux ici","Chacun son tour sur cette tablette",ICON.duo],remote:["Autre tablette","Partie en direct via la synchronisation",ICON.tabs],solo:["Seul","Sans adversaire",ICON.solo]};
 const LVN={easy:"Facile",mid:"Moyen",hard:"Difficile"};
-function playGame(g){$("#gBody").classList.remove("gbh");LS.set(pk("glast"),g.id);gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
+const GBGC=(id,c)=>{const t=(a)=>`<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" opacity=".16">${a}</g>`,f=(a,o)=>`<g fill="#fff" opacity="${o||.12}">${a}</g>`;
+  const M={
+  morpion:t('<path stroke-width="12" d="M520 90v320M640 90v320M440 190h280M440 310h280"/><path stroke-width="12" d="M90 90l70 70m0-70l-70 70M60 330l60 60m0-60l-60 60"/><circle stroke-width="12" cx="250" cy="390" r="38"/><circle stroke-width="12" cx="330" cy="120" r="30"/>'),
+  memory:f('<rect x="60" y="70" width="150" height="200" rx="22" transform="rotate(-12 135 170)"/><rect x="300" y="250" width="150" height="200" rx="22" transform="rotate(8 375 350)"/><rect x="570" y="60" width="150" height="200" rx="22" transform="rotate(14 645 160)"/>',.1)+f('<path d="M135 130l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z"/><path d="M645 120l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z"/>',.2),
+  p4:f(Array.from({length:30},(_, i)=>`<circle cx="${420+(i%6)*62}" cy="${90+Math.floor(i/6)*62}" r="24"/>`).join(''),.1)+`<circle cx="420" cy="338" r="24" fill="#ef4444" opacity=".35"/><circle cx="482" cy="338" r="24" fill="#facc15" opacity=".35"/><circle cx="544" cy="338" r="24" fill="#ef4444" opacity=".35"/><circle cx="482" cy="276" r="24" fill="#facc15" opacity=".35"/>`,
+  pfc:f('<circle cx="150" cy="150" r="70"/>',.12)+f('<rect x="330" y="280" width="130" height="150" rx="18" transform="rotate(-10 395 355)"/>',.12)+t('<path stroke-width="14" d="M600 90l90 130M690 90l-90 130"/><circle stroke-width="12" cx="590" cy="250" r="26"/><circle stroke-width="12" cx="700" cy="250" r="26"/>'),
+  nombre:f('<text x="40" y="200" font-size="190" font-weight="800" font-family="sans-serif">7</text><text x="330" y="420" font-size="230" font-weight="800" font-family="sans-serif">?</text><text x="560" y="190" font-size="150" font-weight="800" font-family="sans-serif">42</text>',.13),
+  g2048:f('<rect x="60" y="60" width="130" height="130" rx="18"/><rect x="210" y="60" width="130" height="130" rx="18"/><rect x="60" y="210" width="130" height="130" rx="18"/><rect x="560" y="300" width="160" height="160" rx="22"/>',.1)+f('<text x="125" y="150" font-size="60" font-weight="800" text-anchor="middle" font-family="sans-serif">2</text><text x="275" y="150" font-size="60" font-weight="800" text-anchor="middle" font-family="sans-serif">4</text><text x="640" y="400" font-size="60" font-weight="800" text-anchor="middle" font-family="sans-serif">2048</text>',.22),
+  snake:t('<path stroke-width="34" d="M60 400h200q60 0 60-60t-60-60H160q-60 0-60-60t60-60h300q60 0 60 60v40"/>')+`<circle cx="640" cy="130" r="30" fill="#ef4444" opacity=".35"/>`,
+  casse:f(Array.from({length:18},(_, i)=>`<rect x="${70+(i%6)*110}" y="${60+Math.floor(i/6)*42}" width="98" height="30" rx="8"/>`).join(''),.12)+f('<circle cx="420" cy="360" r="16"/><rect x="330" y="440" width="180" height="20" rx="10"/>',.22),
+  mines:f(Array.from({length:24},(_, i)=>`<rect x="${380+(i%6)*60}" y="${70+Math.floor(i/6)*60}" width="52" height="52" rx="8"/>`).join(''),.08)+f('<circle cx="446" cy="148" r="14"/><path d="M500 262v28l22-8z" />',.28),
+  simon:f('<path d="M400 250V70a180 180 0 0 1 180 180z" opacity="1"/><path d="M400 250h180a180 180 0 0 1-180 180z"/><path d="M400 250v180a180 180 0 0 1-180-180z"/><path d="M400 250H220A180 180 0 0 1 400 70z"/>',.1),
+  taquin:f(Array.from({length:8},(_, i)=>`<rect x="${380+(i%3)*120}" y="${70+Math.floor(i/3)*120}" width="108" height="108" rx="16"/>`).join(''),.1)+f(Array.from({length:8},(_, i)=>`<text x="${434+(i%3)*120}" y="${142+Math.floor(i/3)*120}" font-size="48" font-weight="800" text-anchor="middle" font-family="sans-serif">${i+1}</text>`).join(''),.2),
+  quiest:f(Array.from({length:8},(_, i)=>`<circle cx="${120+(i%4)*190}" cy="${130+Math.floor(i/4)*220}" r="62"/>`).join(''),.08)+`<g fill="#0b1226" opacity=".5">`+Array.from({length:8},(_, i)=>{const x=120+(i%4)*190,y=130+Math.floor(i/4)*220;return`<circle cx="${x-22}" cy="${y-8}" r="8"/><circle cx="${x+22}" cy="${y-8}" r="8"/><path d="M${x-22} ${y+22}q22 16 44 0" stroke="#0b1226" stroke-width="6" fill="none"/>`}).join('')+`</g>`};
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g" cx=".15" cy=".05" r="1.1"><stop offset="0" stop-color="${c}" stop-opacity=".62"/><stop offset=".55" stop-color="${c}" stop-opacity=".16"/><stop offset="1" stop-color="#050a18" stop-opacity=".95"/></radialGradient></defs><rect width="800" height="500" fill="#070d1f"/><rect width="800" height="500" fill="url(#g)"/>${M[id]||""}</svg>`};
+const GBG=g=>`url("data:image/svg+xml,${encodeURIComponent(GBGC(g.id,g.c)).replace(/'/g,"%27")}")`;
+const LVI=n=>`<svg class="lvi" viewBox="0 0 24 24">${[0,1,2].map(i=>`<rect x="${4+i*6}" y="${15-i*4}" width="4" height="${5+i*4}" rx="1.5" opacity="${i<n?1:.28}"/>`).join("")}</svg>`;
+const GPLAY='<svg class="pi" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
+function gBgSet(g){const r=document.documentElement.style;if(g){r.setProperty("--gbg",GBG(g));r.setProperty("--gc",g.c);$("#gBody").classList.add("gbgx")}else{r.removeProperty("--gbg");r.removeProperty("--gc");$("#gBody").classList.remove("gbgx","ing")}}
+document.addEventListener("touchmove",e=>{const b=$("#gBody");if(!gameOpen||!b||!b.classList.contains("ing"))return;if(e.target.closest&&e.target.closest("#mdl"))return;if(b.scrollHeight>b.clientHeight+4)return;if(e.cancelable)e.preventDefault()},{passive:false});
+
+function playGame(g){$("#gBody").classList.remove("gbh");gBgSet(g);LS.set(pk("glast"),g.id);gameOpen=true;pushNav({g:1});$("#gTitle").textContent=g.t;$("#gExtra").innerHTML="";$("#gBody").innerHTML='<div class="gplay"><div class="gcard"></div></div>';gSetup(g,$("#gBody .gcard"))}
 function gSetup(g,el){const pb=el.parentElement&&el.parentElement.querySelector(".gbar");if(pb)pb.remove();el.classList.remove("gshell","gover");if(el.__mo){el.__mo.disconnect();el.__mo=null}const sv=LS.get(pk("games"),{})[g.id]||{};let opp=g.modes.includes(sv.opp)?sv.opp:g.modes[0],lvl=sv.lvl||"mid";
   if(g.modes.length===1)return gStart(g,el,opp,lvl);
-  const draw=()=>{const rs=remoteState();
-    el.innerHTML=`<div class="gsu"><div class="gsh">${gicon(g)}<div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div></div><div class="gsl">${g.modes.length>1?"Adversaire":"Mode"}</div><div class="opp">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="gsl">Difficulté</div><div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVN[l]}</button>`).join("")}</div>`:""}<button class="btn" data-go>▶ Jouer</button></div>`;
+  const draw=()=>{const rs=remoteState();$("#gBody").classList.remove("ing");
+    el.innerHTML=`<div class="gsu"><div class="gsh">${gicon(g)}<div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div></div><div class="gsl">${g.modes.length>1?"Adversaire":"Mode"}</div><div class="opp n${g.modes.length}">${g.modes.map(m=>{const[n,sub]=g.oppLabel&&g.oppLabel[m]?g.oppLabel[m]:OPPN[m],dis=m==="remote"&&!rs.ok;return`<button data-o="${m}" class="${m===opp?"on":""}" ${dis?"disabled":""}><span class="oi">${OPPN[m][2]}</span><span><b>${n}</b><small>${dis?esc(rs.why):(m==="remote"?esc(rs.name)+" · ":"")+sub}</small></span></button>`}).join("")}</div>${opp==="cpu"?`<div class="gsl">Difficulté</div><div class="seg" id="lv">${["easy","mid","hard"].map(l=>`<button data-l="${l}" class="${l===lvl?"on":""}">${LVI(["easy","mid","hard"].indexOf(l)+1)}<span>${LVN[l]}</span></button>`).join("")}</div>`:""}<button class="btn" data-go>${GPLAY}<span>Jouer</span></button></div>`;
     el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{opp=b.dataset.o;draw()});el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;draw()});
     el.querySelector("[data-go]").onclick=()=>{const all=LS.get(pk("games"),{});all[g.id]={opp,lvl};LS.set(pk("games"),all);gStart(g,el,opp,lvl)}};draw()}
 function gStart(g,el,opp,lvl){
@@ -3640,7 +3719,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=149;
+const APP_VER="4.0",APP_BUILD=150;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";
