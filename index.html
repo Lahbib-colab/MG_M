@@ -1636,19 +1636,21 @@ html:has(#gBody.ing) #v-games>.vh{display:none}
 .mmbt{display:flex;gap:8px}.mmbt .btn{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:.5em .4em;font-size:13px;border-radius:999px;white-space:nowrap}.mmbt .btn svg,.mmbt [data-r]::before{margin-right:5px;width:15px;height:15px}
 .mmh svg,.pdh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:6px}.mmh,.pdh{display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
 .gplay:has(.pdw){--bh:max(220px,calc(100vh - 380px))}
-.pdw{display:flex;gap:18px;align-items:center;justify-content:center;width:100%}
-.pdgw{width:min(34%,calc(var(--bh)*.78));flex:none}
+.pdw{display:flex;justify-content:center;width:100%}
+.pdb{display:flex;gap:clamp(16px,3vw,36px);align-items:center;justify-content:center;width:min(100%,980px);box-sizing:border-box;padding:clamp(12px,2vh,22px) clamp(16px,2.4vw,30px);border-radius:28px;background:radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.1),transparent 60%),rgba(9,14,30,.7);border:1px solid rgba(255,255,255,.13);box-shadow:var(--gl-hi),0 22px 50px -22px rgba(0,0,0,.85)}
+#gBody.gbgx:has(.pdw){background:linear-gradient(180deg,rgba(5,10,24,.6),rgba(5,10,24,.82)),var(--gbg) center/cover no-repeat}
+.pdgw{width:min(34%,calc(var(--bh)*.7));aspect-ratio:190/240;flex:none;display:grid;place-items:center;padding:6px;box-sizing:border-box;border-radius:22px;background:radial-gradient(90% 70% at 50% 35%,rgba(255,255,255,.12),rgba(255,255,255,.02) 70%),rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
 .pdg{width:100%;height:auto;max-height:var(--bh);stroke:rgba(255,255,255,.85);stroke-width:7;overflow:visible;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 
 .pdg.lose{stroke:#f87171}.pdg.win{stroke:#4ade80}
-.pdr{flex:1;max-width:620px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.pdr{flex:1;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,16px);align-items:center}.pdcat{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .pdword{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.pdword span{display:grid;place-items:center;width:clamp(28px,4.2vw,50px);height:clamp(38px,5.6vw,62px);border-radius:10px;font-size:clamp(20px,3.2vw,38px);font-weight:700;background:rgba(255,255,255,.07);border-bottom:3px solid rgba(255,255,255,.5)}
-.pdword span.s{background:rgba(47,139,255,.25);border-color:#7df9ff}.pdword span.miss{color:#fca5a5;background:rgba(239,68,68,.15);border-color:#ef4444}
-.pdinfo{display:flex;gap:12px;align-items:center;color:var(--mut)}
+.pdword span{display:grid;place-items:center;width:clamp(26px,3.6vw,46px);height:clamp(36px,5vh,54px);font-size:clamp(20px,3vw,34px);font-weight:700;color:#fff;background:none;border-bottom:3px solid rgba(255,255,255,.3);border-radius:2px;transition:border-color .2s}
+.pdword span.s{border-color:#7df9ff;text-shadow:0 0 14px rgba(125,249,255,.5)}.pdword span.miss{color:#fca5a5;background:none;border-color:#ef4444}
+.pdinfo{display:flex;gap:14px;align-items:center;color:var(--mut)}.pdl{display:flex;gap:6px}.pdl i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .2s,box-shadow .2s}.pdl i.x{background:#ef4444;box-shadow:0 0 9px #ef4444}.pdinfo .pdh{padding:.35em 1em;font-size:14px}
 .pdk{display:grid;gap:6px;width:100%}.pdk div{display:flex;gap:5px;justify-content:center}
-.pdk button{flex:1;max-width:54px;min-height:clamp(34px,5.4vh,48px);border-radius:10px;font-size:clamp(14px,2.4vh,20px);font-weight:600;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05)),rgba(18,28,56,.6);border:1px solid rgba(255,255,255,.16);box-shadow:var(--gl-hi);color:#fff}
-.pdk button.ok{background:linear-gradient(180deg,#22c55e,#15803d);border-color:transparent}.pdk button.ko{background:rgba(239,68,68,.25);color:rgba(255,255,255,.4)}.pdk button:disabled{opacity:.85}.pdk button.ko:disabled{opacity:.5}
+.pdk button{flex:none;width:clamp(30px,4.4vw,54px);min-height:clamp(34px,5.4vh,48px);border-radius:12px;font-size:clamp(14px,2.4vh,19px);font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;transition:transform .12s,background .15s}.pdk button:active:not(:disabled){transform:scale(.92);background:rgba(47,139,255,.4)}
+.pdk button.ok{background:linear-gradient(180deg,#22c55e,#15803d);border-color:transparent}.pdk button.ko{background:rgba(239,68,68,.16);color:rgba(255,255,255,.35);border-color:transparent}.pdk button:disabled{opacity:.85}.pdk button.ko:disabled{opacity:.5}
 /* Uno */
 .gplay:has(.uno){--bh:max(220px,calc(100vh - 360px))}
 .uno{position:relative;display:grid;gap:clamp(6px,1.4vh,14px);width:100%;justify-items:center}
@@ -1681,7 +1683,7 @@ html:has(#gBody.ing) #v-games>.vh{display:none}
 .uuno{border-radius:999px;font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,#e53935,#fb8c00)!important;color:#fff;border:0}.uuno.on{box-shadow:0 0 0 3px #fff,0 0 22px #fdb813}.uuno.pulse{animation:qpulse 1s infinite}
 .upick{position:absolute;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;background:rgba(5,10,24,.7);backdrop-filter:blur(6px);border-radius:20px;z-index:5}.upick[hidden]{display:none}
 .upick button{width:clamp(60px,10vw,96px);aspect-ratio:1;border-radius:22px;border:3px solid #fff;box-shadow:0 10px 26px -8px rgba(0,0,0,.8);animation:gpop .3s ease}
-@media (max-width:760px){.mmw,.pdw{flex-direction:column;align-items:center}.mmb{width:min(100%,var(--bh))}.mmp{width:100%}.mmwl{grid-template-columns:repeat(3,1fr);max-height:none}.pdgw{width:min(50%,calc(var(--bh)*.7))}}
+@media (max-width:760px){.mmw,.pdw{flex-direction:column;align-items:center}.mmb{width:min(100%,var(--bh))}.pdb{flex-direction:column}.mmp{width:100%}.mmwl{grid-template-columns:repeat(3,1fr);max-height:none}.pdgw{width:min(50%,calc(var(--bh)*.7))}}
 
 /* Pendu : personnage articulé */
 .pdg .pp{opacity:0}.pdg .pp.on{opacity:1;animation:pdin .35s ease both}@keyframes pdin{from{opacity:0;transform:translateY(-8px)}}
@@ -3726,14 +3728,14 @@ const PD_ROWS=["AZERTYUIOP","QSDFGHJKLM","WXCVBN"];
 function gPendu(el,ctx){let lv=gLvGet(ctx),th=LS.get(pk("mmth"),"animaux");if(!MOT_TH[th])th="animaux";
   const CFGP={easy:{e:9,min:4,max:7},mid:{e:7,min:5,max:9},hard:{e:6,min:8,max:20}};
   let word,used,err,state,streak=0,hints=0;
-  el.innerHTML=gTop(gHead("pendu"),gLv(lv))+motChips(th)+'<div class="pdw"><div class="pdgw"></div><div class="pdr"><div class="pdword"></div><div class="pdinfo"><span class="pdl"></span><button class="btn ghost pdh">'+MOT_I.bulb+'Indice</button></div><div class="pdk"></div></div></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Mot suivant</button></div>';
-  const GW=el.querySelector(".pdgw"),WD=el.querySelector(".pdword"),KB=el.querySelector(".pdk"),LB=el.querySelector(".pdl"),st=el.querySelector(".st"),sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs");
+  el.innerHTML=gTop(gHead("pendu"),gLv(lv))+motChips(th)+'<div class="pdw"><div class="pdb"><div class="pdgw"></div><div class="pdr"><div class="pdcat"></div><div class="pdword"></div><div class="pdinfo"><span class="pdl"></span><button class="btn ghost pdh">'+MOT_I.bulb+'Indice</button></div><div class="pdk"></div></div></div></div><div class="gfoot"><span class="st"></span><button class="btn ghost" data-r>Mot suivant</button></div>';
+  const GW=el.querySelector(".pdgw"),WD=el.querySelector(".pdword"),KB=el.querySelector(".pdk"),PC=el.querySelector(".pdcat"),LB=el.querySelector(".pdl"),st=el.querySelector(".st"),sc=el.querySelector(".k-sc"),bs=el.querySelector(".k-bs");
   KB.innerHTML=PD_ROWS.map(r=>'<div>'+[...r].map(k=>`<button data-k="${k}">${k}</button>`).join("")+'</div>').join("");
   const maxE=()=>CFGP[lv].e,drawG=()=>{if(!GW.firstChild)GW.innerHTML=PD_SVG();const sv=GW.firstChild,n=state==="lose"?10:err?Math.min(10,Math.ceil(err*10/maxE())):0,r=err/maxE();
-    sv.querySelectorAll(".pp").forEach(g=>g.classList.toggle("on",state==="win"||+g.dataset.s<n));
+    sv.querySelectorAll(".pp").forEach(g=>g.classList.toggle("on",state==="win"||+g.dataset.s<3||+g.dataset.s<n));
     const mood=state==="win"?"win":state==="lose"?"dead":r<.34?"happy":r<.67?"worry":"scared";sv.setAttribute("class","pdg m-"+mood);sv.querySelector(".man").style.setProperty("--sw",(mood==="happy"?3:mood==="worry"?6:mood==="scared"?10:2)+"deg")};
   const drawW=()=>{WD.innerHTML=[...word].map(c=>`<span class="${used.has(c)||state==="lose"?"s":""}${state==="lose"&&!used.has(c)?" miss":""}">${used.has(c)||state!=="play"?c:""}</span>`).join("");
-    KB.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k,u=used.has(k);b.disabled=u||state!=="play";b.className=u?(word.includes(k)?"ok":"ko"):""});LB.textContent="Erreurs : "+err+" / "+maxE();drawG()};
+    KB.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k,u=used.has(k);b.disabled=u||state!=="play";b.className=u?(word.includes(k)?"ok":"ko"):""});LB.innerHTML=Array.from({length:maxE()},(_,k)=>`<i class="${k<err?"x":""}"></i>`).join("");LB.setAttribute("aria-label","Erreurs : "+err+" sur "+maxE());PC.textContent=MOT_TH[th].n+" · "+word.length+" lettres";drawG()};
   const guess=k=>{if(state!=="play"||used.has(k))return;used.add(k);if(word.includes(k)){sfx.match();haptic("tap");if([...word].every(c=>used.has(c))){state="win";streak++;sc.textContent=streak;const nr=gSave("pendu",streak);bs.textContent=gBest("pendu");say(st,"Gagné ! C’était "+word+(nr&&streak>1?" · record "+streak+" !":""),"win");sfx.win();haptic("win");if(streak%3===0)confetti()}}
     else{err++;sfx.miss();haptic("err");if(err>=maxE()){state="lose";const was=streak;streak=0;sc.textContent=0;say(st,"Perdu… le mot était "+word+(was?" · série de "+was+" terminée":""),"lose");sfx.lose();haptic("lose")}}drawW()};
   KB.onclick=e=>{const b=e.target.closest("[data-k]");if(b)guess(b.dataset.k)};
@@ -4173,7 +4175,7 @@ new MutationObserver(ms=>{for(const m of ms){const t=m.type==="characterData"?m.
 mqScan(document);window.MQ_READY=true;
 
 /* ---------- Réglages ---------- */
-const APP_VER="4.0",APP_BUILD=155;
+const APP_VER="4.0",APP_BUILD=156;
 /* ---------- Mise à jour de l'application ---------- */
 let UPD_T=0,updating=false;
 function showUpdateBar(remote){if($("#updbar"))return;const b=document.createElement("div");b.id="updbar";b.className="updbar";

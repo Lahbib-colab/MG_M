@@ -512,3 +512,7 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 **Uno.** Quand il vous reste 2 cartes, le bouton « UNO ! » pulse : appuyez dessus (ou dites « Uno » avec le bouton micro, si disponible) avant de poser l'avant-dernière carte. Si vous arrivez à 1 carte sans l'avoir dit, vous avez 2,6 s pour appuyer sur « UNO ! Vite ! » ; sinon, +2 cartes. L'annonce est affichée (bannière + bulle) et dite à voix haute (bouton haut-parleur pour couper la voix). Les adversaires peuvent oublier de dire UNO (facile 30 %, moyen 15 %, difficile 5 %) : un bouton « Contre-UNO ! » apparaît 2,8 s, et l'adversaire pioche 2 cartes.
 
 **Mots mêlés.** Plateau épuré : lettres sans cases, mots trouvés et sélection en cours entourés d'une capsule colorée, panneau latéral avec chrono, barre de progression, liste des mots en deux colonnes (puce colorée une fois trouvé), boutons Indice / Nouvelle. La grille tient maintenant dans l'écran (plus de défilement ni de bouton caché derrière la barre du lecteur).
+
+## Pendu : plateau épuré
+
+Le potence est toujours visible dans un cadre dédié (le pendu apparaît erreur après erreur), le mot s'affiche en lettres soulignées, les erreurs sont des pastilles rouges, le clavier est plus discret et centré, le fond du jeu est assombri pour ne plus gêner la lecture.
