@@ -437,3 +437,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - Le stockage persistant est demandé au système pour limiter l'effacement par Android.
 - Limite : la copie est dans la même application que les données. Si on vide les données de l'application depuis les réglages Android, tout est effacé, copies comprises : pour ce cas, utilisez « Sauvegarder » (fichier) de temps en temps. Les fichiers importés (films, musiques) ne sont pas dans la copie.
 - Testé en simulation (copie automatique, perte totale du stockage, restauration au redémarrage, installation vierge) ; pas sur la tablette.
+
+## Écran de démarrage vidéo
+
+- Votre vidéo (10 s, MG EHS de nuit avec rubans lumineux, logo MG à la fin) devient l'écran de démarrage : elle est lue en plein écran à l'ouverture, puis l'application apparaît en fondu à la fin. « Passer » reste disponible. Fichiers : `splash.mp4` (H.264, 1280×720, 2,2 Mo, son AAC) et `splash-poster.jpg` (image affichée avant le début).
+- Le son de la vidéo suit l'option « Sons » des réglages ; si le système refuse le son au démarrage automatique, la vidéo démarre muette et le son s'active au premier toucher. La voix de la consigne de sécurité et le carillon sont remplacés par la vidéo.
+- Réglages > Vidéo de démarrage : interrupteur pour revenir à l'animation classique. Si la vidéo ne démarre pas en 3 s (fichier absent, format non lu), l'animation classique prend automatiquement le relais. « Revoir » rejoue l'écran de démarrage choisi.
+- La vidéo est mise en cache avec l'application pour fonctionner sans réseau.
+- Testé en simulation (lecture complète, fermeture automatique, option coupée, fichier absent) ; pas sur la tablette.
