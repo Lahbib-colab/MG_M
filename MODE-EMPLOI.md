@@ -474,3 +474,12 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Fonds illustrés** : chaque jeu a sa propre ambiance (couleur du jeu + motifs : grille et croix du Morpion, cartes du Memory, grille de jetons de Puissance 4, tuiles 2048, serpent, briques, etc.), visible derrière l'écran de choix, la partie et le menu pause.
 - **Plus de glissement vers le bas en partie** : le défilement et le « tirer pour rafraîchir » sont bloqués pendant la partie ; le titre de la page est masqué (déjà dans la barre du jeu) pour que tout le jeu tienne à l'écran. Seul « Qui est-ce ? » peut encore défiler sur un petit écran (le bouton « Je devine » serait sinon inaccessible).
 - Testé en simulation (écran 1280×800, 1180×820, 1024×600) ; le geste tactile réel sur la tablette n'a pas pu être essayé.
+
+## Snake : grand plateau, skins, évolution, mode Néon
+
+- **Plateau plus grand** : 24 × 15 cases (avant 18 × 18), en format large qui occupe tout l'écran de jeu.
+- **Jouabilité** : mouvement fluide entre les cases (plus de saccades), glissement du doigt n'importe où sur la carte, plusieurs virages enchaînés dans un même geste, toucher pour démarrer, mémorisation de 3 virages d'avance, pommes dorées ★ (3 points, grandit de 2 cases, disparaissent après 7 s) toutes les 5 pommes.
+- **Skins en dégradé à débloquer** (selon le total de pommes mangées, toutes parties confondues) : Classique, Océan (10), Feu (30), Arc-en-ciel animé (60), Plasma (100), Or royal (160), Galaxie (250). Bouton « Skins » au-dessus du plateau.
+- **Évolution** : Larve → Serpent (8 points) → Cobra (20) → Dragon (35). Chaque stade grossit le serpent et ajoute langue, cornes puis aura ; barre de progression au-dessus du plateau.
+- **Mode Néon** : bouton « Néon » (retenu pour la prochaine fois) — fond noir à grille lumineuse, bords roses, serpent et pommes qui brillent.
+- Testé en simulation (clavier, évolution jusqu'à Cobra, skins, néon). Le geste tactile et la fluidité sur la tablette n'ont pas pu être essayés.
