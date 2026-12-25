@@ -524,3 +524,7 @@ Nouvelle carte « Radio » dans l'application MG Remote : radio précédente / a
 La tablette retrouve la station par son nom : liste Radio France intégrée, sinon annuaire radio-browser (Internet requis). Refusée si le contenu est bloqué ou si une vidéo est ouverte.
 
 **Important : mettre à jour le serveur Termux** (bouton « Copier la commande » dans les réglages de synchro, ou `mettre-a-jour.sh`), sinon il répondra « commande inconnue ». Rouvrez aussi la remote (nouvelle version du cache).
+
+## Radio dans l'application iPhone MG Remote (IPA)
+
+Nouvel onglet « Radio » dans l'application native iPhone (IPA) : station en écoute, précédente / arrêt / suivante, 16 stations en un toucher et champ « Autre radio ». La tablette retrouve la station par son nom (commande `radio` ajoutée à `native.js`, retour d'état `radio`). Il faut **recompiler l'IPA** (workflow GitHub « IPA MG Remote », lancé automatiquement par ce changement) ; le code Swift n'a pas pu être compilé ici (pas de macOS), seule la compilation GitHub le validera.

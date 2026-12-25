@@ -54,6 +54,8 @@ struct MainTabs: View {
                 .tabItem { Label("Lecture", systemImage: "play.circle.fill") }
             LibraryTab(client: client)
                 .tabItem { Label("Bibliothèque", systemImage: "rectangle.stack.fill") }
+            RadioTab(client: client)
+                .tabItem { Label("Radio", systemImage: "dot.radiowaves.left.and.right") }
             AnnouncesTab(client: client)
                 .tabItem { Label("Annonces", systemImage: "megaphone.fill") }
             TabletTab(client: client)

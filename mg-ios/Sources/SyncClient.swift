@@ -48,6 +48,8 @@ struct TabletInfo: Equatable {
     var fullscreen: Bool? = nil
     /// Section affichée sur la tablette : home, films, musique, tv, livres, photos, jeux, apps.
     var section: String? = nil
+    /// Nom de la radio en cours d'écoute sur la tablette (vide si aucune).
+    var radio = ""
 }
 
 enum LinkState: Equatable {
@@ -81,6 +83,8 @@ final class SyncClient: ObservableObject {
     /// Envoi de fichiers (musique, livres ePub, photos) vers la tablette.
     private(set) lazy var uploads = UploadCenter(client: self)
     @Published private(set) var libPlaying = ""
+    /// Dernier message d'erreur de la radio (vide si tout va bien).
+    @Published private(set) var radioMsg = ""
     /// Retour de la dernière demande de changement de profil (enfant / adulte).
     @Published private(set) var profileMsg = ""
     @Published private(set) var profileBusy = false
@@ -294,6 +298,10 @@ final class SyncClient: ObservableObject {
             applyState(o)
         case "library":
             handleLibrary(o)
+        case "radio":
+            let ok = (o["ok"] as? Bool) ?? false
+            let err = (o["error"] as? String) ?? ""
+            radioMsg = ok ? "" : (err.isEmpty ? "Radio indisponible." : err)
         case "upload":
             uploads.handle(o)
         case "profile":
@@ -382,7 +390,8 @@ final class SyncClient: ObservableObject {
             kids: o["kids"] as? Bool,
             tv: o["tv"] as? Bool,
             fullscreen: o["fs"] as? Bool,
-            section: o["section"] as? String
+            section: o["section"] as? String,
+            radio: (o["radio"] as? String) ?? ""
         )
     }
 
@@ -464,6 +473,15 @@ final class SyncClient: ObservableObject {
 
     /// Ouvre un menu de la tablette : home, films, musique, livres, photos, jeux, tv, apps.
     func navigate(_ to: String) { send(["type": "nav", "to": to]) }
+    /// Lance une radio par son nom sur la tablette 1 (Radio France intégrée, sinon annuaire en ligne).
+    func playRadio(_ name: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        guard link == .connected else { radioMsg = "Non connecté à la tablette."; return }
+        radioMsg = ""
+        sendRaw(["type": "radio", "op": "play", "name": String(n.prefix(80)), "to": "tablet1"])
+    }
+
     func stopPlayback() { send(["type": "playback", "action": "stop"]) }
 
     func next() { send(["type": "playback", "action": "next"]) }

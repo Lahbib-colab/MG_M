@@ -292,6 +292,12 @@
     async library(m) { if (m.action === "play") return libPlay(m); if (m.action === "addLinks") return libAddLinks(m); if (m.action === "addAudioLinks") return libAddAudio(m); return libList(m); },
     async upload(m) { return recvUpload(m); },
 
+    /* ── radio : lecture d'une station par son nom (liste Radio France, sinon annuaire en ligne) ── */
+    async radio(m) {
+      const r = await exec({ cmd: "radio", op: m.op === "stop" ? "stop" : "play", name: String(m.name || "").slice(0, 80) });
+      reply({ type: "radio", action: "played", ok: r.ok, error: r.error || "" });
+    },
+
     /* ── navigation dans les menus de la tablette ── */
     async nav(m) {
       const to = String(m.to || "");
@@ -453,6 +459,7 @@
       if (it && it.id != null) st.mediaId = String(it.id);
     } catch (_) {}
     try { st.section = currentSection(); } catch (_) {}
+    st.radio = base.radio || "";
     try { st.kids = typeof isKids === "function" && isKids(); } catch (_) {}
     try { st.tv = tvActive(); st.fs = typeof tvIsFs === "function" && tvIsFs(); } catch (_) {}
     // batterie : Android natif (fiable), sinon API du navigateur
