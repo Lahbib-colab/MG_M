@@ -492,3 +492,11 @@ Musique › Ajouter › « Depuis SoundCloud » (ou liens SoundCloud envoyés de
 - **Panneau de questions** : questions rangées par catégories (Genre, Cheveux, Visage et accessoires), compteur de suspects restants, grand bandeau Oui/Non pour la dernière réponse, boutons Oui/Non avec icônes.
 - **Jeux centrés** : tous les jeux sont maintenant centrés horizontalement et verticalement (la carte de jeu ne dépasse plus à droite).
 - Testé en simulation avec une fausse reconnaissance vocale ; ni le micro ni la voix réels de la tablette n'ont pu être essayés.
+
+## Nouveaux jeux : Mots mêlés, Pendu, Uno
+
+- **Mots mêlés** : 6 thèmes (Animaux, Fruits et légumes, Pays, Nature, Cuisine, Transports) et 3 niveaux — Facile (grille 9×9, 6 mots, horizontal/vertical), Moyen (11×11, 8 mots, + diagonale), Difficile (13×13, 10 mots, 8 directions dont à l'envers). Glissez le doigt de la première à la dernière lettre, ou touchez la première puis la dernière. Chronomètre, bouton Indice (+15 s), record de temps par niveau.
+- **Pendu** : mêmes thèmes ; Facile (9 erreurs, mots courts), Moyen (7), Difficile (6, mots longs). Clavier AZERTY à l'écran (le clavier physique fonctionne aussi), potence dessinée progressivement, bouton Indice (révèle une lettre, coûte une erreur), série de mots gagnés et record.
+- **Uno** : règles classiques à 4 joueurs (vous + Léo, Maya, Sam), 108 cartes : Passer, Inversion, +2, Joker, Joker +4. Touchez une carte surlignée pour la jouer, ou la pioche ; après une pioche jouable, jouez-la ou « Passer ». Dites « UNO ! » (bouton) avant de poser votre avant-dernière carte, sinon +2 cartes. Trois niveaux d'ordinateur. Simplifications : pas d'empilement de +2/+4 et pas de contestation du +4.
+- Les trois jeux ont leur icône, leur fond illustré et leurs règles dans le menu pause.
+- Testé en simulation : grille de mots mêlés résolue en entier, pendu joué jusqu'à la défaite, manche d'Uno jouée jusqu'au bout par un robot (défaite). La victoire du joueur à Uno et le geste tactile réel n'ont pas pu être essayés.
